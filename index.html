@@ -807,6 +807,7 @@
         </div>
 
         <a href="#packages" class="nav-link">بسته‌های خدمات</a>
+        <a href="#b2b" class="nav-link">خدمات سازمانی</a>
         <a href="#videos" class="nav-link">ویدئوها</a>
         <a href="#faq" class="nav-link">سوالات متداول</a>
         <a href="#contact" class="nav-link">تماس با ما</a>
@@ -832,6 +833,7 @@
       </div>
 
       <a href="#packages" class="m-link" onclick="closeMenu()">بسته‌های خدمات در منزل</a>
+      <a href="#b2b" class="m-link" onclick="closeMenu()">خدمات سازمانی و شرکت‌ها (B2B)</a>
       <a href="#videos" class="m-link" onclick="closeMenu()">ویدئوهای آموزشی (آپارات)</a>
       <a href="#admission" class="m-link" onclick="closeMenu()">فرم پذیرش آنلاین</a>
       <a href="#faq" class="m-link" onclick="closeMenu()">سوالات متداول</a>
@@ -844,7 +846,7 @@
     <section class="hero">
       <div class="container hero-grid">
         <div>
-          <span class="eyebrow">درباره آرامیس</span>
+          <span class="eyebrow">همه از درمان می‌گویند، ما از زندگی</span>
           <h1>ارائه‌دهنده <span>خدمات پزشکی و پرستاری در منزل</span> در شهر تهران</h1>
           <p class="hero-text">
             آرامیس به‌عنوان مرکز تخصصی <strong>خدمات پزشکی و پرستاری در منزل تهران</strong>، با بهره‌گیری از پزشکان، پرستاران و کادر درمان مجرب، خدمات درمانی ایمن، سریع و استاندارد را در منزل شما ارائه می‌دهد. خدمات آرامیس شامل <strong>ویزیت پزشک در منزل، اعزام پرستار، مراقبت از سالمندان و بیماران، تزریقات، سرم‌تراپی، نمونه‌گیری آزمایش، پانسمان</strong> و سایر خدمات درمانی در منزل است.
@@ -950,6 +952,40 @@
               <li>سونوگرافی و اکو پرتابل در منزل</li>
             </ul>
             <button class="btn btn-outline btn-block" onclick="selectService('بسته ICU هوشمند در منزل')">انتخاب و ثبت درخواست</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Corporate / B2B Services Catalog -->
+    <section class="section" id="b2b">
+      <div class="container">
+        <div class="geo-panel" style="background:linear-gradient(135deg, #f2fafa 0%, #ffffff 100%); border-color:rgba(11,110,117,0.2);">
+          <div>
+            <span class="eyebrow">خدمات سازمانی و شرکت‌ها (B2B)</span>
+            <h2 class="section-title">کاتالوگ خدمات سلامت سازمانی آرامیس</h2>
+            <p class="section-sub" style="margin-bottom:18px;">
+              آرامیس علاوه بر خدمات خانگی، با شرکت‌ها، سازمان‌ها و مجموعه‌های معتبر تهران برای ارتقای سلامت کارکنان و خانواده‌های آن‌ها همکاری می‌کند.
+            </p>
+            <div class="geo-streets" style="margin-bottom:20px;">
+              <span class="geo-street">چکاپ و آزمایش دوره‌ای در محل شرکت</span>
+              <span class="geo-street">واکسیناسیون سازمانی</span>
+              <span class="geo-street">ویزیت پزشک و مشاوره تغذیه پرسنل</span>
+              <span class="geo-street">پشتیبانی سلامت خانواده کارکنان</span>
+              <span class="geo-street">غربالگری‌های بالینی مدیران</span>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:10px;">
+              <button type="button" class="btn btn-primary" onclick="selectService('خدمات سازمانی و قرارداد B2B')">درخواست مشاوره و قرارداد سازمانی</button>
+              <a href="#admission" class="btn btn-outline" onclick="selectService('دریافت کاتالوگ خدمات سازمانی (B2B)')">📄 دریافت کاتالوگ خدمات سازمانی</a>
+            </div>
+          </div>
+          <div class="geo-box" style="background:#fff;">
+            <strong style="display:block; color:var(--primary-dark); margin-bottom:10px;">مزایای همکاری سازمانی با آرامیس</strong>
+            <ul style="list-style:none; font-size:0.86rem; color:var(--muted); display:flex; flex-direction:column; gap:8px;">
+              <li>✓ کاهش غیبت کاری با انجام آزمایش و واکسیناسیون در محل شرکت</li>
+              <li>✓ تعرفه و بسته‌های اختصاصی برای پرسنل و خانواده‌ها</li>
+              <li>✓ گزارش‌دهی منظم و مدیریت پرونده سلامت سازمانی</li>
+            </ul>
           </div>
         </div>
       </div>
@@ -1064,6 +1100,8 @@
                   <option value="بسته مراقبت از سالمند و بیمار">بسته مراقبت از سالمند و بیمار</option>
                   <option value="بسته تزریقات، سرم و پانسمان">بسته تزریقات، سرم و پانسمان</option>
                   <option value="بسته ICU هوشمند در منزل">بسته ICU هوشمند در منزل</option>
+                  <option value="خدمات سازمانی و قرارداد B2B">خدمات سازمانی و قرارداد B2B</option>
+                  <option value="دریافت کاتالوگ خدمات سازمانی (B2B)">دریافت کاتالوگ خدمات سازمانی (B2B)</option>
                   <option value="سایر خدمات">سایر خدمات</option>
                 </select>
               </div>
@@ -1170,6 +1208,7 @@
       <div class="footer-grid">
         <div>
           <h3>مرکز خدمات درمانی در منزل آرامیس</h3>
+          <p style="font-size:0.88rem; color:#5eead4; font-weight:700; margin-bottom:6px;">همه از درمان می‌گویند، ما از زندگی</p>
           <p style="font-size:0.86rem;">📍 تهران، خیابان شریعتی، پایین‌تر از پل صدر، انتهای بن‌بست الهیه</p>
         </div>
         <div>
