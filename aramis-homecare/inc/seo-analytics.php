@@ -193,7 +193,7 @@ function aramis_render_seo_analytics_page(): void {
         <form method="post" enctype="multipart/form-data" style="background:#fff;padding:18px;border-radius:12px;border:1px solid #d9e5e7;">
           <?php wp_nonce_field('aramis_gsc_action', 'aramis_gsc_nonce'); ?>
           <h2 style="margin-top:0;">۲. ایمپورت سریع فایل CSV خروجی سرچ کنسول</h2>
-          <p>فایل <code>Queries.csv</code> خروجی گرفته از گوگل سرچ کنسول را اینجا بارگذاری کنید تا تحلیل به‌روز شود:</p>
+          <p>فایل <code>Queries.csv</code> خروجی گرفته از <a href="https://search.google.com/search-console" target="_blank" rel="noopener"><strong>گوگل سرچ کنسول</strong></a> (Performance ← Export ← Download CSV) را اینجا بارگذاری کنید (ساده‌ترین روش بدون نیاز به توکن):</p>
           <p><input type="file" name="gsc_csv" accept=".csv" required /></p>
           <button type="submit" name="gsc_csv_import" value="1" class="button button-secondary">بارگذاری و تحلیل CSV</button>
         </form>
