@@ -100,8 +100,17 @@ function aramis_render_seo_analytics_page(): void {
     if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['aramis_gsc_nonce']) && wp_verify_nonce($_POST['aramis_gsc_nonce'], 'aramis_gsc_action')) {
         // 1. Live GSC API Sync
         if (!empty($_POST['gsc_sync'])) {
-            $site_url = sanitize_text_field($_POST['gsc_site_url'] ?? home_url('/'));
-            $token    = sanitize_text_field($_POST['gsc_access_token'] ?? '');
+            $site_url = sanitize_text_field(wp_unslash($_POST['gsc_site_url'] ?? 'sc-domain:homecarearamis.ir'));
+            if (strpos($site_url, 'resource_id=') !== false) {
+                $parts = wp_parse_url($site_url);
+                if (!empty($parts['query'])) {
+                    parse_str($parts['query'], $qs);
+                    if (!empty($qs['resource_id'])) {
+                        $site_url = sanitize_text_field($qs['resource_id']);
+                    }
+                }
+            }
+            $token    = sanitize_text_field(wp_unslash($_POST['gsc_access_token'] ?? ''));
             update_option('aramis_gsc_site_url', $site_url);
             if ($token) {
                 $fetched = aramis_fetch_gsc_live($site_url, $token);
@@ -157,7 +166,7 @@ function aramis_render_seo_analytics_page(): void {
 
     $total_clicks = array_sum(array_column($rows, 'c'));
     $total_imp    = array_sum(array_column($rows, 'i'));
-    $site_url     = get_option('aramis_gsc_site_url', home_url('/'));
+    $site_url     = get_option('aramis_gsc_site_url', 'sc-domain:homecarearamis.ir');
     ?>
     <div class="wrap" dir="rtl" style="max-width:1180px;">
       <h1>تحلیل هوشمند سئو و گوگل سرچ کنسول آرامیس</h1>
