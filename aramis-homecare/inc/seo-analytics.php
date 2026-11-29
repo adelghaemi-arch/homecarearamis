@@ -203,7 +203,7 @@ function aramis_render_seo_analytics_page(): void {
         <?php wp_nonce_field('aramis_gsc_action', 'aramis_gsc_nonce'); ?>
         <div>
           <strong style="color:#074e53;display:block;">ساخت خودکار ۴ صفحه طلایی سئو و GEO (بر اساس دیتای ۳ ماه اخیر سرچ کنسول)</strong>
-          <span style="font-size:12px;color:#52667a;">فیزیوتراپی توسط خانم/بیمه • آزمایش شمال و غرب تهران • ICU هوشمند در منزل • راهنمای تعرفه و هزینه</span>
+          <span style="font-size:12px;color:#52667a;">فیزیوتراپی توسط خانم/بیمه • آزمایش شمال و غرب تهران • ICU در منزل • راهنمای تعرفه و هزینه</span>
         </div>
         <button type="submit" name="gsc_seed_pages" value="1" class="button button-primary">ساخت خودکار ۴ صفحه سئو</button>
       </form>

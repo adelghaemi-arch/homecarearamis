@@ -99,10 +99,10 @@ $catalog_url = aramis_get_option('b2b_catalog_url');
         </div>
         <div class="pkg-card">
           <span class="pkg-tag">مراقبت ویژه</span>
-          <h3>بسته ICU هوشمند در منزل</h3>
+          <h3>بسته ICU در منزل</h3>
           <p>مراقبت‌های ویژه بیمارستانی با استاندارد کامل در خانه</p>
           <ul><li>تخت، مانیتور، ونتیلاتور و اکسیژن‌ساز</li><li>پرستار تخصصی ICU و ویزیت پزشک</li><li>سونوگرافی و اکو پرتابل در منزل</li></ul>
-          <button type="button" class="btn btn-outline btn-block" onclick="aramisSelectService('بسته ICU هوشمند در منزل')">انتخاب و ثبت درخواست</button>
+          <button type="button" class="btn btn-outline btn-block" onclick="aramisSelectService('بسته ICU در منزل')">انتخاب و ثبت درخواست</button>
         </div>
       </div>
     </div>

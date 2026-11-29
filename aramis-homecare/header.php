@@ -55,7 +55,7 @@ $home_url = home_url('/');
         <a href="<?php echo esc_url($home_url . '#services'); ?>" class="nav-link">خدمات تخصصی <span class="nav-caret">▾</span></a>
         <div class="dropdown mega">
           <a href="<?php echo esc_url($home_url . '#services'); ?>"><span>01</span> ویزیت پزشک عمومی و متخصص</a>
-          <a href="<?php echo esc_url($home_url . '#services'); ?>"><span>02</span> راه‌اندازی ICU هوشمند در منزل</a>
+          <a href="<?php echo esc_url($home_url . '#services'); ?>"><span>02</span> راه‌اندازی ICU در منزل</a>
           <a href="<?php echo esc_url($home_url . '#services'); ?>"><span>03</span> تزریقات، سرم‌تراپی و پانسمان</a>
           <a href="<?php echo esc_url($home_url . '#services'); ?>"><span>04</span> نمونه‌گیری آزمایش در منزل</a>
           <a href="<?php echo esc_url($home_url . '#services'); ?>"><span>05</span> سونوگرافی و اکو در منزل</a>

@@ -25,7 +25,7 @@ $areas    = get_posts(['post_type' => 'aramis_area', 'posts_per_page' => 6, 'pos
         <ul>
           <li><a href="<?php echo esc_url($home_url . '#services'); ?>">ویزیت پزشک در منزل</a></li>
           <li><a href="<?php echo esc_url($home_url . '#services'); ?>">تزریقات، سرم و پانسمان</a></li>
-          <li><a href="<?php echo esc_url($home_url . '#services'); ?>">ICU هوشمند در منزل</a></li>
+          <li><a href="<?php echo esc_url($home_url . '#services'); ?>">ICU در منزل</a></li>
           <li><a href="<?php echo esc_url($home_url . '#b2b'); ?>">خدمات سازمانی (B2B)</a></li>
         </ul>
       </div>
