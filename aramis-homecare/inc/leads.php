@@ -5,8 +5,40 @@ if (!defined('ABSPATH')) {
 
 /**
  * Custom Post Type: aramis_lead (سیستم ثبت و پیگیری لیدها)
+ * + Dedicated WordPress Role: aramis_dispatcher (دیسپچر آرامیس)
  */
+function aramis_setup_dispatcher_role(): void {
+    $caps = [
+        'read'                        => true,
+        'read_aramis_lead'            => true,
+        'read_private_aramis_leads'   => true,
+        'edit_aramis_lead'            => true,
+        'edit_aramis_leads'           => true,
+        'edit_others_aramis_leads'    => true,
+        'edit_published_aramis_leads' => true,
+    ];
+
+    if (!get_role('aramis_dispatcher')) {
+        add_role('aramis_dispatcher', 'دیسپچر آرامیس', $caps);
+    }
+
+    $admin = get_role('administrator');
+    if ($admin) {
+        foreach (array_keys($caps) as $cap) {
+            $admin->add_cap($cap);
+        }
+        $admin->add_cap('publish_aramis_leads');
+        $admin->add_cap('delete_aramis_lead');
+        $admin->add_cap('delete_aramis_leads');
+        $admin->add_cap('delete_others_aramis_leads');
+        $admin->add_cap('delete_published_aramis_leads');
+    }
+}
+add_action('after_switch_theme', 'aramis_setup_dispatcher_role');
+
 add_action('init', function () {
+    aramis_setup_dispatcher_role();
+
     register_post_type('aramis_lead', [
         'labels' => [
             'name'          => 'پذیرش و لیدها',
@@ -20,7 +52,8 @@ add_action('init', function () {
         'menu_icon'       => 'dashicons-clipboard',
         'menu_position'   => 59,
         'supports'        => ['title'],
-        'capability_type' => 'post',
+        'capability_type' => ['aramis_lead', 'aramis_leads'],
+        'map_meta_cap'    => true,
     ]);
 });
 
