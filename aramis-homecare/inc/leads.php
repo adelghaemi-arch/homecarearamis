@@ -200,10 +200,74 @@ function aramis_send_kavenegar_template_sms(string $lead_phone, string $service,
 }
 
 /**
+ * Helper: Get client IP safely
+ */
+function aramis_get_client_ip(): string {
+    $ip = $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0';
+    if (!empty($_SERVER['HTTP_X_FORWARDED_FOR'])) {
+        $parts = explode(',', $_SERVER['HTTP_X_FORWARDED_FOR']);
+        $candidate = trim($parts[0]);
+        if (filter_var($candidate, FILTER_VALIDATE_IP)) {
+            $ip = $candidate;
+        }
+    }
+    return $ip;
+}
+
+/**
+ * Generate a simple, Iran-friendly math CAPTCHA (no external Google dependency)
+ */
+function aramis_generate_captcha(): array {
+    $a = wp_rand(2, 9);
+    $b = wp_rand(1, 9);
+    $token = wp_generate_password(20, false, false);
+    set_transient('aramis_cap_' . $token, (string) ($a + $b), 10 * MINUTE_IN_SECONDS);
+    return [
+        'token'    => $token,
+        'question' => sprintf('حاصل %d + %d چند می‌شود؟', $a, $b),
+    ];
+}
+
+add_action('wp_ajax_aramis_get_captcha', 'aramis_ajax_get_captcha');
+add_action('wp_ajax_nopriv_aramis_get_captcha', 'aramis_ajax_get_captcha');
+function aramis_ajax_get_captcha(): void {
+    check_ajax_referer('aramis_lead_nonce', 'nonce');
+    wp_send_json_success(aramis_generate_captcha());
+}
+
+/**
  * AJAX endpoint for front-end admission form submission
+ * Enforces CAPTCHA after 3 attempts from the same IP within 30 minutes
  */
 function aramis_handle_lead_submission(): void {
     check_ajax_referer('aramis_lead_nonce', 'nonce');
+
+    $ip       = aramis_get_client_ip();
+    $rl_key   = 'aramis_rl_' . md5($ip);
+    $attempts = (int) get_transient($rl_key);
+
+    // Require CAPTCHA after 3 attempts in 30 minutes
+    if ($attempts >= 3) {
+        $cap_token  = sanitize_text_field($_POST['captcha_token'] ?? '');
+        $cap_answer = trim(sanitize_text_field($_POST['captcha_answer'] ?? ''));
+        // Convert Persian/Arabic digits to English digits
+        $cap_answer = strtr($cap_answer, [
+            '۰'=>'0','۱'=>'1','۲'=>'2','۳'=>'3','۴'=>'4','۵'=>'5','۶'=>'6','۷'=>'7','۸'=>'8','۹'=>'9',
+            '٠'=>'0','١'=>'1','٢'=>'2','٣'=>'3','٤'=>'4','٥'=>'5','٦'=>'6','٧'=>'7','٨'=>'8','٩'=>'9',
+        ]);
+        $expected = $cap_token ? get_transient('aramis_cap_' . $cap_token) : false;
+
+        if (!$expected || $cap_answer !== (string) $expected) {
+            $new_cap = aramis_generate_captcha();
+            wp_send_json_error([
+                'require_captcha'  => true,
+                'captcha_token'    => $new_cap['token'],
+                'captcha_question' => $new_cap['question'],
+                'message'          => 'به‌دلیل ثبت چند درخواست متوالی، لطفاً پاسخ سوال امنیتی زیر را وارد کنید.',
+            ], 429);
+        }
+        delete_transient('aramis_cap_' . $cap_token);
+    }
 
     $name    = sanitize_text_field($_POST['name'] ?? '');
     $phone   = sanitize_text_field($_POST['phone'] ?? '');
@@ -216,6 +280,9 @@ function aramis_handle_lead_submission(): void {
     if (!$name || !$phone || !$service) {
         wp_send_json_error(['message' => 'لطفاً نام، شماره تماس و نوع خدمت را تکمیل کنید.'], 400);
     }
+
+    // Increment 30-minute IP attempt counter
+    set_transient($rl_key, $attempts + 1, 30 * MINUTE_IN_SECONDS);
 
     $post_id = wp_insert_post([
         'post_type'   => 'aramis_lead',

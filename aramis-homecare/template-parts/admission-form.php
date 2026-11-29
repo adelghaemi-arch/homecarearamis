@@ -79,6 +79,15 @@ $sla_text     = aramis_get_option('sla_text') ?: 'حدود ۱ ساعت';
               <div id="aramisMap" style="width:100%; height:280px;"></div>
             </div>
           </div>
+          <!-- Conditional Captcha (shown after 3 attempts in 30 minutes) -->
+          <div class="field full" id="captchaBox" style="display:none; background:var(--primary-soft); border:1.5px solid var(--primary); border-radius:12px; padding:14px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+              <label for="fCaptcha" id="captchaLabel" style="margin-bottom:0; color:var(--primary-dark);">سوال امنیتی:</label>
+              <button type="button" class="btn btn-outline btn-sm" id="refreshCaptchaBtn" style="padding:4px 10px; font-size:0.78rem;">↻ سوال جدید</button>
+            </div>
+            <input type="hidden" id="fCaptchaToken" />
+            <input id="fCaptcha" type="text" inputmode="numeric" class="control" placeholder="پاسخ عددی را وارد کنید" />
+          </div>
         </div>
         <button type="submit" class="btn btn-primary" style="margin-top:14px; min-width:220px;">ثبت نهایی درخواست</button>
         <div id="formOk" style="display:none; margin-top:14px; padding:14px; border-radius:12px; font-weight:700;"></div>

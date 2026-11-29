@@ -128,6 +128,57 @@
     });
   }
 
+  // Conditional CAPTCHA helpers (3 attempts in 30 minutes per browser/IP)
+  const captchaBox = document.getElementById("captchaBox");
+  const captchaLabel = document.getElementById("captchaLabel");
+  const fCaptcha = document.getElementById("fCaptcha");
+  const fCaptchaToken = document.getElementById("fCaptchaToken");
+  const refreshCaptchaBtn = document.getElementById("refreshCaptchaBtn");
+
+  function getRecentAttempts() {
+    try {
+      const now = Date.now();
+      const list = JSON.parse(localStorage.getItem("aramis_submits") || "[]");
+      const fresh = list.filter((ts) => now - ts < 30 * 60 * 1000);
+      localStorage.setItem("aramis_submits", JSON.stringify(fresh));
+      return fresh;
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function recordAttempt() {
+    try {
+      const fresh = getRecentAttempts();
+      fresh.push(Date.now());
+      localStorage.setItem("aramis_submits", JSON.stringify(fresh));
+    } catch (_) {}
+  }
+
+  async function loadCaptcha() {
+    if (!captchaBox || typeof AramisConfig === "undefined") return;
+    const fd = new FormData();
+    fd.append("action", "aramis_get_captcha");
+    fd.append("nonce", AramisConfig.nonce);
+    try {
+      const res = await fetch(AramisConfig.ajaxUrl, { method: "POST", body: fd });
+      const json = await res.json();
+      if (json.success) {
+        captchaBox.style.display = "block";
+        if (captchaLabel) captchaLabel.textContent = "سوال امنیتی: " + json.data.question;
+        if (fCaptchaToken) fCaptchaToken.value = json.data.token;
+        if (fCaptcha) fCaptcha.value = "";
+      }
+    } catch (_) {}
+  }
+
+  if (refreshCaptchaBtn) {
+    refreshCaptchaBtn.addEventListener("click", loadCaptcha);
+  }
+  if (getRecentAttempts().length >= 3) {
+    loadCaptcha();
+  }
+
   // Admission Form AJAX Submission -> WordPress Lead CRM + Kavenegar SMS
   const form = document.getElementById("admissionForm");
   if (form && typeof AramisConfig !== "undefined") {
@@ -150,6 +201,10 @@
       fd.append("notes", document.getElementById("fNotes")?.value.trim() || "");
       fd.append("lat", fLat?.value || "");
       fd.append("lng", fLng?.value || "");
+      if (fCaptchaToken?.value) {
+        fd.append("captcha_token", fCaptchaToken.value);
+        fd.append("captcha_answer", fCaptcha?.value.trim() || "");
+      }
 
       try {
         const res = await fetch(AramisConfig.ajaxUrl, { method: "POST", body: fd });
@@ -157,14 +212,29 @@
         if (okBox) {
           okBox.style.display = "block";
           if (json.success) {
+            recordAttempt();
             okBox.style.background = "#ecfdf5";
             okBox.style.color = "#065f46";
             okBox.textContent = "✓ " + json.data.message;
             form.reset();
+            if (getRecentAttempts().length >= 3) {
+              loadCaptcha();
+            } else if (captchaBox) {
+              captchaBox.style.display = "none";
+            }
           } else {
             okBox.style.background = "#fef2f2";
             okBox.style.color = "#991b1b";
             okBox.textContent = json.data?.message || "خطا در ثبت درخواست.";
+            if (json.data?.require_captcha && captchaBox) {
+              captchaBox.style.display = "block";
+              if (captchaLabel) captchaLabel.textContent = "سوال امنیتی: " + json.data.captcha_question;
+              if (fCaptchaToken) fCaptchaToken.value = json.data.captcha_token;
+              if (fCaptcha) {
+                fCaptcha.value = "";
+                fCaptcha.focus();
+              }
+            }
           }
         }
       } catch (err) {
