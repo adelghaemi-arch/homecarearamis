@@ -175,9 +175,13 @@ add_action('save_post_aramis_lead', function ($post_id) {
 });
 
 /**
- * Send Kavenegar Template SMS (verify/lookup.json) to one or more admin numbers
+ * Send Kavenegar Template SMS (verify/lookup.json)
+ * Template format:
+ *   سرویس: %token  -> Unique private lead link (requires WP login)
+ *   فرستنده: %token2 -> Lead sender name
+ *   تماس: %token3 -> Lead sender phone
  */
-function aramis_send_kavenegar_template_sms(string $lead_phone, string $service, string $area): string {
+function aramis_send_kavenegar_template_sms(string $lead_url, string $lead_name, string $lead_phone): string {
     if (!aramis_get_option('kavenegar_enabled')) {
         return 'disabled';
     }
@@ -189,10 +193,10 @@ function aramis_send_kavenegar_template_sms(string $lead_phone, string $service,
         return 'missing_config';
     }
 
-    // Kavenegar lookup tokens cannot contain spaces; sanitize tokens cleanly
-    $t1 = preg_replace('/\s+/', '', $lead_phone);
-    $t2 = mb_substr(preg_replace('/\s+/', '_', trim($service)), 0, 35);
-    $t3 = mb_substr(preg_replace('/\s+/', '_', trim($area)), 0, 25);
+    // Kavenegar lookup tokens cannot contain spaces
+    $t1 = trim($lead_url);
+    $t2 = mb_substr(preg_replace('/\s+/', '_', trim($lead_name)), 0, 35);
+    $t3 = preg_replace('/\s+/', '', trim($lead_phone));
 
     $recipients = array_filter(array_map('trim', explode(',', $phones)));
     $results    = [];
@@ -222,6 +226,112 @@ function aramis_send_kavenegar_template_sms(string $lead_phone, string $service,
 
     return implode(' | ', $results);
 }
+
+/**
+ * Private Logged-In Lead View & Quick Follow-Up Page (?aramis_lead_id=ID&k=SECRET)
+ */
+add_action('template_redirect', function () {
+    if (empty($_GET['aramis_lead_id'])) {
+        return;
+    }
+
+    $lead_id = (int) $_GET['aramis_lead_id'];
+    $key     = sanitize_text_field($_GET['k'] ?? '');
+
+    if (!is_user_logged_in()) {
+        $current_url = (is_ssl() ? 'https://' : 'http://') . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'];
+        wp_safe_redirect(wp_login_url($current_url));
+        exit;
+    }
+
+    if (!current_user_can('edit_posts')) {
+        wp_die('شما مجوز مشاهده این لید را ندارید.', 'عدم دسترسی', ['response' => 403]);
+    }
+
+    $post = get_post($lead_id);
+    $saved_key = get_post_meta($lead_id, '_aramis_secret_key', true);
+    if (!$post || $post->post_type !== 'aramis_lead' || !$saved_key || !hash_equals($saved_key, $key)) {
+        wp_die('لینک لید نامعتبر است یا یافت نشد.', 'یافت نشد', ['response' => 404]);
+    }
+
+    $updated_msg = '';
+    if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['aramis_quick_nonce']) && wp_verify_nonce($_POST['aramis_quick_nonce'], 'aramis_quick_lead_' . $lead_id)) {
+        if (!empty($_POST['new_status'])) {
+            update_post_meta($lead_id, '_aramis_status', sanitize_key($_POST['new_status']));
+        }
+        if (isset($_POST['followup_note'])) {
+            update_post_meta($lead_id, '_aramis_followup_note', sanitize_textarea_field($_POST['followup_note']));
+        }
+        $updated_msg = 'وضعیت پیگیری با موفقیت ثبت شد.';
+    }
+
+    $name    = get_post_meta($lead_id, '_aramis_name', true) ?: $post->post_title;
+    $phone   = get_post_meta($lead_id, '_aramis_phone', true);
+    $service = get_post_meta($lead_id, '_aramis_service', true);
+    $area    = get_post_meta($lead_id, '_aramis_area', true);
+    $notes   = get_post_meta($lead_id, '_aramis_notes', true);
+    $lat     = get_post_meta($lead_id, '_aramis_lat', true);
+    $lng     = get_post_meta($lead_id, '_aramis_lng', true);
+    $status  = get_post_meta($lead_id, '_aramis_status', true) ?: 'new';
+    $staff   = get_post_meta($lead_id, '_aramis_followup_note', true);
+    $statuses = aramis_lead_statuses();
+    ?>
+    <!DOCTYPE html>
+    <html lang="fa" dir="rtl">
+    <head>
+      <meta charset="UTF-8" />
+      <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+      <meta name="robots" content="noindex, nofollow" />
+      <title>جزئیات لید #<?php echo esc_html($lead_id); ?> | آرامیس</title>
+      <link rel="stylesheet" href="<?php echo esc_url(get_template_directory_uri() . '/assets/fonts/vazirmatn.css'); ?>" />
+      <style>
+        body{font-family:Vazirmatn,Tahoma,sans-serif;background:#f2f7f8;color:#102a43;margin:0;padding:18px;}
+        .card{max-width:560px;margin:0 auto;background:#fff;border-radius:18px;padding:22px;box-shadow:0 10px 30px rgba(7,78,83,.08);border:1px solid #e2ecee;}
+        .badge{display:inline-block;padding:4px 12px;border-radius:999px;background:#0b6e75;color:#fff;font-size:.8rem;font-weight:700;}
+        .row{padding:10px 0;border-bottom:1px solid #f0f5f6;font-size:.92rem;}
+        .row strong{color:#074e53;display:inline-block;min-width:95px;}
+        .btn{display:inline-flex;align-items:center;justify-content:center;padding:11px 16px;border-radius:10px;border:none;font-family:inherit;font-weight:700;cursor:pointer;text-decoration:none;font-size:.88rem;}
+        .btn-done{background:#059669;color:#fff;width:100%;margin-top:10px;}
+        .btn-call{background:#0b6e75;color:#fff;width:100%;margin-top:12px;}
+        .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;}
+        .btn-soft{background:#e6f4f4;color:#074e53;}
+        textarea{width:100%;box-sizing:border-box;padding:10px;border:1px solid #cbd5e1;border-radius:10px;font-family:inherit;margin-top:10px;}
+        .ok{background:#ecfdf5;color:#065f46;padding:10px 14px;border-radius:10px;font-weight:700;margin-bottom:12px;font-size:.88rem;}
+      </style>
+    </head>
+    <body>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+          <h1 style="margin:0;font-size:1.15rem;color:#074e53;">لید جدید #<?php echo esc_html($lead_id); ?></h1>
+          <span class="badge"><?php echo esc_html($statuses[$status] ?? $status); ?></span>
+        </div>
+        <?php if ($updated_msg) : ?><div class="ok">✓ <?php echo esc_html($updated_msg); ?></div><?php endif; ?>
+        <div class="row"><strong>نام:</strong> <?php echo esc_html($name); ?></div>
+        <div class="row"><strong>شماره تماس:</strong> <a href="tel:<?php echo esc_attr($phone); ?>" dir="ltr" style="color:#0b6e75;font-weight:800;"><?php echo esc_html($phone); ?></a></div>
+        <div class="row"><strong>خدمت:</strong> <?php echo esc_html($service); ?></div>
+        <div class="row"><strong>منطقه:</strong> <?php echo esc_html($area ?: 'تهران'); ?></div>
+        <?php if ($notes) : ?><div class="row"><strong>توضیحات:</strong> <?php echo nl2br(esc_html($notes)); ?></div><?php endif; ?>
+        <?php if ($lat && $lng) : ?>
+          <div class="row"><strong>موقعیت:</strong> <a href="<?php echo esc_url('https://www.google.com/maps?q=' . rawurlencode($lat . ',' . $lng)); ?>" target="_blank" rel="noopener" style="color:#0b6e75;font-weight:700;">مشاهده روی نقشه</a></div>
+        <?php endif; ?>
+
+        <a href="tel:<?php echo esc_attr($phone); ?>" class="btn btn-call">تماس مستقیم با سلامتجو</a>
+
+        <form method="post">
+          <?php wp_nonce_field('aramis_quick_lead_' . $lead_id, 'aramis_quick_nonce'); ?>
+          <textarea name="followup_note" rows="2" placeholder="یادداشت پیگیری کارشناس..."><?php echo esc_textarea($staff); ?></textarea>
+          <button type="submit" name="new_status" value="followed_up" class="btn btn-done">✓ انجام شد / پیگیری شد</button>
+          <div class="actions">
+            <button type="submit" name="new_status" value="in_progress" class="btn btn-soft">در حال پیگیری</button>
+            <button type="submit" name="new_status" value="completed" class="btn btn-soft">تکمیل شده</button>
+          </div>
+        </form>
+      </div>
+    </body>
+    </html>
+    <?php
+    exit;
+});
 
 /**
  * Helper: Get client IP safely
@@ -319,6 +429,8 @@ function aramis_handle_lead_submission(): void {
         wp_send_json_error(['message' => 'خطا در ثبت درخواست. لطفاً مجدداً تلاش کنید.'], 500);
     }
 
+    $secret_key = wp_generate_password(12, false, false);
+    update_post_meta($post_id, '_aramis_name', $name);
     update_post_meta($post_id, '_aramis_phone', $phone);
     update_post_meta($post_id, '_aramis_service', $service);
     update_post_meta($post_id, '_aramis_area', $area);
@@ -326,20 +438,22 @@ function aramis_handle_lead_submission(): void {
     update_post_meta($post_id, '_aramis_lat', $lat);
     update_post_meta($post_id, '_aramis_lng', $lng);
     update_post_meta($post_id, '_aramis_status', 'new');
+    update_post_meta($post_id, '_aramis_secret_key', $secret_key);
 
-    $sms_log = aramis_send_kavenegar_template_sms($phone, $service, $area ?: 'تهران');
+    $lead_url = add_query_arg([
+        'aramis_lead_id' => $post_id,
+        'k'              => $secret_key,
+    ], home_url('/'));
+
+    $sms_log = aramis_send_kavenegar_template_sms($lead_url, $name, $phone);
     update_post_meta($post_id, '_aramis_sms_log', $sms_log);
 
-    $sla = aramis_get_option('sla_text') ?: 'حدود ۱ ساعت';
     wp_send_json_success([
         'id'      => $post_id,
         'message' => sprintf(
-            'سپاس %s عزیز؛ درخواست «%s» برای منطقه «%s» با کد پیگیری #%d ثبت شد. کارشناسان ما پس از بررسی، ظرف %s با شماره %s تماس می‌گیرند.',
+            'سپاس %s عزیز؛ درخواست شما با کد پیگیری #%d با موفقیت ثبت شد. کارشناسان آرامیس در اولین فرصت جهت هماهنگی با شماره %s تماس خواهند گرفت.',
             $name,
-            $service,
-            $area ?: 'تهران',
             $post_id,
-            $sla,
             $phone
         ),
     ]);

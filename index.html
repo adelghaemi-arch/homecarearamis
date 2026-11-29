@@ -1100,7 +1100,7 @@
       <div class="container">
         <span class="eyebrow">پذیرش آنلاین</span>
         <h2 class="section-title">فرم پذیرش و ثبت درخواست خدمات در منزل</h2>
-        <p class="section-sub">پس از ثبت درخواست، کارشناسان آرامیس شرایط بیمار را بررسی کرده و ظرف حدود ۱ ساعت جهت هماهنگی با شما تماس می‌گیرند.</p>
+        <p class="section-sub">پس از ثبت درخواست، کارشناسان آرامیس شرایط بیمار را بررسی کرده و در اولین فرصت جهت هماهنگی با شما تماس می‌گیرند.</p>
 
         <div class="form-card">
           <form id="admissionForm">
@@ -1407,7 +1407,7 @@
       const area = document.getElementById("fArea").value;
       const locNote = fLat.value ? ` (همراه با لوکیشن ثبت‌شده روی نقشه)` : "";
       const ok = document.getElementById("formOk");
-      ok.textContent = `✓ سپاس ${name} عزیز؛ درخواست «${service}» برای منطقه «${area}»${locNote} ثبت شد. کارشناسان ما پس از بررسی، ظرف حدود ۱ ساعت با شماره ${phone} تماس می‌گیرند.`;
+      ok.textContent = `✓ سپاس ${name} عزیز؛ درخواست «${service}» برای منطقه «${area}»${locNote} با موفقیت ثبت شد. کارشناسان آرامیس در اولین فرصت جهت هماهنگی با شماره ${phone} تماس خواهند گرفت.`;
       ok.style.display = "block";
     });
   </script>
