@@ -283,6 +283,19 @@ function aramis_send_kavenegar_template_sms(string $lead_url, string $lead_name,
     return implode(' | ', $results);
 }
 
+add_action('wp_ajax_aramis_test_kavenegar_sms', function () {
+    check_ajax_referer('aramis_test_sms', 'nonce');
+    if (!current_user_can('manage_options')) {
+        wp_send_json_error(['message' => 'عدم دسترسی'], 403);
+    }
+    $result = aramis_send_kavenegar_template_sms(home_url('/?aramis_lead_id=1&k=test'), 'تست_آرامیس', '09120000000');
+    $ok     = str_contains($result, '[200]');
+    if ($ok) {
+        wp_send_json_success(['message' => '✓ ' . $result]);
+    }
+    wp_send_json_error(['message' => '✕ ' . $result]);
+});
+
 /**
  * Private Logged-In Lead View & Quick Follow-Up Page (?aramis_lead_id=ID&k=SECRET)
  */

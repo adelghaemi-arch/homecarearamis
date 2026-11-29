@@ -34,4 +34,24 @@
     });
     frame.open();
   });
+  // Test Kavenegar SMS button
+  $("#aramisTestSmsBtn").on("click", function () {
+    const btn = $(this);
+    const out = $("#aramisTestSmsResult");
+    btn.prop("disabled", true).text("در حال ارسال تست...");
+    out.text("");
+    $.post(ajaxurl, {
+      action: "aramis_test_kavenegar_sms",
+      nonce: btn.data("nonce"),
+    })
+      .done(function (res) {
+        out.css("color", res.success ? "#065f46" : "#991b1b").text(res.data?.message || "پاسخ نامشخص");
+      })
+      .fail(function () {
+        out.css("color", "#991b1b").text("خطا در ارتباط با سرور وردپرس.");
+      })
+      .always(function () {
+        btn.prop("disabled", false).text("ارسال پیامک تست (بعد از ذخیره تنظیمات)");
+      });
+  });
 })(jQuery);

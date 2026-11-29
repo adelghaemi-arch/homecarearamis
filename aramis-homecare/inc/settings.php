@@ -48,7 +48,7 @@ function aramis_default_options(): array {
         // 5. Kavenegar SMS
         'kavenegar_enabled'  => 0,
         'kavenegar_api_key'  => '',
-        'kavenegar_template' => 'aramis-lead',
+        'kavenegar_template' => 'NewLead',
         'kavenegar_phones'   => '',
 
         // 6. eNamad & Footer
@@ -297,6 +297,10 @@ function aramis_render_settings_page(): void {
               <div class="aramis-field-row"><label>API Key کاوه‌نگار</label><input type="text" dir="ltr" name="aramis_theme_options[kavenegar_api_key]" value="<?php echo esc_attr($opt['kavenegar_api_key']); ?>" /></div>
               <div class="aramis-field-row"><label>نام الگوی تاییدشده (Template)</label><input type="text" dir="ltr" name="aramis_theme_options[kavenegar_template]" value="<?php echo esc_attr($opt['kavenegar_template']); ?>" /></div>
               <div class="aramis-field-row"><label>شماره(های) گیرنده پیامک (با کاما <code>,</code> جدا کنید)</label><input type="text" dir="ltr" name="aramis_theme_options[kavenegar_phones]" value="<?php echo esc_attr($opt['kavenegar_phones']); ?>" placeholder="09121112233,09981009331" /></div>
+              <div class="aramis-field-row">
+                <button type="button" class="button button-secondary" id="aramisTestSmsBtn" data-nonce="<?php echo esc_attr(wp_create_nonce('aramis_test_sms')); ?>">ارسال پیامک تست (بعد از ذخیره تنظیمات)</button>
+                <div id="aramisTestSmsResult" style="margin-top:10px; font-weight:700; font-size:0.86rem;"></div>
+              </div>
             </div>
 
             <!-- Tab 6: eNamad & Footer -->
