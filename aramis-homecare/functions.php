@@ -8,6 +8,7 @@ define('ARAMIS_THEME_VERSION', '1.0.0');
 require_once get_template_directory() . '/inc/settings.php';
 require_once get_template_directory() . '/inc/leads.php';
 require_once get_template_directory() . '/inc/areas-seo.php';
+require_once get_template_directory() . '/inc/seo-analytics.php';
 
 add_action('after_setup_theme', function () {
     add_theme_support('title-tag');
