@@ -229,11 +229,11 @@ function aramis_kavenegar_error_label(int $code): string {
 /**
  * Send Kavenegar Template SMS (verify/lookup.json)
  * Template format:
- *   سرویس: %token  -> Unique private lead link (requires WP login)
- *   فرستنده: %token2 -> Lead sender name
- *   تماس: %token3 -> Lead sender phone
+ *   سرویس: %token   -> Requested service name
+ *   مشاهده: %token2 -> Unique private lead link (requires WP login)
+ *   تماس: %token3   -> Lead sender mobile phone
  */
-function aramis_send_kavenegar_template_sms(string $lead_url, string $lead_name, string $lead_phone): string {
+function aramis_send_kavenegar_template_sms(string $service, string $lead_url, string $lead_phone): string {
     if (!aramis_get_option('kavenegar_enabled')) {
         return 'غیرفعال (از تنظیمات آرامیس فعال کنید)';
     }
@@ -246,8 +246,8 @@ function aramis_send_kavenegar_template_sms(string $lead_url, string $lead_name,
     }
 
     // Kavenegar lookup tokens cannot contain spaces
-    $t1 = trim($lead_url);
-    $t2 = mb_substr(preg_replace('/\s+/', '_', trim($lead_name)), 0, 35);
+    $t1 = mb_substr(preg_replace('/\s+/', '_', trim($service)), 0, 40);
+    $t2 = trim($lead_url);
     $t3 = preg_replace('/\s+/', '', trim($lead_phone));
 
     $recipients = array_filter(array_map('trim', explode(',', $phones)));
@@ -514,7 +514,7 @@ function aramis_handle_lead_submission(): void {
         'k'              => $secret_key,
     ], home_url('/'));
 
-    $sms_log = aramis_send_kavenegar_template_sms($lead_url, $name, $phone);
+    $sms_log = aramis_send_kavenegar_template_sms($service, $lead_url, $phone);
     update_post_meta($post_id, '_aramis_sms_log', $sms_log);
 
     wp_send_json_success([
