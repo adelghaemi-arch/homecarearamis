@@ -162,11 +162,13 @@
 
     /* ================= HEADER & UPGRADED MENUS ================= */
     .topbar {
+      display: none;
       background: var(--primary-dark);
       color: #dcf2f2;
       font-size: 0.82rem;
       padding: 7px 0;
     }
+    @media (min-width: 768px) { .topbar { display: block; } }
     .topbar-inner {
       display: flex;
       align-items: center;
@@ -423,9 +425,21 @@
     }
     .hero-actions {
       display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-top: 22px;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 20px;
+    }
+    .hero-actions .btn { width: 100%; }
+    @media (min-width: 560px) {
+      .hero-actions { flex-direction: row; flex-wrap: wrap; }
+      .hero-actions .btn { width: auto; }
+    }
+    @media (max-width: 640px) {
+      .hero { padding: 28px 0 36px; }
+      .hero h1 { font-size: 1.45rem; }
+      .form-card, .geo-panel { padding: 18px 16px; border-radius: 16px; }
+      .service-card { padding: 15px; gap: 12px; }
+      .cta-box { padding: 26px 16px; }
     }
     .hero-media {
       position: relative;
