@@ -50,13 +50,28 @@ $areas    = get_posts(['post_type' => 'aramis_area', 'posts_per_page' => 6, 'pos
   </div>
 </footer>
 
-<!-- 5-Item Mobile Bottom Navigation -->
+<!-- 5-Item Mobile Bottom Navigation (Crisp SVG Icons) -->
 <nav class="mobile-sticky" aria-label="ناوبری پایین موبایل">
-  <a href="<?php echo esc_url($home_url); ?>"><span class="mi">🏠</span><span>خانه</span></a>
-  <a href="<?php echo esc_url($home_url . '#services'); ?>"><span class="mi">🩺</span><span>خدمات</span></a>
-  <a href="<?php echo esc_url($home_url . '#admission'); ?>" class="ms-center"><span class="mi">📝</span><span>پذیرش</span></a>
-  <a href="<?php echo esc_url($home_url . '#packages'); ?>"><span class="mi">📦</span><span>بسته‌ها</span></a>
-  <a href="tel:<?php echo esc_attr($phone1_t); ?>"><span class="mi">☎</span><span>تماس</span></a>
+  <a href="<?php echo esc_url($home_url); ?>">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    <span>خانه</span>
+  </a>
+  <a href="<?php echo esc_url($home_url . '#services'); ?>">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3"/><path d="M8 15v1a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6v-4"/><circle cx="20" cy="10" r="2"/></svg>
+    <span>خدمات</span>
+  </a>
+  <a href="<?php echo esc_url($home_url . '#admission'); ?>" class="ms-center">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><path d="m9 14 2 2 4-4"/></svg>
+    <span>پذیرش</span>
+  </a>
+  <a href="<?php echo esc_url($home_url . '#packages'); ?>">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+    <span>بسته‌ها</span>
+  </a>
+  <a href="tel:<?php echo esc_attr($phone1_t); ?>">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+    <span>تماس</span>
+  </a>
 </nav>
 
 <?php wp_footer(); ?>
