@@ -36,20 +36,28 @@ $areas    = get_posts(['post_type' => 'aramis_area', 'posts_per_page' => 6, 'pos
             <li><a href="<?php echo esc_url(get_permalink($a)); ?>"><?php echo esc_html($a->post_title); ?></a></li>
           <?php endforeach; ?>
         </ul>
+        <?php $enamad = aramis_get_option('enamad_code'); if ($enamad) : ?>
+          <div class="enamad-box" style="margin-top:14px; background:#fff; padding:8px; border-radius:10px; display:inline-block;">
+            <?php echo $enamad; ?>
+          </div>
+        <?php endif; ?>
       </div>
     </div>
     <div style="border-top:1px solid rgba(255,255,255,0.1); padding-top:16px; font-size:0.8rem; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
-      <span>© <?php echo esc_html($brand); ?></span>
+      <span><?php echo esc_html(aramis_get_option('footer_copyright') ?: ('© ' . $brand)); ?></span>
       <span><?php echo esc_html($phone1 . ' | ' . $phone2); ?></span>
     </div>
   </div>
 </footer>
 
-<div class="mobile-sticky">
-  <a href="tel:<?php echo esc_attr($phone1_t); ?>" style="background:var(--primary-light); color:var(--primary-dark);">☎ تماس با آرامیس</a>
-  <a href="<?php echo esc_url($home_url . '#admission'); ?>" style="background:var(--primary); color:#fff;">📝 ثبت درخواست</a>
-  <a href="<?php echo esc_url($home_url . '#packages'); ?>" style="background:var(--bg-alt); color:var(--text);">📦 بسته‌ها</a>
-</div>
+<!-- 5-Item Mobile Bottom Navigation -->
+<nav class="mobile-sticky" aria-label="ناوبری پایین موبایل">
+  <a href="<?php echo esc_url($home_url); ?>"><span class="mi">🏠</span><span>خانه</span></a>
+  <a href="<?php echo esc_url($home_url . '#services'); ?>"><span class="mi">🩺</span><span>خدمات</span></a>
+  <a href="<?php echo esc_url($home_url . '#admission'); ?>" class="ms-center"><span class="mi">📝</span><span>پذیرش</span></a>
+  <a href="<?php echo esc_url($home_url . '#packages'); ?>"><span class="mi">📦</span><span>بسته‌ها</span></a>
+  <a href="tel:<?php echo esc_attr($phone1_t); ?>"><span class="mi">☎</span><span>تماس</span></a>
+</nav>
 
 <?php wp_footer(); ?>
 </body>

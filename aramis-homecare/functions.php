@@ -24,10 +24,48 @@ add_action('wp_enqueue_scripts', function () {
     wp_enqueue_script('aramis-main', get_template_directory_uri() . '/assets/js/aramis.js', ['leaflet-js'], ARAMIS_THEME_VERSION, true);
 
     wp_localize_script('aramis-main', 'AramisConfig', [
-        'ajaxUrl' => admin_url('admin-ajax.php'),
-        'nonce'   => wp_create_nonce('aramis_lead_nonce'),
+        'ajaxUrl'          => admin_url('admin-ajax.php'),
+        'nonce'            => wp_create_nonce('aramis_lead_nonce'),
+        'captchaThreshold' => (int) aramis_get_option('captcha_threshold'),
     ]);
 });
+
+// Output dynamic typography, colors, Custom CSS & Head/Body/Footer codes
+add_action('wp_head', function () {
+    $p   = esc_attr(aramis_get_option('primary_color') ?: '#0b6e75');
+    $pd  = esc_attr(aramis_get_option('primary_dark') ?: '#074e53');
+    $ff  = esc_attr(aramis_get_option('font_family') ?: 'Vazirmatn');
+    $fs  = (int) (aramis_get_option('base_font_size') ?: 16);
+    $lh  = esc_attr(aramis_get_option('line_height') ?: '1.85');
+    $css = (string) aramis_get_option('custom_css');
+
+    echo "<style id='aramis-dynamic-vars'>:root{--primary:{$p};--primary-dark:{$pd};}html{font-size:{$fs}px;}body{font-family:\"{$ff}\",system-ui,sans-serif;line-height:{$lh};}{$css}</style>\n";
+    echo aramis_get_option('code_head');
+}, 20);
+
+add_action('wp_body_open', function () {
+    echo aramis_get_option('code_body_open');
+});
+
+add_action('wp_footer', function () {
+    echo aramis_get_option('code_footer');
+}, 99);
+
+function aramis_parse_lines(string $option_key): array {
+    $raw = (string) aramis_get_option($option_key);
+    return array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', $raw))));
+}
+
+function aramis_parse_pairs(string $option_key): array {
+    $pairs = [];
+    foreach (aramis_parse_lines($option_key) as $line) {
+        $parts = array_map('trim', explode('|', $line, 2));
+        if (!empty($parts[0])) {
+            $pairs[] = ['a' => $parts[0], 'b' => $parts[1] ?? ''];
+        }
+    }
+    return $pairs;
+}
 
 /**
  * Parse Aparat videos configured in Settings

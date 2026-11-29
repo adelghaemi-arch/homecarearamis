@@ -1,12 +1,17 @@
 (function () {
-  // Mobile Drawer
+  // Mobile Slide-Over Sidebar
   const menuBtn = document.getElementById("menuBtn");
   const mobileDrawer = document.getElementById("mobileDrawer");
+  const mobileBackdrop = document.getElementById("mobileBackdrop");
   if (menuBtn && mobileDrawer) {
-    menuBtn.addEventListener("click", () => mobileDrawer.classList.toggle("open"));
+    menuBtn.addEventListener("click", () => {
+      mobileDrawer.classList.toggle("open");
+      if (mobileBackdrop) mobileBackdrop.classList.toggle("open");
+    });
   }
   window.aramisCloseMenu = function () {
     if (mobileDrawer) mobileDrawer.classList.remove("open");
+    if (mobileBackdrop) mobileBackdrop.classList.remove("open");
   };
 
   // Select service/package & scroll to admission form

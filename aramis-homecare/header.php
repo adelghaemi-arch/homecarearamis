@@ -91,21 +91,37 @@ $home_url = home_url('/');
     </div>
   </div>
 
-  <div class="mobile-drawer" id="mobileDrawer">
-    <a href="<?php echo esc_url($home_url . '#services'); ?>" class="m-link" onclick="aramisCloseMenu()">خدمات تخصصی آرامیس</a>
-    <?php if (aramis_get_option('show_packages')) : ?>
-      <a href="<?php echo esc_url($home_url . '#packages'); ?>" class="m-link" onclick="aramisCloseMenu()">بسته‌های خدمات در منزل</a>
-    <?php endif; ?>
-    <?php if (aramis_get_option('show_b2b')) : ?>
-      <a href="<?php echo esc_url($home_url . '#b2b'); ?>" class="m-link" onclick="aramisCloseMenu()">خدمات سازمانی و شرکت‌ها (B2B)</a>
-    <?php endif; ?>
-    <?php if (aramis_get_option('show_videos')) : ?>
-      <a href="<?php echo esc_url($home_url . '#videos'); ?>" class="m-link" onclick="aramisCloseMenu()">ویدئوهای آموزشی (آپارات)</a>
-    <?php endif; ?>
-    <a href="<?php echo esc_url($home_url . '#admission'); ?>" class="m-link" onclick="aramisCloseMenu()">فرم پذیرش آنلاین</a>
-    <?php if (aramis_get_option('show_faq')) : ?>
-      <a href="<?php echo esc_url($home_url . '#faq'); ?>" class="m-link" onclick="aramisCloseMenu()">سوالات متداول</a>
-    <?php endif; ?>
-    <a href="<?php echo esc_url($home_url . '#contact'); ?>" class="m-link" onclick="aramisCloseMenu()" style="border-bottom:none;">تماس با آرامیس</a>
-  </div>
+  <!-- Professional Slide-Over Mobile Sidebar -->
+  <div class="mobile-backdrop" id="mobileBackdrop" onclick="aramisCloseMenu()"></div>
+  <aside class="mobile-sidebar" id="mobileDrawer" aria-label="منوی موبایل">
+    <div class="ms-head">
+      <div>
+        <strong style="display:block; font-size:0.95rem;"><?php echo esc_html($brand); ?></strong>
+        <span style="font-size:0.72rem; color:#d6f2f2;"><?php echo esc_html($slogan); ?></span>
+      </div>
+      <button class="ms-close" type="button" onclick="aramisCloseMenu()" aria-label="بستن منو">✕</button>
+    </div>
+    <div class="ms-body">
+      <a href="<?php echo esc_url($home_url); ?>" class="m-link" onclick="aramisCloseMenu()">🏠 صفحه اصلی</a>
+      <a href="<?php echo esc_url($home_url . '#services'); ?>" class="m-link" onclick="aramisCloseMenu()">🩺 خدمات تخصصی آرامیس</a>
+      <?php if (aramis_get_option('show_packages')) : ?>
+        <a href="<?php echo esc_url($home_url . '#packages'); ?>" class="m-link" onclick="aramisCloseMenu()">📦 بسته‌های خدمات در منزل</a>
+      <?php endif; ?>
+      <?php if (aramis_get_option('show_b2b')) : ?>
+        <a href="<?php echo esc_url($home_url . '#b2b'); ?>" class="m-link" onclick="aramisCloseMenu()">🏢 خدمات سازمانی و شرکت‌ها (B2B)</a>
+      <?php endif; ?>
+      <?php if (aramis_get_option('show_videos')) : ?>
+        <a href="<?php echo esc_url($home_url . '#videos'); ?>" class="m-link" onclick="aramisCloseMenu()">🎬 ویدئوهای آموزشی (آپارات)</a>
+      <?php endif; ?>
+      <a href="<?php echo esc_url($home_url . '#admission'); ?>" class="m-link" onclick="aramisCloseMenu()">📝 فرم پذیرش آنلاین</a>
+      <?php if (aramis_get_option('show_faq')) : ?>
+        <a href="<?php echo esc_url($home_url . '#faq'); ?>" class="m-link" onclick="aramisCloseMenu()">❓ سوالات متداول</a>
+      <?php endif; ?>
+      <a href="<?php echo esc_url($home_url . '#contact'); ?>" class="m-link" onclick="aramisCloseMenu()" style="border-bottom:none;">☎ تماس با آرامیس</a>
+    </div>
+    <div class="ms-foot">
+      <a href="tel:<?php echo esc_attr($phone1_t); ?>" class="btn btn-primary btn-sm btn-block" style="margin-bottom:8px;">☎ تماس: <?php echo esc_html($phone1); ?></a>
+      <div><?php echo esc_html(aramis_get_option('address')); ?></div>
+    </div>
+  </aside>
 </header>

@@ -34,6 +34,30 @@ function aramis_lead_statuses(): array {
     ];
 }
 
+// Filter leads by follow-up status in WP Admin list
+add_action('restrict_manage_posts', function ($post_type) {
+    if ($post_type !== 'aramis_lead') {
+        return;
+    }
+    $current  = sanitize_key($_GET['aramis_lead_status'] ?? '');
+    $statuses = aramis_lead_statuses();
+    echo '<select name="aramis_lead_status"><option value="">همه وضعیت‌های پیگیری</option>';
+    foreach ($statuses as $k => $label) {
+        echo '<option value="' . esc_attr($k) . '" ' . selected($current, $k, false) . '>' . esc_html($label) . '</option>';
+    }
+    echo '</select>';
+});
+
+add_action('pre_get_posts', function ($query) {
+    if (!is_admin() || !$query->is_main_query() || $query->get('post_type') !== 'aramis_lead') {
+        return;
+    }
+    if (!empty($_GET['aramis_lead_status'])) {
+        $query->set('meta_key', '_aramis_status');
+        $query->set('meta_value', sanitize_key($_GET['aramis_lead_status']));
+    }
+});
+
 // Admin columns for quick follow-up visibility
 add_filter('manage_aramis_lead_posts_columns', function ($cols) {
     return [
@@ -246,8 +270,9 @@ function aramis_handle_lead_submission(): void {
     $rl_key   = 'aramis_rl_' . md5($ip);
     $attempts = (int) get_transient($rl_key);
 
-    // Require CAPTCHA after 3 attempts in 30 minutes
-    if ($attempts >= 3) {
+    // Require CAPTCHA after configured attempts (default 3) in 30 minutes
+    $threshold = max(1, (int) aramis_get_option('captcha_threshold'));
+    if ($attempts >= $threshold) {
         $cap_token  = sanitize_text_field($_POST['captcha_token'] ?? '');
         $cap_answer = trim(sanitize_text_field($_POST['captcha_answer'] ?? ''));
         // Convert Persian/Arabic digits to English digits

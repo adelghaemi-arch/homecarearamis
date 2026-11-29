@@ -58,6 +58,7 @@ $sla_text     = aramis_get_option('sla_text') ?: 'حدود ۱ ساعت';
             <textarea id="fNotes" rows="3" class="control" placeholder="آدرس کوتاه و توضیح نیاز درمانی بیمار..."></textarea>
           </div>
 
+          <?php if (aramis_get_option('enable_map_picker')) : ?>
           <div class="field full">
             <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:8px;">
               <label style="margin-bottom:0;">ثبت موقعیت روی نقشه (اختیاری)</label>
@@ -79,6 +80,7 @@ $sla_text     = aramis_get_option('sla_text') ?: 'حدود ۱ ساعت';
               <div id="aramisMap" style="width:100%; height:280px;"></div>
             </div>
           </div>
+          <?php endif; ?>
           <!-- Conditional Captcha (shown after 3 attempts in 30 minutes) -->
           <div class="field full" id="captchaBox" style="display:none; background:var(--primary-soft); border:1.5px solid var(--primary); border-radius:12px; padding:14px;">
             <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:8px;">

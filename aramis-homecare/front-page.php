@@ -21,9 +21,7 @@ $catalog_url = aramis_get_option('b2b_catalog_url');
       <div>
         <span class="eyebrow"><?php echo esc_html($slogan); ?></span>
         <h1>ارائه‌دهنده <span>خدمات پزشکی و پرستاری در منزل</span> در شهر تهران</h1>
-        <p class="hero-text">
-          آرامیس به‌عنوان مرکز تخصصی <strong>خدمات پزشکی و پرستاری در منزل تهران</strong>، با بهره‌گیری از پزشکان، پرستاران و کادر درمان مجرب، خدمات درمانی ایمن، استاندارد و باکیفیت را در منزل شما ارائه می‌دهد.
-        </p>
+        <p class="hero-text"><?php echo esc_html(aramis_get_option('hero_intro')); ?></p>
         <p class="hero-text">
           هدف ما ارائه خدمات باکیفیت، کاهش نیاز به مراجعه حضوری، تسریع روند درمان و ایجاد آرامش خاطر برای بیماران و خانواده‌ها در سراسر تهران است.
         </p>
@@ -54,19 +52,9 @@ $catalog_url = aramis_get_option('b2b_catalog_url');
       <p class="section-sub">آرامیس مجموعه‌ای از خدمات پزشکی، پرستاری، مراقبتی و تشخیصی را متناسب با شرایط بیماران و نیاز خانواده‌ها ارائه می‌دهد.</p>
       <div class="services-grid">
         <?php
-        $services = [
-            '01' => 'کنترل و مدیریت دردهای حاد و مزمن',
-            '02' => 'طب تسکینی و مراقبت از بیماران پایان حیات (End of Life Care)',
-            '03' => 'راه‌اندازی و مدیریت ICU هوشمند در منزل',
-            '04' => 'مراقبت تخصصی از بیماران مبتلا به بیماری‌های مغز و اعصاب و بیماری‌های ناتوان‌کننده',
-            '05' => 'مراقبت و درمان بیماران دارای مشکلات تنفسی حاد و مزمن',
-            '06' => 'مشاوره تخصصی اختلالات خواب توسط پزشک فلوشیپ خواب',
-            '07' => 'مشاوره تغذیه، رژیم‌درمانی و مدیریت تغذیه بیماران بدحال و افراد مبتلا به چاقی',
-            '08' => 'غربالگری‌های بالینی، غربالگری سرطان و مشاوره ژنتیک',
-            '09' => 'برنامه‌ریزی و مدیریت درمان چاقی از رژیم درمانی تا جراحی و خدمات زیبایی',
-            '10' => 'انجام سونوگرافی و اکوکاردیوگرافی در منزل',
-        ];
-        foreach ($services as $num => $title) : ?>
+        $services = aramis_parse_lines('services_list');
+        foreach ($services as $idx => $title) :
+          $num = str_pad((string) ($idx + 1), 2, '0', STR_PAD_LEFT); ?>
           <article class="service-card">
             <div class="service-num"><?php echo esc_html($num); ?></div>
             <div>
@@ -233,9 +221,12 @@ $catalog_url = aramis_get_option('b2b_catalog_url');
         آرامیس با تمرکز بر کیفیت، اعتماد و تجربه، تلاش می‌کند مراقبتی ایمن، استاندارد و متناسب با شرایط هر بیمار را در محیط آرام منزل فراهم کند.
       </p>
       <div class="t-grid">
-        <div class="t-card"><p>«پشتیبانی و پیگیری تیم آرامیس باعث شد با خیال راحت از خدماتشون استفاده کنیم.»</p><strong style="display:block; margin-top:12px; color:var(--primary-dark);">مهرناز عبادی</strong></div>
-        <div class="t-card"><p>«کیفیت خدمات و برخورد پرستار عالی بود. بدون معطلی خدمات مورد نیاز بیمار ما در منزل انجام شد.»</p><strong style="display:block; margin-top:12px; color:var(--primary-dark);">مجتبی شمس</strong></div>
-        <div class="t-card"><p>«خیلی خوبه که بدون مراجعه به مرکز درمانی، همه خدمات در منزل انجام میشه. کاملاً راضی بودیم.»</p><strong style="display:block; margin-top:12px; color:var(--primary-dark);">فاطمه مرادی</strong></div>
+        <?php foreach (aramis_parse_pairs('testimonials_list') as $t) : ?>
+          <div class="t-card">
+            <p>«<?php echo esc_html($t['b']); ?>»</p>
+            <strong style="display:block; margin-top:12px; color:var(--primary-dark);"><?php echo esc_html($t['a']); ?></strong>
+          </div>
+        <?php endforeach; ?>
       </div>
     </div>
   </section>
@@ -250,10 +241,14 @@ $catalog_url = aramis_get_option('b2b_catalog_url');
         <h2 class="section-title">سوالات متداول خدمات پزشکی و پرستاری در منزل</h2>
       </div>
       <div class="faq-list" style="margin-top:22px;">
-        <div class="faq-item open"><button class="faq-q" onclick="this.parentElement.classList.toggle('open')"><span>خدمات پزشکی و پرستاری در منزل آرامیس شامل چه خدماتی است؟</span><span>+</span></button><div class="faq-a">شامل ویزیت پزشک در منزل، اعزام پرستار، مراقبت از سالمند و بیمار، تزریقات، سرم‌تراپی، پانسمان، نمونه‌گیری آزمایش، سونوگرافی و ICU هوشمند در منزل.</div></div>
-        <div class="faq-item"><button class="faq-q" onclick="this.parentElement.classList.toggle('open')"><span>چگونه می‌توان از خدمات پزشک در منزل تهران استفاده کرد؟</span><span>+</span></button><div class="faq-a">فرم پذیرش آنلاین را تکمیل کنید یا با مرکز تماس بگیرید تا کارشناسان ما ظرف <?php echo esc_html($sla_text); ?> شرایط بیمار را بررسی و هماهنگ کنند.</div></div>
-        <div class="faq-item"><button class="faq-q" onclick="this.parentElement.classList.toggle('open')"><span>آیا آرامیس خدمات ICU در منزل ارائه می‌دهد؟</span><span>+</span></button><div class="faq-a">بله، خدمات مراقبت تخصصی بیماران بدحال و ICU هوشمند در منزل با کادر درمان مجرب و تجهیزات کامل ارائه می‌شود.</div></div>
-        <div class="faq-item"><button class="faq-q" onclick="this.parentElement.classList.toggle('open')"><span>آیا امکان انجام آزمایش، سونوگرافی و اکو در منزل وجود دارد؟</span><span>+</span></button><div class="faq-a">بله، نمونه‌گیری آزمایش، سونوگرافی و اکوکاردیوگرافی در منزل توسط تیم تشخیصی آرامیس انجام می‌شود.</div></div>
+        <?php foreach (aramis_parse_pairs('faq_list') as $i => $f) : ?>
+          <div class="faq-item <?php echo $i === 0 ? 'open' : ''; ?>">
+            <button class="faq-q" onclick="this.parentElement.classList.toggle('open')">
+              <span><?php echo esc_html($f['a']); ?></span><span>+</span>
+            </button>
+            <div class="faq-a"><?php echo esc_html($f['b']); ?></div>
+          </div>
+        <?php endforeach; ?>
       </div>
     </div>
   </section>
