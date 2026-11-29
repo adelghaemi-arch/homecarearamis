@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>adofix — تعمیر نرم‌افزار کامپیوتر | طرح 7</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/vazirmatn@33.0.3/Vazirmatn-font-face.css"><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0f0716;
+  --surface:#1a0d26;
+  --text:#fdf4ff;
+  --muted:#c084fc;
+  --primary:#ff2e88;
+  --accent:#00f0ff;
+  --header:rgba(15,7,22,.9);
+  --border:#3b1d52;
+  --chip:rgba(255,46,136,.12);
+  --input:#12061c;
+  --focus:rgba(0,240,255,.25);
+  --btn-text:#0f0716;
+  --radius:0px;
+  --btn-radius:0px;
+  --num-radius:0px;
+  --shadow:0 0 30px rgba(255,46,136,.2);
+  --font:"Vazirmatn",Tahoma,sans-serif;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font);background:var(--bg);color:var(--text);line-height:1.8;min-height:100vh;padding-bottom:72px;background-attachment:fixed}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1140px;margin:0 auto;padding:0 20px}
+header.top{position:sticky;top:0;z-index:50;background:var(--header);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+.logo{font-weight:800;font-size:1.35rem;color:var(--primary);letter-spacing:.5px}
+.logo small{display:block;font-size:.65rem;color:var(--muted);font-weight:500;letter-spacing:0}
+nav.links{display:flex;gap:22px;font-size:.95rem}
+nav.links a:hover{color:var(--primary)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 22px;border-radius:var(--btn-radius);border:1px solid transparent;font:inherit;font-weight:700;cursor:pointer;background:var(--primary);color:var(--btn-text);transition:transform .15s,opacity .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-2px)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn.ghost{background:transparent;color:var(--text);border-color:var(--border)}
+.btn.sm{padding:8px 16px;font-size:.9rem}
+.hero{padding:76px 0 56px;position:relative;overflow:hidden}
+.hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:center}
+.eyebrow{display:inline-block;padding:6px 14px;border-radius:999px;background:var(--chip);color:var(--primary);font-size:.85rem;font-weight:700;margin-bottom:18px}
+h1{font-size:clamp(2rem,4.6vw,3.4rem);line-height:1.35;font-weight:900;margin-bottom:18px}
+h1 span{color:var(--primary)}
+.lead{color:var(--muted);font-size:1.08rem;margin-bottom:26px;max-width:560px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:34px}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;text-align:center}
+.stat b{display:block;font-size:1.35rem;color:var(--primary)}
+.stat span{font-size:.82rem;color:var(--muted)}
+.phone{background:var(--surface);border:1px solid var(--border);border-radius:34px;padding:18px;box-shadow:var(--shadow);max-width:330px;margin:0 auto;width:100%}
+.phone .screen{background:var(--bg);border-radius:24px;padding:18px;min-height:420px;display:flex;flex-direction:column;gap:12px}
+.bubble{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:12px 14px;font-size:.92rem}
+.bubble.me{background:var(--primary);color:var(--btn-text);margin-inline-start:30px;border:none}
+.bubble small{display:block;opacity:.7;font-size:.75rem}
+.price-tag{align-self:center;font-weight:800;color:var(--accent);font-size:1.1rem;margin-top:auto}
+section{padding:70px 0}
+.sec-head{text-align:center;margin-bottom:38px}
+.sec-head h2{font-size:clamp(1.6rem,3vw,2.2rem);font-weight:900;margin-bottom:8px}
+.sec-head p{color:var(--muted);max-width:620px;margin:0 auto}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.step{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:24px;position:relative;box-shadow:var(--shadow)}
+.step .n{width:44px;height:44px;border-radius:var(--num-radius);background:var(--primary);color:var(--btn-text);display:grid;place-items:center;font-weight:900;margin-bottom:14px}
+.step h3{font-size:1.05rem;margin-bottom:6px}
+.step p{color:var(--muted);font-size:.92rem}
+.services{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow);transition:transform .2s}
+.card:hover{transform:translateY(-4px)}
+.card .ico{font-size:1.8rem;margin-bottom:10px}
+.card h3{font-size:1rem;margin-bottom:4px}
+.card p{color:var(--muted);font-size:.88rem}
+.notice{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:22px}
+.notice div{border-radius:var(--radius);padding:22px;background:var(--surface);border:1px dashed var(--primary)}
+.notice h3{color:var(--primary);margin-bottom:6px}
+.notice p{color:var(--muted);font-size:.93rem}
+.app{background:var(--surface);border:1px solid var(--border);border-radius:calc(var(--radius) + 6px);padding:clamp(18px,3vw,34px);box-shadow:var(--shadow);max-width:760px;margin:0 auto}
+.app h3.title{font-size:1.25rem;margin-bottom:4px}
+.app .sub{color:var(--muted);font-size:.9rem;margin-bottom:22px}
+.field{margin-bottom:18px}
+.field label,.field .lbl{display:block;font-weight:700;font-size:.93rem;margin-bottom:8px}
+.field .hint{font-size:.8rem;color:var(--muted);margin-top:6px}
+input,select,textarea{width:100%;font:inherit;color:var(--text);background:var(--input);border:1px solid var(--border);border-radius:calc(var(--radius) - 4px);padding:12px 14px;outline:none;transition:border-color .2s,box-shadow .2s}
+input:focus,select:focus,textarea:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--focus)}
+textarea{min-height:110px;resize:vertical}
+.drop{display:block;border:2px dashed var(--primary);border-radius:var(--radius);padding:24px;text-align:center;cursor:pointer;background:var(--chip)}
+.drop input{display:none}
+.drop b{display:block;font-size:1rem}
+.drop small{color:var(--muted)}
+.previews{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.thumb{width:96px;height:96px;object-fit:cover;border-radius:12px;border:1px solid var(--border);background:#000}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.map{position:relative;height:190px;border-radius:var(--radius);background:linear-gradient(135deg,var(--chip),var(--surface)),repeating-linear-gradient(0deg,transparent 0 22px,var(--border) 22px 23px),repeating-linear-gradient(90deg,transparent 0 22px,var(--border) 22px 23px);border:1px solid var(--border);cursor:crosshair;overflow:hidden}
+.pin{position:absolute;width:26px;height:26px;border-radius:50% 50% 50% 0;background:var(--primary);transform:translate(-50%,-100%) rotate(-45deg);box-shadow:0 4px 10px rgba(0,0,0,.3);display:none}
+.map-hint{position:absolute;inset:auto 10px 10px auto;background:var(--surface);padding:6px 10px;border-radius:10px;font-size:.78rem;color:var(--muted)}
+.verify{border:1px solid var(--border);border-radius:var(--radius);padding:16px;background:var(--chip)}
+.verify .row{display:flex;gap:10px;align-items:center}
+.verify .row input{flex:1}
+.status{font-size:.88rem;margin-top:8px;color:var(--muted)}
+.status.ok{color:#16a34a;font-weight:700}
+.status.err{color:#dc2626;font-weight:700}
+.submit-row{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.submit-row .btn{width:100%;padding:16px}
+.faq{max-width:760px;margin:0 auto;display:grid;gap:12px}
+details{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 20px}
+summary{cursor:pointer;font-weight:700}
+details p{color:var(--muted);margin-top:8px;font-size:.93rem}
+footer{border-top:1px solid var(--border);padding:34px 0;color:var(--muted);font-size:.9rem;text-align:center}
+.tabbar{display:none}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--primary);color:var(--btn-text);padding:12px 20px;border-radius:999px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .3s;z-index:99;white-space:nowrap}
+.toast.show{opacity:1}
+@media (max-width:900px){
+ .hero-grid{grid-template-columns:1fr}
+ .phone{display:none}
+ .steps{grid-template-columns:1fr 1fr}
+ .services{grid-template-columns:1fr 1fr}
+ .notice{grid-template-columns:1fr}
+ nav.links{display:none}
+}
+@media (max-width:560px){
+ .wrap{padding:0 14px}
+ .hero{padding:44px 0 36px}
+ section{padding:48px 0}
+ .steps,.services{grid-template-columns:1fr}
+ .stats{grid-template-columns:1fr 1fr 1fr;gap:8px}
+ .stat b{font-size:1.1rem}
+ .row2{grid-template-columns:1fr}
+ header.top .btn.sm{display:none}
+ .app{border-radius:20px}
+ .tabbar{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:60;background:var(--header);backdrop-filter:blur(14px);border-top:1px solid var(--border);justify-content:space-around;padding:8px 0 calc(8px + env(safe-area-inset-bottom))}
+ .tabbar a{display:flex;flex-direction:column;align-items:center;font-size:.72rem;color:var(--muted);gap:2px;flex:1}
+ .tabbar a .i{font-size:1.25rem}
+ .tabbar a.on{color:var(--primary);font-weight:700}
+}
+
+
+
+  .btn{clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);box-shadow:0 0 18px rgba(255,46,136,.5)}
+  .card,.step,.app,.phone{clip-path:polygon(16px 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%,0 16px)}
+  .logo,h1 span{text-shadow:0 0 14px rgba(255,46,136,.7)}
+  .eyebrow{background:rgba(0,240,255,.1);color:var(--accent);font-family:"JetBrains Mono",monospace}
+  .hero::before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 95%,rgba(0,240,255,.08) 95%) 0 0/100% 4px;pointer-events:none}
+  .stat b{color:var(--accent)}
+  
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="logo" href="#">adofix<small>تعمیر نرم‌افزار کامپیوتر</small></a>
+  <nav class="links"><a href="#how">نحوه کار</a><a href="#services">خدمات</a><a href="#request">درخواست</a><a href="#faq">سوالات</a></nav>
+  <a class="btn sm" href="#request">درخواست خدمت</a>
+</div></header>
+
+<main>
+<section class="hero"><div class="wrap hero-grid">
+  <div>
+    <span class="eyebrow">فقط نرم‌افزار · فقط ۱ خدمت در روز</span>
+    <h1>مشکل نرم‌افزاری کامپیوترت رو <span>همین امروز</span> حل می‌کنیم</h1>
+    <p class="lead">قیمت رو خودت تعیین کن. عکس و کلیپ کوتاهِ مشکل رو بفرست، لوکیشنت رو انتخاب کن و درخواست بده. هر کس زودتر تأیید شود، کار با همان نفر است.</p>
+    <div class="cta"><a class="btn" href="#request">ثبت درخواست</a><a class="btn ghost" href="#how">چطور کار می‌کند؟</a></div>
+    <div class="stats">
+      <div class="stat"><b>۱</b><span>خدمت در روز</span></div>
+      <div class="stat"><b>دلخواه</b><span>قیمت از طرف شما</span></div>
+      <div class="stat"><b>۱۰۰٪</b><span>نرم‌افزاری</span></div>
+    </div>
+  </div>
+  <div class="phone"><div class="screen">
+    <div class="bubble"><small>شما · ۱۰:۲۰</small>لپ‌تاپم ویندوز بالا نمیاد و صفحه آبی میده 😣 <br>[ویدیو ۲۰ ثانیه‌ای]</div>
+    <div class="bubble me"><small>adofix · ۱۰:۲۳</small>خطای درایور تشخیص داده شد. قیمت پیشنهادی شما؟</div>
+    <div class="bubble"><small>شما · ۱۰:۲۴</small>۳۵۰ هزار تومان، لطفاً امروز عصر.</div>
+    <div class="bubble me"><small>adofix · ۱۰:۲۵</small>تأیید شد ✅ ساعت ۱۷ در خدمت شما هستم.</div>
+    <div class="price-tag">قیمت: ۳۵۰٬۰۰۰ تومان</div>
+  </div></div>
+</div></section>
+
+<section id="how"><div class="wrap">
+  <div class="sec-head"><h2>چطور کار می‌کند؟</h2><p>چهار مرحله ساده تا رفع مشکل نرم‌افزاری شما</p></div>
+  <div class="steps">
+    <div class="step"><div class="n">۱</div><h3>ثبت‌نام با موبایل</h3><p>با شماره موبایل ثبت‌نام کنید تا درخواست‌تان تأیید شود.</p></div>
+    <div class="step"><div class="n">۲</div><h3>عکس و کلیپ</h3><p>یک عکس از صفحه خطا و یک کلیپ کوتاه از مشکل ارسال کنید.</p></div>
+    <div class="step"><div class="n">۳</div><h3>لوکیشن و قیمت</h3><p>محل خود را انتخاب کنید و هزینه پیشنهادی‌تان را بنویسید.</p></div>
+    <div class="step"><div class="n">۴</div><h3>تأیید سریع</h3><p>اولین تعمیرکاری که تأیید کند، کار را انجام می‌دهد.</p></div>
+  </div>
+</div></section>
+
+<section id="services" style="padding-top:20px"><div class="wrap">
+  <div class="sec-head"><h2>خدمات نرم‌افزاری</h2><p>هر مشکلی که با نرم‌افزار قابل حل است، بررسی و رفع می‌شود.</p></div>
+  <div class="services">
+<div class="card"><div class="ico">🛡️</div><h3>رفع ویروس و بدافزار</h3><p>پاک‌سازی کامل ویروس، تروجان و باج‌افزار از ویندوز و مک</p></div>
+<div class="card"><div class="ico">💿</div><h3>نصب ویندوز و درایور</h3><p>نصب تمیز سیستم‌عامل، درایورها و نرم‌افزارهای ضروری</p></div>
+<div class="card"><div class="ico">⚡</div><h3>رفع کندی و بهینه‌سازی</h3><p>تنظیم استارتاپ، پاک‌سازی و افزایش سرعت سیستم</p></div>
+<div class="card"><div class="ico">🗂️</div><h3>بازیابی اطلاعات نرم‌افزاری</h3><p>بازیابی فایل‌های حذف‌شده یا فرمت‌شده با نرم‌افزار</p></div>
+<div class="card"><div class="ico">🖥️</div><h3>رفع خطای بلواسکرین</h3><p>بررسی لاگ‌ها و رفع خطاهای سیستمی و درایوری</p></div>
+<div class="card"><div class="ico">🌐</div><h3>مشکلات شبکه و اینترنت</h3><p>تنظیم وای‌فای، DNS و رفع قطعی اتصال نرم‌افزاری</p></div>
+<div class="card"><div class="ico">📦</div><h3>نصب و تنظیم نرم‌افزار</h3><p>نصب، لایسنس‌گذاری و پیکربندی برنامه‌های موردنیاز</p></div>
+<div class="card"><div class="ico">☁️</div><h3>پشتیبان‌گیری و انتقال داده</h3><p>انتقال اطلاعات به سیستم جدید و تهیه بک‌آپ امن</p></div>
+  </div>
+  <div class="notice">
+    <div><h3>✅ مشکلات نرم‌افزاری</h3><p>هر مشکل نرم‌افزاری را ثبت کنید. قیمت را خودتان پیشنهاد می‌دهید.</p></div>
+    <div><h3>🔍 مشکلات سخت‌افزاری</h3><p>برای بررسی سخت‌افزار، ابزار و زمان لازم است؛ زمان قطعی قول داده نمی‌شود و تنها بررسی انجام می‌شود.</p></div>
+  </div>
+</div></section>
+
+<section id="request"><div class="wrap">
+  <div class="sec-head"><h2>ثبت درخواست</h2><p>فرم را کامل کنید. ثبت نهایی فقط پس از احراز شماره موبایل ممکن است.</p></div>
+  <form class="app" id="reqForm" novalidate>
+    <h3 class="title">درخواست خدمت جدید</h3>
+    <p class="sub">مراحل: مدیا → توضیح → لوکیشن → احراز موبایل</p>
+
+    <div class="field">
+      <span class="lbl">نوع دستگاه</span>
+      <select name="device" required>
+        <option>لپ‌تاپ</option><option>دسکتاپ</option><option>آل‌این‌وان</option><option>سایر</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <span class="lbl">عکس و کلیپ مشکل <small style="color:var(--muted)">(حداقل ۱ عکس و ۱ کلیپ تا ۶۰ ثانیه)</small></span>
+      <label class="drop">
+        <input type="file" id="media" name="media" accept="image/*,video/*" multiple>
+        <b>📷 انتخاب عکس و کلیپ</b>
+        <small>عکس صفحه خطا و کلیپ کوتاه از مشکل</small>
+      </label>
+      <div class="previews" id="previews"></div>
+      <div class="status" id="mediaStatus"></div>
+    </div>
+
+    <div class="field">
+      <label for="desc">توضیح مشکل</label>
+      <textarea id="desc" name="desc" placeholder="مثلاً: بعد از آپدیت ویندوز روشن نمی‌شود، صفحه آبی و کد خطا ..."></textarea>
+    </div>
+
+    <div class="row2">
+      <div class="field">
+        <label for="price">هزینه پیشنهادی شما (تومان)</label>
+        <input id="price" type="number" inputmode="numeric" min="0" placeholder="مثلاً ۳۵۰۰۰۰">
+        <div class="hint">هزینه را خودتان تعیین می‌کنید.</div>
+      </div>
+      <div class="field">
+        <label for="city">شهر</label>
+        <input id="city" type="text" placeholder="نام شهر">
+      </div>
+    </div>
+
+    <div class="field">
+      <span class="lbl">لوکیشن</span>
+      <div class="map" id="map">
+        <div class="pin" id="pin"></div>
+        <div class="map-hint">روی نقشه بزنید تا محل را علامت بزنید</div>
+      </div>
+      <div class="row2" style="margin-top:10px">
+        <button type="button" class="btn ghost sm" id="geo">📍 استفاده از موقعیت فعلی</button>
+        <span class="status" id="geoStatus" style="align-self:center">موقعیت ثبت نشده</span>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="address">آدرس دقیق</label>
+      <textarea id="address" style="min-height:80px" placeholder="خیابان، کوچه، پلاک، واحد"></textarea>
+    </div>
+
+    <div class="field verify">
+      <span class="lbl">احراز شماره موبایل</span>
+      <div class="row">
+        <input id="phone" type="tel" inputmode="numeric" placeholder="09123456789" maxlength="11">
+        <button type="button" class="btn sm" id="sendCode">ارسال کد</button>
+      </div>
+      <div class="row" id="codeRow" style="margin-top:10px;display:none">
+        <input id="code" type="text" inputmode="numeric" maxlength="6" placeholder="کد ۶ رقمی">
+        <button type="button" class="btn sm" id="verifyCode">تأیید کد</button>
+      </div>
+      <div class="status" id="verifyStatus">برای ثبت درخواست، شماره موبایل باید احراز شود.</div>
+    </div>
+
+    <div class="submit-row">
+      <button type="submit" class="btn" id="submitBtn" disabled>ثبت درخواست</button>
+      <small style="color:var(--muted);text-align:center">پس از ثبت، اولین تعمیرکار تأییدکننده با شما تماس می‌گیرد.</small>
+    </div>
+  </form>
+</div></section>
+
+<section id="faq"><div class="wrap">
+  <div class="sec-head"><h2>سوالات متداول</h2></div>
+  <div class="faq">
+    <details><summary>چطور قیمت تعیین می‌شود؟</summary><p>قیمت را خودِ شما پیشنهاد می‌دهید. اولین تعمیرکاری که درخواست را تأیید کند، کار را انجام می‌دهد.</p></details>
+    <details><summary>چرا فقط یک خدمت در روز؟</summary><p>برای کیفیت بالاتر و تمرکز کامل روی هر مشکل، در هر روز فقط یک خدمت انجام می‌شود.</p></details>
+    <details><summary>آیا مشکلات سخت‌افزاری را هم انجام می‌دهید؟</summary><p>خیر؛ خدمات ما کاملاً نرم‌افزاری است. برای مشکلات سخت‌افزاری فقط بررسی انجام می‌شود و زمان قطعی تعهد نمی‌شود.</p></details>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="wrap">adofix.ir · تعمیر نرم‌افزار کامپیوتر · طرح نمونه شماره 7 — سایبرپانک</div></footer>
+
+<nav class="tabbar">
+  <a href="#" class="on"><span class="i">🏠</span>خانه</a>
+  <a href="#services"><span class="i">🧰</span>خدمات</a>
+  <a href="#request"><span class="i">➕</span>درخواست</a>
+  <a href="#faq"><span class="i">❓</span>سوالات</a>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  const $ = s => document.getElementById(s);
+  const toast = m => { const t=$('toast'); t.textContent=m; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2600); };
+  const state = { hasImage:false, hasVideo:false, verified:false, lat:null, lng:null };
+  const DEMO_CODE = '123456';
+
+  function refreshSubmit(){ $('submitBtn').disabled = !state.verified; }
+
+  $('media').addEventListener('change', async (e) => {
+    const list = [...e.target.files].slice(0,6);
+    const box = $('previews'); box.innerHTML='';
+    state.hasImage = false; state.hasVideo = false;
+    const msgs = [];
+    for (const f of list) {
+      const url = URL.createObjectURL(f);
+      if (f.type.startsWith('image/')) {
+        state.hasImage = true;
+        const img = document.createElement('img'); img.src=url; img.className='thumb'; box.appendChild(img);
+      } else if (f.type.startsWith('video/')) {
+        const v = document.createElement('video'); v.src=url; v.className='thumb'; v.muted=true; v.controls=true; box.appendChild(v);
+        const dur = await new Promise(res => { v.onloadedmetadata = () => res(v.duration); v.onerror = () => res(0); });
+        if (dur > 60) msgs.push('کلیپ باید حداکثر ۶۰ ثانیه باشد.');
+        else state.hasVideo = true;
+      }
+    }
+    if (!state.hasImage) msgs.push('یک عکس اضافه کنید.');
+    if (!state.hasVideo) msgs.push('یک کلیپ کوتاه اضافه کنید.');
+    $('mediaStatus').className = 'status ' + (msgs.length ? 'err' : 'ok');
+    $('mediaStatus').textContent = msgs.length ? msgs.join(' ') : 'عکس و کلیپ آماده است ✔';
+  });
+
+  $('map').addEventListener('click', (e) => {
+    const r = $('map').getBoundingClientRect();
+    const x = e.clientX - r.left, y = e.clientY - r.top;
+    const pin = $('pin'); pin.style.display='block'; pin.style.left = x+'px'; pin.style.top = y+'px';
+    state.lat = null; state.lng = null;
+    $('geoStatus').className='status'; $('geoStatus').textContent = 'محل روی نقشه علامت خورد';
+  });
+
+  $('geo').addEventListener('click', () => {
+    if (!navigator.geolocation) { toast('مرورگر شما موقعیت را پشتیبانی نمی‌کند'); return; }
+    navigator.geolocation.getCurrentPosition(p => {
+      state.lat = p.coords.latitude; state.lng = p.coords.longitude;
+      $('geoStatus').className='status ok';
+      $('geoStatus').textContent = 'موقعیت ثبت شد ✔';
+    }, () => {
+      $('geoStatus').className='status err';
+      $('geoStatus').textContent = 'دسترسی به موقعیت داده نشد';
+    }, { enableHighAccuracy:true, timeout:10000 });
+  });
+
+  $('sendCode').addEventListener('click', () => {
+    const p = $('phone').value.trim();
+    if (!/^09\d{9}$/.test(p)) { $('verifyStatus').className='status err'; $('verifyStatus').textContent='شماره موبایل معتبر نیست (مثال: 09123456789)'; return; }
+    $('codeRow').style.display='flex';
+    $('verifyStatus').className='status';
+    $('verifyStatus').textContent = 'کد برای شما پیامک شد. (نسخه نمایشی: کد ' + DEMO_CODE + ')';
+    toast('کد ارسال شد');
+  });
+
+  $('verifyCode').addEventListener('click', () => {
+    if ($('code').value.trim() === DEMO_CODE) {
+      state.verified = true;
+      $('verifyStatus').className='status ok';
+      $('verifyStatus').textContent = 'شماره موبایل احراز شد ✔';
+      refreshSubmit();
+    } else {
+      $('verifyStatus').className='status err';
+      $('verifyStatus').textContent = 'کد اشتباه است.';
+    }
+  });
+
+  $('reqForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!state.verified) { toast('ابتدا شماره موبایل را احراز کنید'); return; }
+    if (!state.hasImage || !state.hasVideo) { toast('عکس و کلیپ را اضافه کنید'); return; }
+    if (!$('desc').value.trim()) { toast('توضیح مشکل را بنویسید'); return; }
+    if (!$('address').value.trim() && state.lat===null && $('pin').style.display!=='block') { toast('لوکیشن یا آدرس را مشخص کنید'); return; }
+    toast('درخواست شما ثبت شد (نمونه) ✅');
+    e.target.reset(); $('previews').innerHTML=''; state.verified=false; state.hasImage=state.hasVideo=false;
+    $('codeRow').style.display='none'; $('pin').style.display='none'; refreshSubmit();
+  });
+  refreshSubmit();
+})();
+</script>
+</body>
+</html>

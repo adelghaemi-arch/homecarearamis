@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>adofix — ۱۰ طرح نمونه</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/vazirmatn@33.0.3/Vazirmatn-font-face.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Vazirmatn,Tahoma,sans-serif;background:#0f172a;color:#e2e8f0;line-height:1.7}
+.top{position:sticky;top:0;z-index:10;background:rgba(15,23,42,.95);border-bottom:1px solid #1e293b;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.top h1{font-size:1.2rem} .top h1 small{color:#94a3b8;font-weight:400;font-size:.85rem;margin-inline-start:8px}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tools button{font:inherit;background:#1e293b;color:#e2e8f0;border:1px solid #334155;border-radius:8px;padding:7px 12px;cursor:pointer}
+.tools button.on{background:#2563eb;border-color:#2563eb}
+#chosen{background:#14532d;color:#bbf7d0;padding:6px 12px;border-radius:8px;font-size:.9rem;display:none}
+.intro{max-width:900px;margin:24px auto 8px;padding:0 20px;color:#94a3b8}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:20px;padding:20px;max-width:1400px;margin:0 auto}
+.item{background:#1e293b;border:1px solid #334155;border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.item.picked{border-color:#22c55e;box-shadow:0 0 0 2px #22c55e}
+.item header{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;gap:10px}
+.item h2{font-size:1.05rem}
+.item small{color:#94a3b8}
+.num{font-size:.75rem;background:#334155;padding:2px 8px;border-radius:999px;color:#cbd5e1}
+.acts{display:flex;gap:8px;align-items:center}
+.acts a{color:#93c5fd;font-size:.9rem}
+.pick{font:inherit;background:#22c55e;color:#052e16;border:none;border-radius:8px;padding:7px 14px;font-weight:700;cursor:pointer}
+.frame-wrap{height:560px;background:#000;position:relative;overflow:hidden}
+.frame-wrap iframe{width:100%;height:100%;border:0;transition:width .3s}
+.mobile .item .frame-wrap{display:flex;justify-content:center;background:#0b1120}
+.mobile .item .frame-wrap iframe{width:390px;max-width:100%;height:100%}
+.mobile .grid{grid-template-columns:repeat(auto-fill,minmax(430px,1fr))}
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>adofix · ۱۰ طرح نمونه<small>نمایش همه طرح‌ها روی یک صفحه</small></h1>
+  <div class="tools">
+    <button id="vDesk" class="on">نمای دسکتاپ</button>
+    <button id="vMob">نمای موبایل</button>
+    <span id="chosen"></span>
+  </div>
+</div>
+<p class="intro">هر طرح یک صفحه کامل است و می‌توانید با «باز کردن» آن را در تب جدا ببینید. بخش درخواست در همه طرح‌ها شامل: آپلود عکس و کلیپ، توضیح مشکل، پیشنهاد قیمت، انتخاب لوکیشن روی نقشه/موقعیت فعلی، آدرس و احراز شماره موبایل قبل از ثبت است. دکمهٔ «انتخاب» را بزنید تا طرح مورد نظرتان ذخیره شود.</p>
+<div class="grid" id="grid">
+
+<article class="item" data-id="1">
+  <header>
+    <div><span class="num">طرح 1</span><h2>تکنولوژی تیره</h2><small>Dark Tech</small></div>
+    <div class="acts">
+      <button class="pick" data-id="1">انتخاب</button>
+      <a href="template-01.html" target="_blank">باز کردن</a>
+    </div>
+  </header>
+  <div class="frame-wrap"><iframe src="template-01.html" loading="lazy" title="طرح 1"></iframe></div>
+</article>
+
+<article class="item" data-id="2">
+  <header>
+    <div><span class="num">طرح 2</span><h2>مینیمال روشن</h2><small>Clean Minimal</small></div>
+    <div class="acts">
+      <button class="pick" data-id="2">انتخاب</button>
+      <a href="template-02.html" target="_blank">باز کردن</a>
+    </div>
+  </header>
+  <div class="frame-wrap"><iframe src="template-02.html" loading="lazy" title="طرح 2"></iframe></div>
+</article>
+
+<article class="item" data-id="3">
+  <header>
+    <div><span class="num">طرح 3</span><h2>شیشه‌ای بنفش</h2><small>Glassmorphism</small></div>
+    <div class="acts">
+      <button class="pick" data-id="3">انتخاب</button>
+      <a href="template-03.html" target="_blank">باز کردن</a>
+    </div>
+  </header>
+  <div class="frame-wrap"><iframe src="template-03.html" loading="lazy" title="طرح 3"></iframe></div>
+</article>
+
+<article class="item" data-id="4">
+  <header>
+    <div><span class="num">طرح 4</span><h2>ترمینال سبز</h2><small>Terminal / Hacker</small></div>
+    <div class="acts">
+      <button class="pick" data-id="4">انتخاب</button>
+      <a href="template-04.html" target="_blank">باز کردن</a>
+    </div>
+  </header>
+  <div class="frame-wrap"><iframe src="template-04.html" loading="lazy" title="طرح 4"></iframe></div>
+</article>
+
+<article class="item" data-id="5">
+  <header>
+    <div><span class="num">طرح 5</span><h2>کرم گرم</h2><small>Warm Friendly</small></div>
+    <div class="acts">
+      <button class="pick" data-id="5">انتخاب</button>
+      <a href="template-05.html" target="_blank">باز کردن</a>
+    </div>
+  </header>
+  <div class="frame-wrap"><iframe src="template-05.html" loading="lazy" title="طرح 5"></iframe></div>
+</article>
+
+<article class="item" data-id="6">
+  <header>
+    <div><span class="num">طرح 6</span><h2>سرمه‌ای و طلایی</h2><small>Corporate Navy & Gold</small></div>
+    <div class="acts">
+      <button class="pick" data-id="6">انتخاب</button>
+      <a href="template-06.html" target="_blank">باز کردن</a>
+    </div>
+  </header>
+  <div class="frame-wrap"><iframe src="template-06.html" loading="lazy" title="طرح 6"></iframe></div>
+</article>
+
+<article class="item" data-id="7">
+  <header>
+    <div><span class="num">طرح 7</span><h2>سایبرپانک</h2><small>Cyberpunk Neon</small></div>
+    <div class="acts">
+      <button class="pick" data-id="7">انتخاب</button>
+      <a href="template-07.html" target="_blank">باز کردن</a>
+    </div>
+  </header>
+  <div class="frame-wrap"><iframe src="template-07.html" loading="lazy" title="طرح 7"></iframe></div>
+</article>
+
+<article class="item" data-id="8">
+  <header>
+    <div><span class="num">طرح 8</span><h2>نعنایی پاستیلی</h2><small>Soft Pastel</small></div>
+    <div class="acts">
+      <button class="pick" data-id="8">انتخاب</button>
+      <a href="template-08.html" target="_blank">باز کردن</a>
+    </div>
+  </header>
+  <div class="frame-wrap"><iframe src="template-08.html" loading="lazy" title="طرح 8"></iframe></div>
+</article>
+
+<article class="item" data-id="9">
+  <header>
+    <div><span class="num">طرح 9</span><h2>برولیستی زرد</h2><small>Bold Brutalist</small></div>
+    <div class="acts">
+      <button class="pick" data-id="9">انتخاب</button>
+      <a href="template-09.html" target="_blank">باز کردن</a>
+    </div>
+  </header>
+  <div class="frame-wrap"><iframe src="template-09.html" loading="lazy" title="طرح 9"></iframe></div>
+</article>
+
+<article class="item" data-id="10">
+  <header>
+    <div><span class="num">طرح 10</span><h2>بنتو زمرد</h2><small>Emerald Bento</small></div>
+    <div class="acts">
+      <button class="pick" data-id="10">انتخاب</button>
+      <a href="template-10.html" target="_blank">باز کردن</a>
+    </div>
+  </header>
+  <div class="frame-wrap"><iframe src="template-10.html" loading="lazy" title="طرح 10"></iframe></div>
+</article>
+</div>
+<script>
+const KEY='adofix-chosen-template';
+const chosenEl=document.getElementById('chosen');
+function mark(id){
+  document.querySelectorAll('.item').forEach(i=>i.classList.toggle('picked', i.dataset.id===id));
+  if(id){chosenEl.style.display='inline-block';chosenEl.textContent='انتخاب شما: طرح '+id;}
+}
+document.querySelectorAll('.pick').forEach(b=>b.addEventListener('click',()=>{localStorage.setItem(KEY,b.dataset.id);mark(b.dataset.id);}));
+mark(localStorage.getItem(KEY));
+const grid=document.getElementById('grid');
+const d=document.getElementById('vDesk'), m=document.getElementById('vMob');
+d.onclick=()=>{document.body.classList.remove('mobile');d.classList.add('on');m.classList.remove('on');};
+m.onclick=()=>{document.body.classList.add('mobile');m.classList.add('on');d.classList.remove('on');};
+</script>
+</body>
+</html>
