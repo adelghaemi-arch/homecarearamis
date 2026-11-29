@@ -34,6 +34,34 @@ add_action('wp_enqueue_scripts', function () {
     ]);
 });
 
+// Prevent Elementor frontend JS/CSS conflicts (e.g. elementorFrontendConfig is not defined)
+// on custom Aramis theme templates that do not use Elementor, while keeping inner Elementor pages intact
+add_action('wp_enqueue_scripts', function () {
+    if (is_front_page() || is_singular('aramis_area')) {
+        $handles_js = [
+            'elementor-frontend',
+            'elementor-frontend-modules',
+            'elementor-pro-frontend',
+            'elementor-waypoints',
+            'elementor-webpack-runtime',
+            'elementor-pro-webpack-runtime',
+        ];
+        foreach ($handles_js as $h) {
+            wp_dequeue_script($h);
+            wp_deregister_script($h);
+        }
+        $handles_css = [
+            'elementor-frontend',
+            'elementor-pro',
+            'elementor-icons',
+            'elementor-animations',
+        ];
+        foreach ($handles_css as $h) {
+            wp_dequeue_style($h);
+        }
+    }
+}, 999);
+
 // Output dynamic typography, colors, Custom CSS & Head/Body/Footer codes
 add_action('wp_head', function () {
     $p   = esc_attr(aramis_get_option('primary_color') ?: '#0b6e75');
