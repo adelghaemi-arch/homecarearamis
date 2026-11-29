@@ -208,6 +208,25 @@ add_action('save_post_aramis_lead', function ($post_id) {
 });
 
 /**
+ * Translate Kavenegar status codes to clear Persian messages
+ */
+function aramis_kavenegar_error_label(int $code): string {
+    $map = [
+        200 => 'ارسال موفق',
+        400 => 'پارامترها ناقص است',
+        401 => 'حساب کاربری غیرفعال است',
+        403 => 'API Key نامعتبر است',
+        411 => 'شماره گیرنده نامعتبر است',
+        418 => 'اعتبار حساب کاوه‌نگار کافی نیست',
+        424 => 'الگوی (Template) مورد نظر پیدا نشد یا هنوز در کاوه‌نگار تایید نشده است',
+        426 => 'استفاده از این متد نیازمند سرویس پیشرفته است',
+        431 => 'ساختار توکن صحیح نیست (در توکن نباید فاصله/Space باشد)',
+        432 => 'پارامتر توکن در متن الگو پیدا نشد',
+    ];
+    return $map[$code] ?? ('خطای کاوه‌نگار کد ' . $code);
+}
+
+/**
  * Send Kavenegar Template SMS (verify/lookup.json)
  * Template format:
  *   سرویس: %token  -> Unique private lead link (requires WP login)
@@ -216,14 +235,14 @@ add_action('save_post_aramis_lead', function ($post_id) {
  */
 function aramis_send_kavenegar_template_sms(string $lead_url, string $lead_name, string $lead_phone): string {
     if (!aramis_get_option('kavenegar_enabled')) {
-        return 'disabled';
+        return 'غیرفعال (از تنظیمات آرامیس فعال کنید)';
     }
     $api_key  = trim((string) aramis_get_option('kavenegar_api_key'));
     $template = trim((string) aramis_get_option('kavenegar_template'));
     $phones   = trim((string) aramis_get_option('kavenegar_phones'));
 
     if (!$api_key || !$template || !$phones) {
-        return 'missing_config';
+        return 'تنظیمات ناقص (API Key، نام الگو یا شماره گیرنده خالی است)';
     }
 
     // Kavenegar lookup tokens cannot contain spaces
@@ -250,10 +269,14 @@ function aramis_send_kavenegar_template_sms(string $lead_url, string $lead_name,
             ],
         ]);
         if (is_wp_error($response)) {
-            $results[] = $receptor . ':error';
+            $results[] = $receptor . ' => خطای ارتباط: ' . $response->get_error_message();
         } else {
-            $code = wp_remote_retrieve_response_code($response);
-            $results[] = $receptor . ':' . $code;
+            $http_code = (int) wp_remote_retrieve_response_code($response);
+            $body      = json_decode((string) wp_remote_retrieve_body($response), true);
+            $kv_status = (int) ($body['return']['status'] ?? $http_code);
+            $kv_msg    = (string) ($body['return']['message'] ?? '');
+            $fa_label  = aramis_kavenegar_error_label($kv_status);
+            $results[] = sprintf('%s => [%d] %s%s', $receptor, $kv_status, $fa_label, $kv_msg ? ' (' . $kv_msg . ')' : '');
         }
     }
 
