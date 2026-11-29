@@ -1122,12 +1122,12 @@
                 <textarea id="fNotes" rows="3" class="control" placeholder="آدرس کوتاه و توضیح نیاز درمانی بیمار..."></textarea>
               </div>
 
-              <!-- Optional OpenStreetMap Location Picker (No auto geolocation prompt) -->
+              <!-- Optional Map Location Picker (No auto geolocation prompt) -->
               <div class="field full">
                 <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:8px;">
-                  <label style="margin-bottom:0;">انتخاب موقعیت روی نقشه (اختیاری)</label>
+                  <label style="margin-bottom:0;">ثبت موقعیت روی نقشه (اختیاری)</label>
                   <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                    <button type="button" class="btn btn-outline btn-sm" id="toggleMapBtn">📍 باز کردن نقشه (OSM)</button>
+                    <button type="button" class="btn btn-outline btn-sm" id="toggleMapBtn">📍 ثبت موقعیت روی نقشه</button>
                     <button type="button" class="btn btn-outline btn-sm" id="clearLocBtn" style="display:none;">✕ حذف موقعیت</button>
                   </div>
                 </div>
@@ -1327,7 +1327,7 @@
     toggleMapBtn.addEventListener("click", () => {
       const isHidden = osmWrap.style.display === "none";
       osmWrap.style.display = isHidden ? "block" : "none";
-      toggleMapBtn.textContent = isHidden ? "بستن نقشه" : "📍 باز کردن نقشه (OSM)";
+      toggleMapBtn.textContent = isHidden ? "بستن نقشه" : "📍 ثبت موقعیت روی نقشه";
       if (isHidden && !osmMap && typeof L !== "undefined") {
         osmMap = L.map("osmMap").setView([35.7575, 51.4100], 12); // Tehran center
         L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
