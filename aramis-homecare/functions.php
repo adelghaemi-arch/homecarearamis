@@ -16,12 +16,16 @@ add_action('after_setup_theme', function () {
 });
 
 add_action('wp_enqueue_scripts', function () {
-    wp_enqueue_style('vazirmatn-font', 'https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap', [], null);
-    wp_enqueue_style('leaflet-css', 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css', [], '1.9.4');
+    $uri = get_template_directory_uri();
+    wp_enqueue_style('vazirmatn-font', $uri . '/assets/fonts/vazirmatn.css', [], ARAMIS_THEME_VERSION);
+    if (aramis_get_option('enable_map_picker')) {
+        wp_enqueue_style('leaflet-css', $uri . '/assets/vendor/leaflet/leaflet.css', [], '1.9.4');
+        wp_enqueue_script('leaflet-js', $uri . '/assets/vendor/leaflet/leaflet.js', [], '1.9.4', true);
+    }
     wp_enqueue_style('aramis-style', get_stylesheet_uri(), ['vazirmatn-font'], ARAMIS_THEME_VERSION);
 
-    wp_enqueue_script('leaflet-js', 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js', [], '1.9.4', true);
-    wp_enqueue_script('aramis-main', get_template_directory_uri() . '/assets/js/aramis.js', ['leaflet-js'], ARAMIS_THEME_VERSION, true);
+    $deps = aramis_get_option('enable_map_picker') ? ['leaflet-js'] : [];
+    wp_enqueue_script('aramis-main', $uri . '/assets/js/aramis.js', $deps, ARAMIS_THEME_VERSION, true);
 
     wp_localize_script('aramis-main', 'AramisConfig', [
         'ajaxUrl'          => admin_url('admin-ajax.php'),
