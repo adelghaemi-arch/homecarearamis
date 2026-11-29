@@ -136,6 +136,14 @@ function aramis_render_seo_analytics_page(): void {
                 $notice = '✓ فایل CSV سرچ کنسول با موفقیت ایمپورت و تحلیل شد (' . count($parsed) . ' کلیدواژه).';
             }
         }
+
+        // 3. One-click Seed 4 Golden GSC SEO/GEO Pages
+        if (!empty($_POST['gsc_seed_pages']) && function_exists('aramis_seed_gsc_seo_pages')) {
+            $cnt    = aramis_seed_gsc_seo_pages();
+            $notice = $cnt > 0
+                ? '✓ ' . $cnt . ' صفحه تخصصی سئو و GEO با موفقیت ساخته و منتشر شد.'
+                : '✓ هر ۴ صفحه تخصصی سئو قبلاً روی سایت ایجاد شده‌اند.';
+        }
     }
 
     $rows = get_option('aramis_gsc_rows');
@@ -190,6 +198,15 @@ function aramis_render_seo_analytics_page(): void {
           <button type="submit" name="gsc_csv_import" value="1" class="button button-secondary">بارگذاری و تحلیل CSV</button>
         </form>
       </div>
+
+      <form method="post" style="background:#f2fafa;padding:16px 20px;border-radius:12px;border:1px solid #b8dcde;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+        <?php wp_nonce_field('aramis_gsc_action', 'aramis_gsc_nonce'); ?>
+        <div>
+          <strong style="color:#074e53;display:block;">ساخت خودکار ۴ صفحه طلایی سئو و GEO (بر اساس دیتای ۳ ماه اخیر سرچ کنسول)</strong>
+          <span style="font-size:12px;color:#52667a;">فیزیوتراپی توسط خانم/بیمه • آزمایش شمال و غرب تهران • ICU هوشمند در منزل • راهنمای تعرفه و هزینه</span>
+        </div>
+        <button type="submit" name="gsc_seed_pages" value="1" class="button button-primary">ساخت خودکار ۴ صفحه سئو</button>
+      </form>
 
       <!-- Quick Wins Table -->
       <div style="background:#fff;padding:20px;border-radius:12px;border:1px solid #d9e5e7;">
