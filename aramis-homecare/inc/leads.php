@@ -369,6 +369,21 @@ add_action('template_redirect', function () {
     $status  = get_post_meta($lead_id, '_aramis_status', true) ?: 'new';
     $staff   = get_post_meta($lead_id, '_aramis_followup_note', true);
     $statuses = aramis_lead_statuses();
+
+    // Record view history (Jalali date & time per user)
+    $viewer     = wp_get_current_user();
+    $viewer_lbl = $viewer && $viewer->display_name ? $viewer->display_name : ($viewer->user_login ?? 'کاربر');
+    $now_jalali = aramis_jalali_datetime();
+    $view_log   = get_post_meta($lead_id, '_aramis_view_log', true);
+    if (!is_array($view_log)) {
+        $view_log = [];
+    }
+    $last_entry = $view_log[0] ?? null;
+    if (!$last_entry || $last_entry['user'] !== $viewer_lbl || $last_entry['time'] !== $now_jalali) {
+        array_unshift($view_log, ['user' => $viewer_lbl, 'time' => $now_jalali]);
+        $view_log = array_slice($view_log, 0, 25);
+        update_post_meta($lead_id, '_aramis_view_log', $view_log);
+    }
     ?>
     <!DOCTYPE html>
     <html lang="fa" dir="rtl">
@@ -400,7 +415,7 @@ add_action('template_redirect', function () {
     <body>
       <div class="card">
         <div class="topbar">
-          <a href="<?php echo esc_url(admin_url('edit.php?post_type=aramis_lead')); ?>" class="back-link">→ بازگشت به فهرست لیدها</a>
+          <a href="<?php echo esc_url(home_url('/?aramis_leads_list=1')); ?>" class="back-link">→ بازگشت به فهرست لیدها</a>
           <span class="badge"><?php echo esc_html($statuses[$status] ?? $status); ?></span>
         </div>
         <h1 style="margin:0 0 12px;font-size:1.12rem;color:#074e53;">جزئیات لید #<?php echo esc_html($lead_id); ?></h1>
@@ -428,6 +443,209 @@ add_action('template_redirect', function () {
             <button type="submit" name="new_status" value="completed" class="btn btn-soft">تکمیل شده</button>
           </div>
         </form>
+
+        <div style="margin-top:18px;padding-top:14px;border-top:1px dashed #d6e4e6;">
+          <div style="font-size:.86rem;font-weight:800;color:#074e53;margin-bottom:8px;">تاریخچه مشاهده این لید</div>
+          <?php if (!empty($view_log)) : ?>
+            <ul style="list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:.8rem;color:#52667a;">
+              <?php foreach ($view_log as $entry) : ?>
+                <li style="display:flex;justify-content:space-between;background:#f8fbfc;padding:6px 10px;border-radius:8px;border:1px solid #eef4f5;">
+                  <strong style="color:#102a43;"><?php echo esc_html($entry['user']); ?></strong>
+                  <span><?php echo esc_html($entry['time']); ?></span>
+                </li>
+              <?php endforeach; ?>
+            </ul>
+          <?php endif; ?>
+        </div>
+      </div>
+    </body>
+    </html>
+    <?php
+    exit;
+});
+
+/**
+ * Pure PHP Gregorian to Jalali datetime helper (Asia/Tehran, Persian digits)
+ */
+function aramis_jalali_datetime(?int $timestamp = null): string {
+    $tz = new DateTimeZone('Asia/Tehran');
+    $dt = new DateTime('now', $tz);
+    if ($timestamp !== null) {
+        $dt->setTimestamp($timestamp);
+    }
+    $gy = (int) $dt->format('Y');
+    $gm = (int) $dt->format('n');
+    $gd = (int) $dt->format('j');
+    $g_d_m = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
+    $gy2 = ($gm > 2) ? ($gy + 1) : $gy;
+    $days = 355666 + (365 * $gy) + (int) (($gy2 + 3) / 4) - (int) (($gy2 + 99) / 100) + (int) (($gy2 + 399) / 400) + $gd + $g_d_m[$gm - 1];
+    $jy = -1595 + (33 * (int) ($days / 12053));
+    $days %= 12053;
+    $jy += 4 * (int) ($days / 1461);
+    $days %= 1461;
+    if ($days > 365) {
+        $jy += (int) (($days - 1) / 365);
+        $days = ($days - 1) % 365;
+    }
+    if ($days < 186) {
+        $jm = 1 + (int) ($days / 31);
+        $jd = 1 + ($days % 31);
+    } else {
+        $jm = 7 + (int) (($days - 186) / 30);
+        $jd = 1 + (($days - 186) % 30);
+    }
+    $formatted = sprintf('%04d/%02d/%02d ساعت %s', $jy, $jm, $jd, $dt->format('H:i'));
+    return strtr($formatted, ['0'=>'۰','1'=>'۱','2'=>'۲','3'=>'۳','4'=>'۴','5'=>'۵','6'=>'۶','7'=>'۷','8'=>'۸','9'=>'۹']);
+}
+
+/**
+ * Dedicated Mobile-First Leads List Portal (?aramis_leads_list=1)
+ * Search, status filter, newest first, and pagination for dispatchers & admins.
+ */
+add_action('template_redirect', function () {
+    if (empty($_GET['aramis_leads_list'])) {
+        return;
+    }
+    if (!is_user_logged_in()) {
+        $current_url = (is_ssl() ? 'https://' : 'http://') . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'];
+        wp_safe_redirect(wp_login_url($current_url));
+        exit;
+    }
+    if (!current_user_can('aramis_manage_leads') && !current_user_can('edit_aramis_leads') && !current_user_can('manage_options')) {
+        wp_die('شما مجوز مشاهده فهرست لیدها را ندارید.', 'عدم دسترسی', ['response' => 403]);
+    }
+
+    $paged   = max(1, (int) ($_GET['pg'] ?? 1));
+    $search  = sanitize_text_field(wp_unslash($_GET['q'] ?? ''));
+    $fstatus = sanitize_key($_GET['st'] ?? '');
+    $statuses = aramis_lead_statuses();
+
+    $args = [
+        'post_type'      => 'aramis_lead',
+        'post_status'    => 'publish',
+        'posts_per_page' => 15,
+        'paged'          => $paged,
+        'orderby'        => 'date',
+        'order'          => 'DESC',
+    ];
+    $meta_query = [];
+    if ($fstatus && isset($statuses[$fstatus])) {
+        $meta_query[] = ['key' => '_aramis_status', 'value' => $fstatus];
+    }
+    if ($search !== '') {
+        $meta_query[] = [
+            'relation' => 'OR',
+            ['key' => '_aramis_name', 'value' => $search, 'compare' => 'LIKE'],
+            ['key' => '_aramis_phone', 'value' => $search, 'compare' => 'LIKE'],
+            ['key' => '_aramis_service', 'value' => $search, 'compare' => 'LIKE'],
+            ['key' => '_aramis_area', 'value' => $search, 'compare' => 'LIKE'],
+        ];
+    }
+    if (!empty($meta_query)) {
+        $args['meta_query'] = $meta_query;
+    }
+
+    $query = new WP_Query($args);
+    $total_pages = max(1, (int) $query->max_num_pages);
+    ?>
+    <!DOCTYPE html>
+    <html lang="fa" dir="rtl">
+    <head>
+      <meta charset="UTF-8" />
+      <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+      <meta name="robots" content="noindex, nofollow" />
+      <title>فهرست لیدهای آرامیس</title>
+      <link rel="stylesheet" href="<?php echo esc_url(get_template_directory_uri() . '/assets/fonts/vazirmatn.css'); ?>" />
+      <style>
+        *,*::before,*::after{box-sizing:border-box;}
+        body{font-family:Vazirmatn,Tahoma,sans-serif;background:#f2f7f8;color:#102a43;margin:0;padding:14px;}
+        .wrap{max-width:760px;margin:0 auto;}
+        .hdr{background:#074e53;color:#fff;padding:16px 18px;border-radius:16px;display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;}
+        .hdr h1{margin:0;font-size:1.1rem;}
+        .hdr a{color:#d6f2f2;font-size:.82rem;text-decoration:none;background:rgba(255,255,255,.12);padding:6px 10px;border-radius:8px;}
+        .search-box{display:flex;gap:8px;margin-bottom:10px;}
+        .search-box input{flex:1;padding:10px 12px;border:1.5px solid #d6e4e6;border-radius:10px;font-family:inherit;font-size:.88rem;background:#fff;}
+        .search-box button{padding:10px 16px;border:none;border-radius:10px;background:#0b6e75;color:#fff;font-family:inherit;font-weight:700;cursor:pointer;}
+        .tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px;}
+        .tab{white-space:nowrap;padding:6px 12px;border-radius:999px;background:#fff;border:1px solid #d6e4e6;color:#52667a;text-decoration:none;font-size:.8rem;font-weight:700;}
+        .tab.active{background:#0b6e75;color:#fff;border-color:#0b6e75;}
+        .lead-card{display:block;background:#fff;border-radius:14px;padding:14px 16px;margin-bottom:10px;border:1px solid #e2ecee;text-decoration:none;color:inherit;box-shadow:0 4px 14px rgba(7,78,83,.05);}
+        .lead-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;}
+        .lead-name{font-weight:800;color:#074e53;font-size:.95rem;}
+        .badge{padding:3px 10px;border-radius:999px;font-size:.74rem;font-weight:700;background:#e6f4f4;color:#074e53;}
+        .badge-new{background:#fef3c7;color:#92400e;}
+        .badge-done{background:#dcfce7;color:#166534;}
+        .lead-meta{font-size:.82rem;color:#52667a;display:flex;flex-wrap:wrap;gap:10px;line-height:1.6;}
+        .pager{display:flex;justify-content:center;align-items:center;gap:6px;margin-top:16px;flex-wrap:wrap;}
+        .pager a,.pager span{padding:7px 12px;border-radius:8px;background:#fff;border:1px solid #d6e4e6;text-decoration:none;color:#074e53;font-size:.84rem;font-weight:700;}
+        .pager .cur{background:#0b6e75;color:#fff;border-color:#0b6e75;}
+      </style>
+    </head>
+    <body>
+      <div class="wrap">
+        <div class="hdr">
+          <h1>فهرست لیدهای آرامیس (<?php echo esc_html((string) $query->found_posts); ?>)</h1>
+          <a href="<?php echo esc_url(admin_url('edit.php?post_type=aramis_lead')); ?>">پیشخوان وردپرس</a>
+        </div>
+
+        <form method="get" class="search-box">
+          <input type="hidden" name="aramis_leads_list" value="1" />
+          <?php if ($fstatus) : ?><input type="hidden" name="st" value="<?php echo esc_attr($fstatus); ?>" /><?php endif; ?>
+          <input type="search" name="q" value="<?php echo esc_attr($search); ?>" placeholder="جستجو بر اساس نام، موبایل، خدمت یا منطقه..." />
+          <button type="submit">جستجو</button>
+        </form>
+
+        <div class="tabs">
+          <a class="tab <?php echo $fstatus === '' ? 'active' : ''; ?>" href="<?php echo esc_url(add_query_arg(['aramis_leads_list' => 1, 'q' => $search, 'st' => '', 'pg' => 1], home_url('/'))); ?>">همه</a>
+          <?php foreach ($statuses as $sk => $sl) : ?>
+            <a class="tab <?php echo $fstatus === $sk ? 'active' : ''; ?>" href="<?php echo esc_url(add_query_arg(['aramis_leads_list' => 1, 'q' => $search, 'st' => $sk, 'pg' => 1], home_url('/'))); ?>"><?php echo esc_html($sl); ?></a>
+          <?php endforeach; ?>
+        </div>
+
+        <?php if ($query->have_posts()) : while ($query->have_posts()) : $query->the_post();
+            $lid   = get_the_ID();
+            $skey  = get_post_meta($lid, '_aramis_secret_key', true);
+            if (!$skey) {
+                $skey = wp_generate_password(12, false, false);
+                update_post_meta($lid, '_aramis_secret_key', $skey);
+            }
+            $lname = get_post_meta($lid, '_aramis_name', true) ?: get_the_title();
+            $lph   = get_post_meta($lid, '_aramis_phone', true);
+            $lsrv  = get_post_meta($lid, '_aramis_service', true);
+            $larea = get_post_meta($lid, '_aramis_area', true) ?: 'تهران';
+            $lst   = get_post_meta($lid, '_aramis_status', true) ?: 'new';
+            $ldate = aramis_jalali_datetime(get_post_timestamp($lid));
+            $lurl  = home_url('/?aramis_lead_id=' . $lid . '&k=' . $skey);
+            $bcls  = $lst === 'new' ? 'badge badge-new' : (in_array($lst, ['followed_up', 'completed'], true) ? 'badge badge-done' : 'badge');
+        ?>
+          <a class="lead-card" href="<?php echo esc_url($lurl); ?>">
+            <div class="lead-top">
+              <span class="lead-name">#<?php echo esc_html($lid); ?> — <?php echo esc_html($lname); ?></span>
+              <span class="<?php echo esc_attr($bcls); ?>"><?php echo esc_html($statuses[$lst] ?? $lst); ?></span>
+            </div>
+            <div class="lead-meta">
+              <span dir="ltr" style="font-weight:700;color:#0b6e75;"><?php echo esc_html($lph); ?></span>
+              <span>• <?php echo esc_html($lsrv); ?></span>
+              <span>• <?php echo esc_html($larea); ?></span>
+              <span>• <?php echo esc_html($ldate); ?></span>
+            </div>
+          </a>
+        <?php endwhile; wp_reset_postdata(); else : ?>
+          <div class="lead-card" style="text-align:center;color:#52667a;">هیچ لیدی با این فیلتر یافت نشد.</div>
+        <?php endif; ?>
+
+        <?php if ($total_pages > 1) : ?>
+          <div class="pager">
+            <?php for ($p = 1; $p <= $total_pages; $p++) :
+                $purl = add_query_arg(['aramis_leads_list' => 1, 'q' => $search, 'st' => $fstatus, 'pg' => $p], home_url('/'));
+                if ($p === $paged) {
+                    echo '<span class="cur">' . esc_html((string) $p) . '</span>';
+                } else {
+                    echo '<a href="' . esc_url($purl) . '">' . esc_html((string) $p) . '</a>';
+                }
+            endfor; ?>
+          </div>
+        <?php endif; ?>
       </div>
     </body>
     </html>
