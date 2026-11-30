@@ -48,7 +48,7 @@ function aramis_default_options(): array {
         // 5. Kavenegar SMS
         'kavenegar_enabled'  => 0,
         'kavenegar_api_key'  => '',
-        'kavenegar_template' => 'NewLead',
+        'kavenegar_template'   => 'AramisNewLead',
         'kavenegar_phones'   => '',
 
         // 6. eNamad & Footer
