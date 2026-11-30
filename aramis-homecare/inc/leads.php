@@ -266,6 +266,7 @@ function aramis_send_kavenegar_template_sms(string $service, string $lead_url, s
                 'token'    => $t1,
                 'token2'   => $t2,
                 'token3'   => $t3,
+                'type'     => 'sms',
             ],
         ]);
         if (is_wp_error($response)) {
@@ -276,7 +277,8 @@ function aramis_send_kavenegar_template_sms(string $service, string $lead_url, s
             $kv_status = (int) ($body['return']['status'] ?? $http_code);
             $kv_msg    = (string) ($body['return']['message'] ?? '');
             $fa_label  = aramis_kavenegar_error_label($kv_status);
-            $results[] = sprintf('%s => [%d] %s%s', $receptor, $kv_status, $fa_label, $kv_msg ? ' (' . $kv_msg . ')' : '');
+            $masked_k  = strlen($api_key) > 10 ? substr($api_key, 0, 6) . '...' . substr($api_key, -4) : '***';
+            $results[] = sprintf('%s => [%d] %s%s (الگو: %s | کلید: %s)', $receptor, $kv_status, $fa_label, $kv_msg ? ' - ' . $kv_msg : '', $template, $masked_k);
         }
     }
 
