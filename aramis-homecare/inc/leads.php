@@ -379,37 +379,45 @@ add_action('template_redirect', function () {
       <title>جزئیات لید #<?php echo esc_html($lead_id); ?> | آرامیس</title>
       <link rel="stylesheet" href="<?php echo esc_url(get_template_directory_uri() . '/assets/fonts/vazirmatn.css'); ?>" />
       <style>
-        body{font-family:Vazirmatn,Tahoma,sans-serif;background:#f2f7f8;color:#102a43;margin:0;padding:18px;}
-        .card{max-width:560px;margin:0 auto;background:#fff;border-radius:18px;padding:22px;box-shadow:0 10px 30px rgba(7,78,83,.08);border:1px solid #e2ecee;}
+        *,*::before,*::after{box-sizing:border-box;}
+        body{font-family:Vazirmatn,Tahoma,sans-serif;background:#f2f7f8;color:#102a43;margin:0;padding:14px;}
+        .card{max-width:560px;margin:0 auto;background:#fff;border-radius:18px;padding:18px;box-shadow:0 10px 30px rgba(7,78,83,.08);border:1px solid #e2ecee;}
+        .topbar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid #eef4f5;}
+        .back-link{display:inline-flex;align-items:center;gap:5px;color:#074e53;font-weight:700;font-size:.84rem;text-decoration:none;background:#e6f4f4;padding:6px 12px;border-radius:9px;}
         .badge{display:inline-block;padding:4px 12px;border-radius:999px;background:#0b6e75;color:#fff;font-size:.8rem;font-weight:700;}
-        .row{padding:10px 0;border-bottom:1px solid #f0f5f6;font-size:.92rem;}
-        .row strong{color:#074e53;display:inline-block;min-width:95px;}
-        .btn{display:inline-flex;align-items:center;justify-content:center;padding:11px 16px;border-radius:10px;border:none;font-family:inherit;font-weight:700;cursor:pointer;text-decoration:none;font-size:.88rem;}
+        .row{padding:10px 0;border-bottom:1px solid #f0f5f6;font-size:.92rem;line-height:1.7;}
+        .row strong{color:#074e53;display:inline-block;min-width:90px;}
+        .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:11px 14px;border-radius:10px;border:none;font-family:inherit;font-weight:700;cursor:pointer;text-decoration:none;font-size:.88rem;max-width:100%;}
         .btn-done{background:#059669;color:#fff;width:100%;margin-top:10px;}
         .btn-call{background:#0b6e75;color:#fff;width:100%;margin-top:12px;}
+        .btn-nav{background:#0284c7;color:#fff;width:100%;margin-top:8px;}
         .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;}
         .btn-soft{background:#e6f4f4;color:#074e53;}
-        textarea{width:100%;box-sizing:border-box;padding:10px;border:1px solid #cbd5e1;border-radius:10px;font-family:inherit;margin-top:10px;}
+        textarea{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:10px;font-family:inherit;margin-top:10px;}
         .ok{background:#ecfdf5;color:#065f46;padding:10px 14px;border-radius:10px;font-weight:700;margin-bottom:12px;font-size:.88rem;}
       </style>
     </head>
     <body>
       <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-          <h1 style="margin:0;font-size:1.15rem;color:#074e53;">لید جدید #<?php echo esc_html($lead_id); ?></h1>
+        <div class="topbar">
+          <a href="<?php echo esc_url(admin_url('edit.php?post_type=aramis_lead')); ?>" class="back-link">→ بازگشت به فهرست لیدها</a>
           <span class="badge"><?php echo esc_html($statuses[$status] ?? $status); ?></span>
         </div>
+        <h1 style="margin:0 0 12px;font-size:1.12rem;color:#074e53;">جزئیات لید #<?php echo esc_html($lead_id); ?></h1>
         <?php if ($updated_msg) : ?><div class="ok">✓ <?php echo esc_html($updated_msg); ?></div><?php endif; ?>
         <div class="row"><strong>نام:</strong> <?php echo esc_html($name); ?></div>
         <div class="row"><strong>شماره تماس:</strong> <a href="tel:<?php echo esc_attr($phone); ?>" dir="ltr" style="color:#0b6e75;font-weight:800;"><?php echo esc_html($phone); ?></a></div>
         <div class="row"><strong>خدمت:</strong> <?php echo esc_html($service); ?></div>
         <div class="row"><strong>منطقه:</strong> <?php echo esc_html($area ?: 'تهران'); ?></div>
         <?php if ($notes) : ?><div class="row"><strong>توضیحات:</strong> <?php echo nl2br(esc_html($notes)); ?></div><?php endif; ?>
-        <?php if ($lat && $lng) : ?>
-          <div class="row"><strong>موقعیت:</strong> <a href="<?php echo esc_url('https://www.google.com/maps?q=' . rawurlencode($lat . ',' . $lng)); ?>" target="_blank" rel="noopener" style="color:#0b6e75;font-weight:700;">مشاهده روی نقشه</a></div>
-        <?php endif; ?>
 
         <a href="tel:<?php echo esc_attr($phone); ?>" class="btn btn-call">تماس مستقیم با سلامتجو</a>
+        <?php if ($lat && $lng) : ?>
+          <a href="<?php echo esc_attr('geo:' . $lat . ',' . $lng . '?q=' . $lat . ',' . $lng); ?>" class="btn btn-nav">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+            مسیریابی در موبایل (نشان / بلد / نقشه)
+          </a>
+        <?php endif; ?>
 
         <form method="post">
           <?php wp_nonce_field('aramis_quick_lead_' . $lead_id, 'aramis_quick_nonce'); ?>
