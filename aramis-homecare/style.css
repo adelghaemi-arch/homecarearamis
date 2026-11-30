@@ -408,3 +408,10 @@ section, main, header, footer { max-width: 100%; }
   background: var(--primary); color: #fff; border-radius: 12px;
   box-shadow: 0 4px 12px rgba(11, 110, 117, 0.28);
 }
+
+/* Keep Leaflet map strictly below sticky header & mobile drawer */
+.map-wrap, #aramisMap {
+  position: relative !important;
+  z-index: 0 !important;
+  isolation: isolate;
+}

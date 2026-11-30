@@ -95,7 +95,10 @@
         mapInstance.on("click", (ev) => setPickedLocation(ev.latlng.lat, ev.latlng.lng));
       }
       if (isHidden && mapInstance) {
-        setTimeout(() => mapInstance.invalidateSize(), 150);
+        setTimeout(() => {
+          mapInstance.invalidateSize();
+          mapWrap.scrollIntoView({ behavior: "smooth", block: "center" });
+        }, 160);
       }
     });
   }
