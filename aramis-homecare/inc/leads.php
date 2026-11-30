@@ -245,10 +245,26 @@ function aramis_send_kavenegar_template_sms(string $service, string $lead_url, s
         return 'تنظیمات ناقص (API Key، نام الگو یا شماره گیرنده خالی است)';
     }
 
-    // Kavenegar lookup tokens cannot contain spaces
-    $t1 = mb_substr(preg_replace('/\s+/', '_', trim($service)), 0, 40);
+    // Kavenegar lookup tokens strictly forbid spaces, ZWNJ, commas, ?, &, =
+    $clean_service = str_replace(["\u{200c}", "\u{200f}", '،', ',', '(', ')', '/', '\\', ':'], '-', trim($service));
+    $clean_service = preg_replace('/[\s\-_]+/u', '-', $clean_service);
+    $clean_service = trim((string) preg_replace('/[^\p{L}\p{N}\-]/u', '', $clean_service), '-');
+    $t1            = $clean_service ? mb_substr($clean_service, 0, 30) : 'سفارش-آرامیس';
+
+    // Convert ?aramis_lead_id=ID&k=KEY into Kavenegar-safe short link: domain.ir/l-ID-KEY
     $t2 = trim($lead_url);
-    $t3 = preg_replace('/\s+/', '', trim($lead_phone));
+    if (preg_match('/aramis_lead_id=(\d+)&k=([a-zA-Z0-9]+)/', $t2, $m)) {
+        $host = wp_parse_url(home_url('/'), PHP_URL_HOST) ?: 'homecarearamis.ir';
+        $t2   = $host . '/l-' . $m[1] . '-' . $m[2];
+    } else {
+        $t2 = preg_replace('#^https?://#', '', $t2);
+        $t2 = preg_replace('/[^a-zA-Z0-9\.\-\/]/', '', $t2);
+    }
+
+    $t3 = preg_replace('/[^0-9]/', '', trim($lead_phone));
+    if (!$t3) {
+        $t3 = '09120000000';
+    }
 
     $recipients = array_filter(array_map('trim', explode(',', $phones)));
     $results    = [];
@@ -290,7 +306,7 @@ add_action('wp_ajax_aramis_test_kavenegar_sms', function () {
     if (!current_user_can('manage_options')) {
         wp_send_json_error(['message' => 'عدم دسترسی'], 403);
     }
-    $result = aramis_send_kavenegar_template_sms(home_url('/?aramis_lead_id=1&k=test'), 'تست_آرامیس', '09120000000');
+    $result = aramis_send_kavenegar_template_sms('تست-آرامیس', home_url('/?aramis_lead_id=1&k=test'), '09120000000');
     $ok     = str_contains($result, '[200]');
     if ($ok) {
         wp_send_json_success(['message' => '✓ ' . $result]);
@@ -302,6 +318,13 @@ add_action('wp_ajax_aramis_test_kavenegar_sms', function () {
  * Private Logged-In Lead View & Quick Follow-Up Page (?aramis_lead_id=ID&k=SECRET)
  */
 add_action('template_redirect', function () {
+    // Support Kavenegar-safe short lead link: /l-123-secretkey
+    $req_uri = $_SERVER['REQUEST_URI'] ?? '';
+    if (preg_match('#^/l-(\d+)-([a-zA-Z0-9]+)/?$#', (string) wp_parse_url($req_uri, PHP_URL_PATH), $m)) {
+        $_GET['aramis_lead_id'] = $m[1];
+        $_GET['k']              = $m[2];
+    }
+
     if (empty($_GET['aramis_lead_id'])) {
         return;
     }
