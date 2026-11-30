@@ -338,7 +338,7 @@ add_action('template_redirect', function () {
         exit;
     }
 
-    if (!current_user_can('edit_posts')) {
+    if (!current_user_can('aramis_manage_leads') && !current_user_can('edit_aramis_leads') && !current_user_can('manage_options')) {
         wp_die('شما مجوز مشاهده این لید را ندارید.', 'عدم دسترسی', ['response' => 403]);
     }
 
