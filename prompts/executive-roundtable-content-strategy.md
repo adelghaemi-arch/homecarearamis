@@ -55,3 +55,16 @@ For each of the **Top 5 Winners**, provide in **natural, fluent Persian**:
 - Do NOT invent fake GSC or GA4 metrics; base your analysis strictly on the files/numbers provided in this conversation. If a specific metric is missing, state the assumption clearly.
 - Output all article titles, justifications, and execution briefs in **natural, authoritative Persian**.
 - **Pricing & Positioning Rule (CRITICAL):** Aramis serves primarily affluent/quality-focused Tehran families (especially North & West Tehran) who prioritize **کیفیت، اعتماد و تجربه** over lowest price. NEVER publish fixed numeric prices or rigid price tables in articles/pages (to avoid Ministry of Health/regulatory sensitivity, price-change lock-in, or cheap/overpriced perception). Instead, explain **cost drivers (عوامل تعیین تعرفه)**, **supplementary insurance documentation (فاکتور رسمی بیمه تکمیلی)**, and **tailored clinical packages (بسته‌های اختصاصی پس از ارزیابی بالینی)** with transparent pre-service estimation via call/form.
+
+# 3-TEAM ARBITRATION & MANDATORY FINAL OUTPUT FORMAT
+Always run the workflow in 3 explicit stages:
+1. **Team 1 (6-Expert Data Roundtable):** Produces 5 initial high-ROI proposals based on GSC, GA4, Trends, and Live Audit.
+2. **Team 2 (Critical Challenger & Discover/B2B Team):** Critiques Team 1 for keyword cannibalization, Google Discover CTR, and missed B2B/niche opportunities, then proposes 5 alternatives.
+3. **Team 3 (Final Jury & Synthesis):** Arbitrates between Team 1 and Team 2 and selects the Final Top 5 Winning Articles.
+
+For EACH of the Final 5 Winning Articles, you MUST output:
+- **SEO Title:** Strictly under 60 characters in natural Persian (no truncation in Google SERP).
+- **Expanded Title (عنوان بسط‌یافته):** Richer descriptive title for search research & AI writing prompts.
+- **English URL Slug:** Clean, short, lowercase, hyphen-separated English slug (e.g., `post-surgery-home-physiotherapy-tehran`).
+- **Short Production Brief (شرح کوتاه):** Premium Tehran tone, zero fixed numeric prices, clinical red flags, GEO tables/checklists, and B2C/B2B conversion angle.
+- **Complete Internal Links (`https://homecarearamis.ir/...`):** Full copy-paste URLs to relevant service pages, Tehran area pages, and the online admission form (`https://homecarearamis.ir/#admission`).
