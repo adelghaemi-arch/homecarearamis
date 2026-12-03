@@ -415,3 +415,37 @@ section, main, header, footer { max-width: 100%; }
   z-index: 0 !important;
   isolation: isolate;
 }
+
+/* Responsive article & page images (prevent Gutenberg full-size overflow on desktop & mobile) */
+.aramis-article-content,
+article {
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+}
+.aramis-article-content img,
+.aramis-article-content figure,
+.aramis-article-content .wp-block-image,
+.aramis-article-content .wp-block-image img,
+.aramis-article-content iframe,
+.aramis-article-content video,
+article img {
+  max-width: 100% !important;
+  height: auto !important;
+  box-sizing: border-box;
+}
+.aramis-article-content figure,
+.aramis-article-content .wp-block-image {
+  margin: 18px auto !important;
+  width: 100% !important;
+  text-align: center;
+}
+.aramis-article-content img {
+  display: block;
+  margin: 16px auto;
+  border-radius: 14px;
+}
+.aramis-article-content table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+}
