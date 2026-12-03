@@ -666,7 +666,7 @@ add_action('wp_head', function () {
             echo '<script type="application/ld+json">' . wp_json_encode($article_schema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . '</script>' . "\n";
         }
     }
-}, 6);
+}, 0);
 
 add_action('template_redirect', function () {
     $req_path = trim((string) wp_parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH), '/');
