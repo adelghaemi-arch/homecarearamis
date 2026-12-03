@@ -146,12 +146,17 @@ function aramis_render_seo_analytics_page(): void {
             }
         }
 
-        // 3. One-click Seed 4 Golden GSC SEO/GEO Pages
+        // 3. One-click Seed Golden GSC SEO/GEO Pages
         if (!empty($_POST['gsc_seed_pages']) && function_exists('aramis_seed_gsc_seo_pages')) {
             $cnt    = aramis_seed_gsc_seo_pages();
             $notice = $cnt > 0
-                ? '✓ ' . $cnt . ' صفحه تخصصی سئو و GEO با موفقیت ساخته و منتشر شد.'
-                : '✓ هر ۴ صفحه تخصصی سئو قبلاً روی سایت ایجاد شده‌اند.';
+                ? '✓ ' . $cnt . ' صفحه و مقاله تخصصی سئو و GEO با موفقیت ساخته و منتشر شد.'
+                : '✓ همه صفحات و مقالات تخصصی سئو قبلاً روی سایت ایجاد شده‌اند.';
+        }
+
+        // 4. One-click Bulk Instant Indexing (Google WebSub + IndexNow)
+        if (!empty($_POST['gsc_bulk_index']) && function_exists('aramis_bulk_instant_index')) {
+            $notice = '✓ ' . aramis_bulk_instant_index();
         }
     }
 
@@ -214,7 +219,8 @@ function aramis_render_seo_analytics_page(): void {
           <strong style="color:#074e53;display:block;">ساخت خودکار ۴ صفحه طلایی سئو و GEO (بر اساس دیتای ۳ ماه اخیر سرچ کنسول)</strong>
           <span style="font-size:12px;color:#52667a;">فیزیوتراپی توسط خانم/بیمه • آزمایش شمال و غرب تهران • ICU در منزل • راهنمای تعرفه و هزینه</span>
         </div>
-        <button type="submit" name="gsc_seed_pages" value="1" class="button button-primary">ساخت خودکار ۴ صفحه سئو</button>
+          <button type="submit" name="gsc_seed_pages" value="1" class="button button-primary">ساخت خودکار صفحات و مقالات سئو</button>
+          <button type="submit" name="gsc_bulk_index" value="1" class="button button-secondary" style="margin-right:8px;">ارسال آنی همه لینک‌ها به گوگل و IndexNow</button>
       </form>
 
       <!-- Quick Wins Table -->

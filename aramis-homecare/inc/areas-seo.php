@@ -732,3 +732,56 @@ add_action('transition_post_status', function (string $new_status, string $old_s
         ]);
     }
 }, 10, 3);
+
+/**
+ * Bulk Instant Indexing: Submit ALL published pages, posts & Tehran areas at once
+ */
+function aramis_bulk_instant_index(): string {
+    $urls = [home_url('/')];
+    $items = get_posts([
+        'post_type'   => ['post', 'page', 'aramis_area'],
+        'post_status' => 'publish',
+        'numberposts' => 100,
+    ]);
+    foreach ($items as $it) {
+        $u = get_permalink($it->ID);
+        if ($u) {
+            $urls[] = $u;
+        }
+    }
+    $urls = array_values(array_unique($urls));
+
+    // 1. Google WebSub Hub Ping
+    $websub_res = wp_remote_post('https://pubsubhubbub.appspot.com/', [
+        'timeout' => 8,
+        'body'    => [
+            'hub.mode' => 'publish',
+            'hub.url'  => home_url('/feed/'),
+        ],
+    ]);
+    $ws_code = is_wp_error($websub_res) ? 'خطا' : (string) wp_remote_retrieve_response_code($websub_res);
+
+    // 2. IndexNow Batch Ping
+    $key  = aramis_get_indexnow_key();
+    $host = wp_parse_url(home_url('/'), PHP_URL_HOST);
+    $in_code = 'نامشخص';
+    if ($host) {
+        $in_res = wp_remote_post('https://api.indexnow.org/indexnow', [
+            'timeout' => 8,
+            'headers' => ['Content-Type' => 'application/json; charset=utf-8'],
+            'body'    => wp_json_encode([
+                'host'        => $host,
+                'key'         => $key,
+                'keyLocation' => home_url('/' . $key . '.txt'),
+                'urlList'     => $urls,
+            ]),
+        ]);
+        $in_code = is_wp_error($in_res) ? 'خطا' : (string) wp_remote_retrieve_response_code($in_res);
+    }
+
+    return sprintf('تعداد %d آدرس با موفقیت ارسال شد | Google WebSub: [%s] | IndexNow: [%s]', count($urls), $ws_code, $in_code);
+}
+
+add_action('after_switch_theme', function () {
+    aramis_bulk_instant_index();
+}, 20);
