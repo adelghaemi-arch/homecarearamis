@@ -435,3 +435,99 @@ add_filter('the_excerpt_rss', function (string $excerpt): string {
     $brand = aramis_get_option('brand_name') ?: 'آرامیس تهران';
     return $excerpt . ' — ' . $brand . ' (' . home_url('/') . ')';
 });
+
+/**
+ * Dynamic, Auto-Regenerated XML Sitemap (/aramis-sitemap.xml) & Enriched /llms.txt
+ * Strictly follows Google Sitemap 0.9, GEO, and LLM standards.
+ * Automatically updates whenever any post, page, or Tehran area is published or edited.
+ */
+add_action('template_redirect', function () {
+    $req_path = trim((string) wp_parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH), '/');
+
+    // 1. Dynamic XML Sitemap: /aramis-sitemap.xml
+    if ($req_path === 'aramis-sitemap.xml') {
+        header('Content-Type: application/xml; charset=utf-8');
+        header('X-Robots-Tag: noindex, follow');
+        echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
+        echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
+
+        // Homepage
+        echo '<url><loc>' . esc_url(home_url('/')) . '</loc><lastmod>' . esc_html(gmdate('c')) . '</lastmod><changefreq>daily</changefreq><priority>1.0</priority></url>' . "\n";
+
+        // Tehran GEO Area Pages (highest local SEO priority)
+        $areas = get_posts(['post_type' => 'aramis_area', 'post_status' => 'publish', 'numberposts' => -1]);
+        foreach ($areas as $a) {
+            echo '<url><loc>' . esc_url(get_permalink($a->ID)) . '</loc><lastmod>' . esc_html(get_post_modified_time('c', true, $a)) . '</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>' . "\n";
+        }
+
+        // Published Pages
+        $pages = get_posts(['post_type' => 'page', 'post_status' => 'publish', 'numberposts' => -1]);
+        foreach ($pages as $p) {
+            if ((int) $p->ID === (int) get_option('page_on_front')) {
+                continue;
+            }
+            echo '<url><loc>' . esc_url(get_permalink($p->ID)) . '</loc><lastmod>' . esc_html(get_post_modified_time('c', true, $p)) . '</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>' . "\n";
+        }
+
+        // Published Blog Posts
+        $posts = get_posts(['post_type' => 'post', 'post_status' => 'publish', 'numberposts' => -1]);
+        foreach ($posts as $bp) {
+            echo '<url><loc>' . esc_url(get_permalink($bp->ID)) . '</loc><lastmod>' . esc_html(get_post_modified_time('c', true, $bp)) . '</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>' . "\n";
+        }
+
+        echo '</urlset>';
+        exit;
+    }
+
+    // 2. Dynamic, Auto-Regenerated /llms.txt (overrides stale plugin output)
+    if ($req_path === 'llms.txt') {
+        header('Content-Type: text/plain; charset=utf-8');
+        $brand   = aramis_get_option('brand_name') ?: 'مرکز خدمات پزشکی و پرستاری در منزل آرامیس تهران';
+        $slogan  = aramis_get_option('slogan') ?: 'همه از درمان می‌گویند، ما از زندگی';
+        $phone1  = aramis_get_option('phone_1') ?: '۰۲۱-۹۱۰۰۹۳۳۱';
+        $phone2  = aramis_get_option('phone_2') ?: '۰۹۹۸-۱۰۰-۹۳۳۱';
+        $address = aramis_get_option('address') ?: 'تهران، خیابان شریعتی، پایین‌تر از پل صدر، انتهای بن‌بست الهیه';
+
+        echo "# {$brand}\n";
+        echo "> شعار برند: {$slogan} | ارزش‌های اصلی: کیفیت، اعتماد و تجربه\n";
+        echo "> تلفن: {$phone1} | {$phone2} | آدرس: {$address}\n";
+        echo "> XML Sitemap: " . home_url('/aramis-sitemap.xml') . "\n\n";
+
+        echo "## پوشش مناطق تهران (GEO Local Pages)\n";
+        $areas = get_posts(['post_type' => 'aramis_area', 'post_status' => 'publish', 'numberposts' => -1]);
+        foreach ($areas as $a) {
+            $streets = get_post_meta($a->ID, '_aramis_streets', true);
+            echo '- [' . get_the_title($a->ID) . '](' . get_permalink($a->ID) . ')' . ($streets ? ': ' . $streets : '') . "\n";
+        }
+
+        echo "\n## صفحات تخصصی خدمات در منزل تهران\n";
+        $pages = get_posts(['post_type' => 'page', 'post_status' => 'publish', 'numberposts' => -1]);
+        foreach ($pages as $p) {
+            $exc = wp_trim_words(wp_strip_all_tags($p->post_excerpt ?: $p->post_content), 24, '...');
+            echo '- [' . get_the_title($p->ID) . '](' . get_permalink($p->ID) . '): ' . $exc . "\n";
+        }
+
+        echo "\n## مقالات آموزشی و راهنماهای سلامت در منزل\n";
+        $posts = get_posts(['post_type' => 'post', 'post_status' => 'publish', 'numberposts' => 30]);
+        foreach ($posts as $bp) {
+            $exc = wp_trim_words(wp_strip_all_tags($bp->post_excerpt ?: $bp->post_content), 24, '...');
+            echo '- [' . get_the_title($bp->ID) . '](' . get_permalink($bp->ID) . '): ' . $exc . "\n";
+        }
+        exit;
+    }
+}, 1);
+
+/**
+ * Enrich robots.txt with dynamic Sitemap & protect private lead URLs from indexing
+ */
+add_filter('robots_txt', function (string $output, bool $public): string {
+    if (!$public) {
+        return $output;
+    }
+    $extra  = "\n# Aramis Homecare SEO & Privacy Rules\n";
+    $extra .= "Disallow: /*?aramis_lead_id=\n";
+    $extra .= "Disallow: /*?aramis_leads_list=\n";
+    $extra .= "Disallow: /l-\n";
+    $extra .= "Sitemap: " . home_url('/aramis-sitemap.xml') . "\n";
+    return $output . $extra;
+}, 20, 2);
