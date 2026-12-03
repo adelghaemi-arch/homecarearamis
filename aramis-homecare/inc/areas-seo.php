@@ -162,7 +162,8 @@ function aramis_seed_gsc_seo_pages(): int {
 
     $created = 0;
     foreach ($pages as $p) {
-        if (!get_page_by_path($p['slug'], OBJECT, 'page')) {
+        $existing_p = get_page_by_path($p['slug'], OBJECT, 'page');
+        if (!$existing_p) {
             $id = wp_insert_post([
                 'post_type'    => 'page',
                 'post_status'  => 'publish',
@@ -173,6 +174,14 @@ function aramis_seed_gsc_seo_pages(): int {
             if ($id && !is_wp_error($id)) {
                 $created++;
             }
+        } elseif ($existing_p->post_status !== 'publish') {
+            wp_update_post([
+                'ID'           => $existing_p->ID,
+                'post_status'  => 'publish',
+                'post_title'   => $p['title'],
+                'post_content' => $p['content'],
+            ]);
+            $created++;
         }
     }
 
