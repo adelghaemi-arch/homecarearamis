@@ -446,6 +446,11 @@ add_action('template_redirect', function () {
 
     // 1. Dynamic XML Sitemap: /aramis-sitemap.xml
     if ($req_path === 'aramis-sitemap.xml') {
+        global $wp_query;
+        if ($wp_query) {
+            $wp_query->is_404 = false;
+        }
+        status_header(200);
         header('Content-Type: application/xml; charset=utf-8');
         header('X-Robots-Tag: noindex, follow');
         echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
