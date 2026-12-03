@@ -186,19 +186,17 @@ add_action('init', function () {
         exit;
     }
 
-    // 2. Block direct access to wp-login.php for logged-out visitors (except logout/postpass)
+    // 2. Redirect direct access to wp-login.php for logged-out visitors to homepage (except logout/postpass)
     $script = basename($_SERVER['SCRIPT_NAME'] ?? '');
     $act    = $_REQUEST['action'] ?? '';
     if ($script === 'wp-login.php' && !defined('ARAMIS_CUSTOM_LOGIN_ACTIVE') && !in_array($act, ['logout', 'postpass'], true)) {
-        status_header(404);
-        nocache_headers();
-        wp_die('صفحه مورد نظر یافت نشد.', '404 Not Found', ['response' => 404]);
+        wp_safe_redirect(home_url('/'));
+        exit;
     }
 
-    // 3. Block direct access to /wp-admin for logged-out visitors (allow admin-ajax.php & admin-post.php)
+    // 3. Redirect direct access to /wp-admin for logged-out visitors to homepage (allow admin-ajax.php & admin-post.php)
     if (is_admin() && !is_user_logged_in() && !wp_doing_ajax() && $script !== 'admin-post.php') {
-        status_header(404);
-        nocache_headers();
-        wp_die('صفحه مورد نظر یافت نشد.', '404 Not Found', ['response' => 404]);
+        wp_safe_redirect(home_url('/'));
+        exit;
     }
 }, 1);
