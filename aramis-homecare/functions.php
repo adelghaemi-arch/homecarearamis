@@ -133,3 +133,72 @@ add_filter('preprocess_comment', function (array $commentdata): array {
     delete_transient('aramis_cm_cap_' . $tok);
     return $commentdata;
 });
+
+/**
+ * Custom Login URL & wp-admin/wp-login.php Protection (100% compatible with dispatcher SMS lead redirects)
+ */
+function aramis_get_custom_login_slug(): string {
+    $slug = sanitize_title((string) aramis_get_option('custom_login_slug'));
+    if (!$slug || in_array($slug, ['wp-admin', 'wp-login', 'admin', 'login'], true)) {
+        return '';
+    }
+    return $slug;
+}
+
+add_filter('login_url', function (string $login_url, string $redirect = '', bool $force_reauth = false): string {
+    $slug = aramis_get_custom_login_slug();
+    if (!$slug) {
+        return $login_url;
+    }
+    $url = home_url('/' . $slug . '/');
+    if ($redirect !== '') {
+        $url = add_query_arg('redirect_to', urlencode($redirect), $url);
+    }
+    if ($force_reauth) {
+        $url = add_query_arg('reauth', '1', $url);
+    }
+    return $url;
+}, 10, 3);
+
+add_filter('site_url', function (string $url, string $path, ?string $scheme): string {
+    $slug = aramis_get_custom_login_slug();
+    if ($slug && strpos($path, 'wp-login.php') === 0) {
+        $query = wp_parse_url($url, PHP_URL_QUERY);
+        $new   = home_url('/' . $slug . '/');
+        return $query ? $new . '?' . $query : $new;
+    }
+    return $url;
+}, 10, 3);
+
+add_action('init', function () {
+    $slug = aramis_get_custom_login_slug();
+    if (!$slug) {
+        return;
+    }
+    $req_path = trim((string) wp_parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH), '/');
+
+    // 1. Serve WordPress login natively on /{custom_login_slug}
+    if ($req_path === $slug) {
+        define('ARAMIS_CUSTOM_LOGIN_ACTIVE', true);
+        global $pagenow, $error, $interim_login, $action, $user_login;
+        $pagenow = 'wp-login.php';
+        require_once ABSPATH . 'wp-login.php';
+        exit;
+    }
+
+    // 2. Block direct access to wp-login.php for logged-out visitors (except logout/postpass)
+    $script = basename($_SERVER['SCRIPT_NAME'] ?? '');
+    $act    = $_REQUEST['action'] ?? '';
+    if ($script === 'wp-login.php' && !defined('ARAMIS_CUSTOM_LOGIN_ACTIVE') && !in_array($act, ['logout', 'postpass'], true)) {
+        status_header(404);
+        nocache_headers();
+        wp_die('صفحه مورد نظر یافت نشد.', '404 Not Found', ['response' => 404]);
+    }
+
+    // 3. Block direct access to /wp-admin for logged-out visitors (allow admin-ajax.php & admin-post.php)
+    if (is_admin() && !is_user_logged_in() && !wp_doing_ajax() && $script !== 'admin-post.php') {
+        status_header(404);
+        nocache_headers();
+        wp_die('صفحه مورد نظر یافت نشد.', '404 Not Found', ['response' => 404]);
+    }
+}, 1);

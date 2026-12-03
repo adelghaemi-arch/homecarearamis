@@ -107,10 +107,14 @@ function aramis_sanitize_options($input): array {
         'brand_name', 'brand_subtitle', 'slogan', 'phone_1', 'phone_1_tel',
         'phone_2', 'phone_2_tel', 'address', 'sla_text', 'primary_color', 'primary_dark',
         'font_family', 'line_height', 'kavenegar_api_key', 'kavenegar_template',
-        'kavenegar_phones', 'footer_copyright',
+        'kavenegar_phones', 'footer_copyright', 'custom_login_slug',
     ];
     foreach ($text_keys as $k) {
         $clean[$k] = isset($input[$k]) ? sanitize_text_field($input[$k]) : $defaults[$k];
+    }
+    $clean['custom_login_slug'] = sanitize_title($clean['custom_login_slug'] ?? '');
+    if (in_array($clean['custom_login_slug'], ['wp-admin', 'wp-login', 'admin', 'login'], true)) {
+        $clean['custom_login_slug'] = '';
     }
 
     $clean['base_font_size']    = max(13, min(20, (int) ($input['base_font_size'] ?? 16)));
@@ -313,9 +317,16 @@ function aramis_render_settings_page(): void {
               <div class="aramis-field-row"><label>متن کپی‌رایت فوتر</label><input type="text" name="aramis_theme_options[footer_copyright]" value="<?php echo esc_attr($opt['footer_copyright']); ?>" /></div>
             </div>
 
-            <!-- Tab 7: Custom Codes -->
+            <!-- Tab 7: Custom Codes & Security -->
             <div class="aramis-panel" id="panel-codes">
-              <h2>کدهای سفارشی CSS، JS، هدر و فوتر</h2>
+              <h2>امنیت ورود پیشخوان و کدهای سفارشی</h2>
+              <div class="aramis-field-row" style="background:#f2fafa;border:1px solid #cce6e8;border-radius:12px;padding:14px;margin-bottom:18px;">
+                <label style="color:#074e53;font-weight:800;">تغییر آدرس ورود وردپرس (مخفی‌سازی wp-login و wp-admin)</label>
+                <input type="text" dir="ltr" name="aramis_theme_options[custom_login_slug]" value="<?php echo esc_attr($opt['custom_login_slug'] ?? ''); ?>" placeholder="مثلاً: aramis-portal" />
+                <p style="font-size:12px;color:#52667a;margin:6px 0 0;">
+                  در صورت خالی بودن، آدرس استاندارد <code>wp-login.php</code> فعال است. اگر عبارتی مانند <code>aramis-portal</code> وارد کنید، آدرس ورود به <code><?php echo esc_html(home_url('/')); ?>aramis-portal/</code> تغییر می‌کند، دسترسی مستقیم کاربران لاگین‌نشده به <code>wp-login.php</code> و <code>wp-admin</code> مسدود (404) می‌شود و لینک‌های پیامکی دیسپچرها به‌صورت خودکار به همین آدرس جدید هدایت و پس از ورود به صفحه لید برگردانده می‌شوند.
+                </p>
+              </div>
               <div class="aramis-field-row"><label>CSS سفارشی (Custom CSS)</label><textarea rows="5" dir="ltr" name="aramis_theme_options[custom_css]"><?php echo esc_textarea($opt['custom_css']); ?></textarea></div>
               <div class="aramis-field-row"><label>کدهای داخل &lt;head&gt; (مثل گوگل آنالیتیکس، سرچ کنسول، GTM)</label><textarea rows="4" dir="ltr" name="aramis_theme_options[code_head]"><?php echo esc_textarea($opt['code_head']); ?></textarea></div>
               <div class="aramis-field-row"><label>کدهای ابتدای &lt;body&gt;</label><textarea rows="3" dir="ltr" name="aramis_theme_options[code_body_open]"><?php echo esc_textarea($opt['code_body_open']); ?></textarea></div>
