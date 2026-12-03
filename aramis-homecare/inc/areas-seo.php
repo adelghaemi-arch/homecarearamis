@@ -231,7 +231,21 @@ add_action('wp_head', function () {
         'slogan'   => $slogan,
         'url'      => home_url('/'),
         'logo'     => $logo,
+        'image'    => aramis_get_option('hero_image_url') ?: $logo,
         'telephone'=> array_values(array_filter([$phone1, $phone2])),
+        'priceRange' => '$$',
+        'medicalSpecialty' => ['HomeHealthCare', 'Nursing', 'Physiotherapy', 'PalliativeCare', 'CriticalCare'],
+        'geo' => [
+            '@type'     => 'GeoCoordinates',
+            'latitude'  => 35.7798,
+            'longitude' => 51.4418,
+        ],
+        'openingHoursSpecification' => [
+            '@type'     => 'OpeningHoursSpecification',
+            'dayOfWeek' => ['Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+            'opens'     => '00:00',
+            'closes'    => '23:59',
+        ],
         'address'  => [
             '@type'           => 'PostalAddress',
             'streetAddress'   => $address,
@@ -239,8 +253,59 @@ add_action('wp_head', function () {
             'addressRegion'   => 'تهران',
             'addressCountry'  => 'IR',
         ],
-        'areaServed' => ['تهران', 'سعادت‌آباد', 'الهیه', 'فرشته', 'نیاوران', 'فرمانیه', 'شهرک غرب', 'قیطریه', 'پاسداران'],
+        'areaServed' => ['تهران', 'سعادت‌آباد', 'الهیه', 'فرشته', 'نیاوران', 'فرمانیه', 'شهرک غرب', 'قیطریه', 'پاسداران', 'دروس'],
     ];
 
     echo '<script type="application/ld+json">' . wp_json_encode($schema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . '</script>' . "\n";
+
+    // FAQPage JSON-LD on homepage (rich snippets + direct AI/LLM Q&A extraction)
+    if (is_front_page()) {
+        $faqs = aramis_get_option('faqs');
+        if (is_array($faqs) && !empty($faqs)) {
+            $faq_entities = [];
+            foreach ($faqs as $f) {
+                if (!empty($f['q']) && !empty($f['a'])) {
+                    $faq_entities[] = [
+                        '@type' => 'Question',
+                        'name'  => wp_strip_all_tags((string) $f['q']),
+                        'acceptedAnswer' => [
+                            '@type' => 'Answer',
+                            'text'  => wp_strip_all_tags((string) $f['a']),
+                        ],
+                    ];
+                }
+            }
+            if (!empty($faq_entities)) {
+                $faq_schema = [
+                    '@context'   => 'https://schema.org',
+                    '@type'      => 'FAQPage',
+                    'mainEntity' => $faq_entities,
+                ];
+                echo '<script type="application/ld+json">' . wp_json_encode($faq_schema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . '</script>' . "\n";
+            }
+        }
+    }
+
+    // BreadcrumbList JSON-LD on area pages and standard pages
+    if (is_singular('aramis_area') || is_page()) {
+        $bc = [
+            '@context'        => 'https://schema.org',
+            '@type'           => 'BreadcrumbList',
+            'itemListElement' => [
+                [
+                    '@type'    => 'ListItem',
+                    'position' => 1,
+                    'name'     => 'صفحه اصلی آرامیس',
+                    'item'     => home_url('/'),
+                ],
+                [
+                    '@type'    => 'ListItem',
+                    'position' => 2,
+                    'name'     => get_the_title(),
+                    'item'     => get_permalink(),
+                ],
+            ],
+        ];
+        echo '<script type="application/ld+json">' . wp_json_encode($bc, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . '</script>' . "\n";
+    }
 }, 5);
