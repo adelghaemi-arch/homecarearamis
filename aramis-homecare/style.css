@@ -449,3 +449,18 @@ article img {
   max-width: 100%;
   overflow-x: auto;
 }
+
+/* Make internal links inside articles & pages clearly visible and clickable */
+.aramis-article-content a {
+  color: #0b6e75;
+  font-weight: 700;
+  border-bottom: 1.5px solid rgba(11, 110, 117, 0.38);
+  padding: 0 2px 1px;
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+.aramis-article-content a:hover {
+  background: #e6f4f4;
+  color: #074e53;
+  border-bottom-color: #074e53;
+  border-radius: 4px;
+}
