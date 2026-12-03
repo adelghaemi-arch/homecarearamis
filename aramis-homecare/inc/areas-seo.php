@@ -603,8 +603,8 @@ function aramis_encode_image_url(string $url): string {
     return $scheme . $host . $port . $encoded_path . $query;
 }
 
-function aramis_get_post_image_url(int $post_id): string {
-    $img = get_the_post_thumbnail_url($post_id, 'medium_large') ?: get_the_post_thumbnail_url($post_id, 'large');
+function aramis_get_post_image_url(int $post_id, string $size = 'aramis-discover'): string {
+    $img = get_the_post_thumbnail_url($post_id, $size) ?: get_the_post_thumbnail_url($post_id, 'full');
     if ($img) {
         return aramis_encode_image_url((string) $img);
     }
