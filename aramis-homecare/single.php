@@ -119,6 +119,7 @@ get_header();
               'phone'  => '<div><label for="aramis_cm_phone" style="display:block;font-weight:700;font-size:0.84rem;color:#074e53;margin-bottom:5px;">شماره موبایل (اختیاری)</label>'
                 . '<input id="aramis_cm_phone" name="aramis_cm_phone" type="tel" dir="ltr" placeholder="0912xxxxxxx" style="width:100%;padding:10px 12px;border:1.5px solid var(--border);border-radius:10px;font-family:inherit;font-size:0.9rem;background:#fbfdfe;text-align:right;" /></div>'
                 . '</div>',
+              'cookies' => '',
             ],
             'comment_field'        => '<div style="margin-bottom:12px;"><label for="comment" style="display:block;font-weight:700;font-size:0.84rem;color:#074e53;margin-bottom:5px;">متن دیدگاه یا سوال شما *</label>'
               . '<textarea id="comment" name="comment" rows="4" required placeholder="دیدگاه یا سوال خود را بنویسید..." style="width:100%;padding:10px 12px;border:1.5px solid var(--border);border-radius:10px;font-family:inherit;font-size:0.9rem;background:#fbfdfe;"></textarea></div>'
