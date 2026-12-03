@@ -1,0 +1,345 @@
+<?php
+if (!defined('ABSPATH')) {
+    exit;
+}
+
+function aramis_default_options(): array {
+    return [
+        // 1. General & Brand
+        'brand_name'       => 'خدمات درمانی در منزل آرامیس',
+        'brand_subtitle'   => 'پزشکی، پرستاری و ICU در منزل تهران',
+        'slogan'           => 'همه از درمان می‌گویند، ما از زندگی',
+        'phone_1'          => '۰۲۱-۹۱۰۰۹۳۳۱',
+        'phone_1_tel'      => '+982191009331',
+        'phone_2'          => '۰۹۹۸-۱۰۰-۹۳۳۱',
+        'phone_2_tel'      => '+989981009331',
+        'address'          => 'تهران، خیابان شریعتی، پایین‌تر از پل صدر، انتهای بن‌بست الهیه',
+        'sla_text'         => 'حدود ۱ ساعت',
+        'logo_url'         => 'https://homecarearamis.ir/wp-content/uploads/2025/12/aramis-1.png',
+        'hero_image_url'   => 'https://homecarearamis.ir/wp-content/uploads/2026/01/%D8%AE%D8%AF%D9%85%D8%A7%D8%AA-%D8%AF%D8%B1%D9%85%D8%A7%D9%86%DB%8C-%D8%AF%D8%B1-%D9%85%D9%86%D8%B2%D9%84-%D8%A2%D8%B1%D8%A7%D9%85%DB%8C%D8%B3.webp',
+        'b2b_catalog_url'  => '',
+        'primary_color'    => '#0b6e75',
+        'primary_dark'     => '#074e53',
+
+        // 2. Typography
+        'font_family'      => 'Vazirmatn',
+        'base_font_size'   => 16,
+        'line_height'      => '1.85',
+
+        // 3. Section Visibility & Editable Content
+        'show_services'     => 1,
+        'show_packages'     => 1,
+        'show_b2b'          => 1,
+        'show_areas'        => 1,
+        'show_videos'       => 1,
+        'show_testimonials' => 1,
+        'show_faq'          => 1,
+
+        'hero_intro'        => 'آرامیس به‌عنوان مرکز تخصصی خدمات پزشکی و پرستاری در منزل تهران، با بهره‌گیری از پزشکان، پرستاران و کادر درمان مجرب، خدمات درمانی ایمن، استاندارد و باکیفیت را در منزل شما ارائه می‌دهد.',
+        'services_list'     => "کنترل و مدیریت دردهای حاد و مزمن\nطب تسکینی و مراقبت از بیماران پایان حیات (End of Life Care)\nراه‌اندازی و مدیریت ICU در منزل\nمراقبت تخصصی از بیماران مبتلا به بیماری‌های مغز و اعصاب و بیماری‌های ناتوان‌کننده\nمراقبت و درمان بیماران دارای مشکلات تنفسی حاد و مزمن\nمشاوره تخصصی اختلالات خواب توسط پزشک فلوشیپ خواب\nمشاوره تغذیه، رژیم‌درمانی و مدیریت تغذیه بیماران بدحال و افراد مبتلا به چاقی\nغربالگری‌های بالینی، غربالگری سرطان و مشاوره ژنتیک\nبرنامه‌ریزی و مدیریت درمان چاقی از رژیم درمانی تا جراحی و خدمات زیبایی\nانجام سونوگرافی و اکوکاردیوگرافی در منزل",
+        'testimonials_list' => "مهرناز عبادی | پشتیبانی و پیگیری تیم آرامیس باعث شد با خیال راحت از خدماتشون استفاده کنیم.\nمجتبی شمس | کیفیت خدمات و برخورد پرستار عالی بود. بدون معطلی خدمات مورد نیاز بیمار ما در منزل انجام شد.\nفاطمه مرادی | خیلی خوبه که بدون مراجعه به مرکز درمانی، همه خدمات در منزل انجام میشه. کاملاً راضی بودیم.",
+        'faq_list'          => "خدمات پزشکی و پرستاری در منزل آرامیس شامل چه خدماتی است؟ | شامل ویزیت پزشک در منزل، اعزام پرستار، مراقبت از سالمند و بیمار، تزریقات، سرم‌تراپی، پانسمان، نمونه‌گیری آزمایش، سونوگرافی و ICU در منزل.\nچگونه می‌توان از خدمات پزشک در منزل تهران استفاده کرد؟ | فرم پذیرش آنلاین را تکمیل کنید یا با مرکز تماس بگیرید تا کارشناسان ما شرایط بیمار را بررسی و هماهنگ کنند.\nآیا آرامیس خدمات ICU در منزل ارائه می‌دهد؟ | بله، خدمات مراقبت تخصصی بیماران بدحال و ICU در منزل با کادر درمان مجرب و تجهیزات کامل ارائه می‌شود.\nآیا امکان انجام آزمایش، سونوگرافی و اکو در منزل وجود دارد؟ | بله، نمونه‌گیری آزمایش، سونوگرافی و اکوکاردیوگرافی در منزل توسط تیم تشخیصی آرامیس انجام می‌شود.",
+        'aparat_videos'     => "معرفی مرکز خدمات پزشکی و پرستاری در منزل آرامیس |\nراه‌اندازی و مدیریت ICU در منزل |\nنحوه انجام آزمایش، سونوگرافی و اکو در منزل |\nنکات کلیدی مراقبت از سالمندان در منزل |",
+
+        // 4. Form & Map Settings
+        'enable_map_picker' => 1, // 1 = نقشه فعال، 0 = فقط آدرس متنی
+        'captcha_threshold' => 3, // تعداد تلاش در ۳۰ دقیقه قبل از نمایش کپچا
+
+        // 5. Kavenegar SMS
+        'kavenegar_enabled'  => 0,
+        'kavenegar_api_key'  => '',
+        'kavenegar_template'   => 'AramisNewLead',
+        'kavenegar_phones'   => '',
+
+        // 6. eNamad & Footer
+        'enamad_code'       => '',
+        'footer_copyright'  => '© مرکز خدمات پزشکی و پرستاری در منزل آرامیس تهران',
+
+        // 7. Custom CSS / JS / Header / Footer Codes
+        'custom_css'        => '',
+        'code_head'         => '',
+        'code_body_open'    => '',
+        'code_footer'       => '',
+    ];
+}
+
+function aramis_get_option(string $key) {
+    $defaults = aramis_default_options();
+    $saved    = get_option('aramis_theme_options', []);
+    if (!is_array($saved)) {
+        $saved = [];
+    }
+    return array_key_exists($key, $saved) ? $saved[$key] : ($defaults[$key] ?? '');
+}
+
+add_action('admin_menu', function () {
+    add_menu_page(
+        'تنظیمات آرامیس',
+        'تنظیمات آرامیس',
+        'manage_options',
+        'aramis-settings',
+        'aramis_render_settings_page',
+        'dashicons-admin-generic',
+        58
+    );
+});
+
+add_action('admin_enqueue_scripts', function ($hook) {
+    if ($hook !== 'toplevel_page_aramis-settings') {
+        return;
+    }
+    wp_enqueue_media();
+    wp_enqueue_style('aramis-admin-css', get_template_directory_uri() . '/assets/css/admin-settings.css', [], ARAMIS_THEME_VERSION);
+    wp_enqueue_script('aramis-admin-js', get_template_directory_uri() . '/assets/js/admin-settings.js', ['jquery'], ARAMIS_THEME_VERSION, true);
+});
+
+add_action('admin_init', function () {
+    register_setting('aramis_settings_group', 'aramis_theme_options', [
+        'sanitize_callback' => 'aramis_sanitize_options',
+    ]);
+});
+
+function aramis_sanitize_options($input): array {
+    $defaults = aramis_default_options();
+    $clean    = [];
+
+    $text_keys = [
+        'brand_name', 'brand_subtitle', 'slogan', 'phone_1', 'phone_1_tel',
+        'phone_2', 'phone_2_tel', 'address', 'sla_text', 'primary_color', 'primary_dark',
+        'font_family', 'line_height', 'kavenegar_api_key', 'kavenegar_template',
+        'kavenegar_phones', 'footer_copyright', 'custom_login_slug',
+    ];
+    foreach ($text_keys as $k) {
+        $clean[$k] = isset($input[$k]) ? sanitize_text_field($input[$k]) : $defaults[$k];
+    }
+    $clean['custom_login_slug'] = sanitize_title($clean['custom_login_slug'] ?? '');
+    if (in_array($clean['custom_login_slug'], ['wp-admin', 'wp-login', 'admin', 'login'], true)) {
+        $clean['custom_login_slug'] = '';
+    }
+
+    $clean['base_font_size']    = max(13, min(20, (int) ($input['base_font_size'] ?? 16)));
+    $clean['captcha_threshold'] = max(1, min(10, (int) ($input['captcha_threshold'] ?? 3)));
+
+    foreach (['logo_url', 'hero_image_url', 'b2b_catalog_url'] as $k) {
+        $clean[$k] = isset($input[$k]) ? esc_url_raw($input[$k]) : $defaults[$k];
+    }
+
+    $toggles = [
+        'show_services', 'show_packages', 'show_b2b', 'show_areas',
+        'show_videos', 'show_testimonials', 'show_faq',
+        'enable_map_picker', 'kavenegar_enabled',
+    ];
+    foreach ($toggles as $k) {
+        $clean[$k] = !empty($input[$k]) ? 1 : 0;
+    }
+
+    foreach (['hero_intro', 'services_list', 'testimonials_list', 'faq_list', 'aparat_videos', 'custom_css'] as $k) {
+        $clean[$k] = isset($input[$k]) ? sanitize_textarea_field($input[$k]) : $defaults[$k];
+    }
+
+    // Raw HTML/JS fields allowed only for administrators with unfiltered_html
+    foreach (['enamad_code', 'code_head', 'code_body_open', 'code_footer'] as $k) {
+        if (current_user_can('unfiltered_html')) {
+            $clean[$k] = isset($input[$k]) ? (string) $input[$k] : $defaults[$k];
+        } else {
+            $clean[$k] = isset($input[$k]) ? wp_kses_post($input[$k]) : $defaults[$k];
+        }
+    }
+
+    return $clean;
+}
+
+function aramis_render_settings_page(): void {
+    if (!current_user_can('manage_options')) {
+        return;
+    }
+    $opt = array_merge(aramis_default_options(), (array) get_option('aramis_theme_options', []));
+    ?>
+    <div class="wrap aramis-admin-wrap" dir="rtl">
+      <div class="aramis-admin-header">
+        <div>
+          <h1>پنل تنظیمات حرفه‌ای پوسته آرامیس</h1>
+          <p>مدیریت کامل ظاهر، تایپوگرافی، محتوای داخلی، نقشه، اینماد، کدهای سفارشی و پیامک کاوه‌نگار</p>
+        </div>
+        <span style="background:rgba(255,255,255,0.16); padding:6px 14px; border-radius:999px; font-size:0.8rem;">نسخه <?php echo esc_html(ARAMIS_THEME_VERSION); ?></span>
+      </div>
+
+      <form method="post" action="options.php">
+        <?php settings_fields('aramis_settings_group'); ?>
+
+        <div class="aramis-admin-shell">
+          <aside class="aramis-admin-tabs">
+            <button type="button" class="aramis-tab-btn active" data-tab="general">🏥 عمومی و برند</button>
+            <button type="button" class="aramis-tab-btn" data-tab="typography">🔤 فونت و تایپوگرافی</button>
+            <button type="button" class="aramis-tab-btn" data-tab="sections">🧩 بخش‌ها و محتوا</button>
+            <button type="button" class="aramis-tab-btn" data-tab="form-map">📍 فرم پذیرش و نقشه</button>
+            <button type="button" class="aramis-tab-btn" data-tab="sms">💬 پیامک کاوه‌نگار</button>
+            <button type="button" class="aramis-tab-btn" data-tab="enamad">🛡 اینماد و فوتر</button>
+            <button type="button" class="aramis-tab-btn" data-tab="codes">💻 CSS / JS و کدها</button>
+          </aside>
+
+          <div class="aramis-admin-panels">
+            <!-- Tab 1: General -->
+            <div class="aramis-panel active" id="panel-general">
+              <h2>اطلاعات برند، تماس و رسانه</h2>
+              <div class="aramis-grid-2">
+                <div class="aramis-field-row"><label>نام برند</label><input type="text" name="aramis_theme_options[brand_name]" value="<?php echo esc_attr($opt['brand_name']); ?>" /></div>
+                <div class="aramis-field-row"><label>زیرعنوان هدر</label><input type="text" name="aramis_theme_options[brand_subtitle]" value="<?php echo esc_attr($opt['brand_subtitle']); ?>" /></div>
+                <div class="aramis-field-row"><label>شعار برند</label><input type="text" name="aramis_theme_options[slogan]" value="<?php echo esc_attr($opt['slogan']); ?>" /></div>
+                <div class="aramis-field-row"><label>زمان پاسخگویی (KPI)</label><input type="text" name="aramis_theme_options[sla_text]" value="<?php echo esc_attr($opt['sla_text']); ?>" /></div>
+                <div class="aramis-field-row"><label>تلفن ۱ (نمایشی)</label><input type="text" name="aramis_theme_options[phone_1]" value="<?php echo esc_attr($opt['phone_1']); ?>" /></div>
+                <div class="aramis-field-row"><label>تلفن ۱ (لینک tel)</label><input type="text" dir="ltr" name="aramis_theme_options[phone_1_tel]" value="<?php echo esc_attr($opt['phone_1_tel']); ?>" /></div>
+                <div class="aramis-field-row"><label>تلفن ۲ (نمایشی)</label><input type="text" name="aramis_theme_options[phone_2]" value="<?php echo esc_attr($opt['phone_2']); ?>" /></div>
+                <div class="aramis-field-row"><label>تلفن ۲ (لینک tel)</label><input type="text" dir="ltr" name="aramis_theme_options[phone_2_tel]" value="<?php echo esc_attr($opt['phone_2_tel']); ?>" /></div>
+              </div>
+              <div class="aramis-field-row"><label>آدرس مرکز</label><input type="text" name="aramis_theme_options[address]" value="<?php echo esc_attr($opt['address']); ?>" /></div>
+
+              <div class="aramis-field-row">
+                <label>لوگوی سایت</label>
+                <div class="aramis-media-group">
+                  <input id="opt_logo_url" type="url" dir="ltr" name="aramis_theme_options[logo_url]" value="<?php echo esc_attr($opt['logo_url']); ?>" />
+                  <button type="button" class="button aramis-upload-btn" data-target="opt_logo_url">انتخاب از رسانه</button>
+                </div>
+              </div>
+              <div class="aramis-field-row">
+                <label>تصویر بخش هیرو</label>
+                <div class="aramis-media-group">
+                  <input id="opt_hero_url" type="url" dir="ltr" name="aramis_theme_options[hero_image_url]" value="<?php echo esc_attr($opt['hero_image_url']); ?>" />
+                  <button type="button" class="button aramis-upload-btn" data-target="opt_hero_url">انتخاب از رسانه</button>
+                </div>
+              </div>
+              <div class="aramis-field-row">
+                <label>فایل PDF کاتالوگ سازمانی (B2B)</label>
+                <div class="aramis-media-group">
+                  <input id="opt_b2b_url" type="url" dir="ltr" name="aramis_theme_options[b2b_catalog_url]" value="<?php echo esc_attr($opt['b2b_catalog_url']); ?>" />
+                  <button type="button" class="button aramis-upload-btn" data-target="opt_b2b_url">انتخاب PDF</button>
+                </div>
+              </div>
+              <div class="aramis-grid-2">
+                <div class="aramis-field-row"><label>رنگ اصلی برند</label><input type="color" name="aramis_theme_options[primary_color]" value="<?php echo esc_attr($opt['primary_color']); ?>" /></div>
+                <div class="aramis-field-row"><label>رنگ تیره برند</label><input type="color" name="aramis_theme_options[primary_dark]" value="<?php echo esc_attr($opt['primary_dark']); ?>" /></div>
+              </div>
+            </div>
+
+            <!-- Tab 2: Typography -->
+            <div class="aramis-panel" id="panel-typography">
+              <h2>تنظیمات فونت و تایپوگرافی</h2>
+              <div class="aramis-grid-2">
+                <div class="aramis-field-row">
+                  <label>فونت اصلی سایت</label>
+                  <select name="aramis_theme_options[font_family]">
+                    <option value="Vazirmatn" <?php selected($opt['font_family'], 'Vazirmatn'); ?>>وزیرمتن (Vazirmatn)</option>
+                    <option value="IRANSans" <?php selected($opt['font_family'], 'IRANSans'); ?>>ایران‌سنس (در صورت نصب روی سایت)</option>
+                    <option value="YekanBakh" <?php selected($opt['font_family'], 'YekanBakh'); ?>>یکان بخ (در صورت نصب روی سایت)</option>
+                    <option value="Tahoma" <?php selected($opt['font_family'], 'Tahoma'); ?>>تاهوما / سیستم</option>
+                  </select>
+                </div>
+                <div class="aramis-field-row">
+                  <label>سایز پایه متن (پیکسل)</label>
+                  <input type="number" min="13" max="20" name="aramis_theme_options[base_font_size]" value="<?php echo esc_attr($opt['base_font_size']); ?>" />
+                </div>
+                <div class="aramis-field-row">
+                  <label>فاصله خطوط (Line Height)</label>
+                  <input type="text" dir="ltr" name="aramis_theme_options[line_height]" value="<?php echo esc_attr($opt['line_height']); ?>" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Tab 3: Sections & Editable Content -->
+            <div class="aramis-panel" id="panel-sections">
+              <h2>مدیریت نمایش و ویرایش بخش‌های صفحه اصلی</h2>
+              <div class="aramis-grid-2" style="margin-bottom:20px;">
+                <?php
+                $toggles = [
+                    'show_services'     => 'بخش خدمات تخصصی',
+                    'show_packages'     => 'بخش بسته‌های خدمات',
+                    'show_b2b'          => 'بخش کاتالوگ سازمانی (B2B)',
+                    'show_areas'        => 'بخش مناطق تحت پوشش',
+                    'show_videos'       => 'بخش ویدئوهای آپارات',
+                    'show_testimonials' => 'بخش نظرات مراجعین',
+                    'show_faq'          => 'بخش سوالات متداول',
+                ];
+                foreach ($toggles as $k => $lbl) : ?>
+                  <label class="aramis-toggle-card">
+                    <span><?php echo esc_html($lbl); ?></span>
+                    <input type="checkbox" name="aramis_theme_options[<?php echo esc_attr($k); ?>]" value="1" <?php checked(1, (int) $opt[$k]); ?> />
+                  </label>
+                <?php endforeach; ?>
+              </div>
+
+              <div class="aramis-field-row"><label>متن معرفی هیرو</label><textarea rows="3" name="aramis_theme_options[hero_intro]"><?php echo esc_textarea($opt['hero_intro']); ?></textarea></div>
+              <div class="aramis-field-row"><label>لیست خدمات تخصصی (هر خط یک خدمت)</label><textarea rows="6" name="aramis_theme_options[services_list]"><?php echo esc_textarea($opt['services_list']); ?></textarea></div>
+              <div class="aramis-field-row"><label>نظرات مراجعین (هر خط: <code>نام | متن نظر</code>)</label><textarea rows="4" name="aramis_theme_options[testimonials_list]"><?php echo esc_textarea($opt['testimonials_list']); ?></textarea></div>
+              <div class="aramis-field-row"><label>سوالات متداول (هر خط: <code>سوال | پاسخ</code>)</label><textarea rows="5" name="aramis_theme_options[faq_list]"><?php echo esc_textarea($opt['faq_list']); ?></textarea></div>
+              <div class="aramis-field-row"><label>ویدئوهای آپارات (هر خط: <code>عنوان | لینک Embed آپارات</code>)</label><textarea rows="4" name="aramis_theme_options[aparat_videos]"><?php echo esc_textarea($opt['aparat_videos']); ?></textarea></div>
+            </div>
+
+            <!-- Tab 4: Form & Map -->
+            <div class="aramis-panel" id="panel-form-map">
+              <h2>تنظیمات فرم پذیرش، نقشه و کپچا</h2>
+              <div class="aramis-field-row">
+                <label class="aramis-toggle-card" style="max-width:480px;">
+                  <span>فعال بودن «ثبت موقعیت روی نقشه» در فرم پذیرش (در صورت خاموش بودن فقط آدرس متنی نمایش داده می‌شود)</span>
+                  <input type="checkbox" name="aramis_theme_options[enable_map_picker]" value="1" <?php checked(1, (int) $opt['enable_map_picker']); ?> />
+                </label>
+              </div>
+              <div class="aramis-field-row">
+                <label>آستانه نمایش کپچا (تعداد تلاش از یک IP/مرورگر در ۳۰ دقیقه)</label>
+                <input type="number" min="1" max="10" name="aramis_theme_options[captcha_threshold]" value="<?php echo esc_attr($opt['captcha_threshold']); ?>" style="max-width:140px;" />
+              </div>
+            </div>
+
+            <!-- Tab 5: Kavenegar SMS -->
+            <div class="aramis-panel" id="panel-sms">
+              <h2>اتصال به سامانه پیامک کاوه‌نگار (مدل الگو / Lookup)</h2>
+              <div class="aramis-field-row">
+                <label class="aramis-toggle-card" style="max-width:420px;">
+                  <span>ارسال خودکار پیامک هنگام ثبت هر لید</span>
+                  <input type="checkbox" name="aramis_theme_options[kavenegar_enabled]" value="1" <?php checked(1, (int) $opt['kavenegar_enabled']); ?> />
+                </label>
+              </div>
+              <div class="aramis-field-row"><label>API Key کاوه‌نگار</label><input type="text" dir="ltr" name="aramis_theme_options[kavenegar_api_key]" value="<?php echo esc_attr($opt['kavenegar_api_key']); ?>" /></div>
+              <div class="aramis-field-row"><label>نام الگوی تاییدشده (Template)</label><input type="text" dir="ltr" name="aramis_theme_options[kavenegar_template]" value="<?php echo esc_attr($opt['kavenegar_template']); ?>" /></div>
+              <div class="aramis-field-row"><label>شماره(های) گیرنده پیامک (با کاما <code>,</code> جدا کنید)</label><input type="text" dir="ltr" name="aramis_theme_options[kavenegar_phones]" value="<?php echo esc_attr($opt['kavenegar_phones']); ?>" placeholder="09121112233,09981009331" /></div>
+              <div class="aramis-field-row">
+                <button type="button" class="button button-secondary" id="aramisTestSmsBtn" data-nonce="<?php echo esc_attr(wp_create_nonce('aramis_test_sms')); ?>">ارسال پیامک تست (بعد از ذخیره تنظیمات)</button>
+                <div id="aramisTestSmsResult" style="margin-top:10px; font-weight:700; font-size:0.86rem;"></div>
+              </div>
+            </div>
+
+            <!-- Tab 6: eNamad & Footer -->
+            <div class="aramis-panel" id="panel-enamad">
+              <h2>نماد اعتماد الکترونیکی (اینماد) و فوتر</h2>
+              <div class="aramis-field-row">
+                <label>کد HTML اینماد و مجوزها (در فوتر نمایش داده می‌شود)</label>
+                <textarea rows="5" dir="ltr" name="aramis_theme_options[enamad_code]" placeholder="<a referrerpolicy='origin' target='_blank' href='...'>...</a>"><?php echo esc_textarea($opt['enamad_code']); ?></textarea>
+              </div>
+              <div class="aramis-field-row"><label>متن کپی‌رایت فوتر</label><input type="text" name="aramis_theme_options[footer_copyright]" value="<?php echo esc_attr($opt['footer_copyright']); ?>" /></div>
+            </div>
+
+            <!-- Tab 7: Custom Codes & Security -->
+            <div class="aramis-panel" id="panel-codes">
+              <h2>امنیت ورود پیشخوان و کدهای سفارشی</h2>
+              <div class="aramis-field-row" style="background:#f2fafa;border:1px solid #cce6e8;border-radius:12px;padding:14px;margin-bottom:18px;">
+                <label style="color:#074e53;font-weight:800;">تغییر آدرس ورود وردپرس (مخفی‌سازی wp-login و wp-admin)</label>
+                <input type="text" dir="ltr" name="aramis_theme_options[custom_login_slug]" value="<?php echo esc_attr($opt['custom_login_slug'] ?? ''); ?>" placeholder="مثلاً: aramis-portal" />
+                <p style="font-size:12px;color:#52667a;margin:6px 0 0;">
+                  در صورت خالی بودن، آدرس استاندارد <code>wp-login.php</code> فعال است. اگر عبارتی مانند <code>aramis-portal</code> وارد کنید، آدرس ورود به <code><?php echo esc_html(home_url('/')); ?>aramis-portal/</code> تغییر می‌کند، دسترسی مستقیم کاربران لاگین‌نشده به <code>wp-login.php</code> و <code>wp-admin</code> مسدود (404) می‌شود و لینک‌های پیامکی دیسپچرها به‌صورت خودکار به همین آدرس جدید هدایت و پس از ورود به صفحه لید برگردانده می‌شوند.
+                </p>
+              </div>
+              <div class="aramis-field-row"><label>CSS سفارشی (Custom CSS)</label><textarea rows="5" dir="ltr" name="aramis_theme_options[custom_css]"><?php echo esc_textarea($opt['custom_css']); ?></textarea></div>
+              <div class="aramis-field-row"><label>کدهای داخل &lt;head&gt; (مثل گوگل آنالیتیکس، سرچ کنسول، GTM)</label><textarea rows="4" dir="ltr" name="aramis_theme_options[code_head]"><?php echo esc_textarea($opt['code_head']); ?></textarea></div>
+              <div class="aramis-field-row"><label>کدهای ابتدای &lt;body&gt;</label><textarea rows="3" dir="ltr" name="aramis_theme_options[code_body_open]"><?php echo esc_textarea($opt['code_body_open']); ?></textarea></div>
+              <div class="aramis-field-row"><label>کدهای انتهای &lt;body&gt; / فوتر (JS سفارشی، گفتینو و...)</label><textarea rows="4" dir="ltr" name="aramis_theme_options[code_footer]"><?php echo esc_textarea($opt['code_footer']); ?></textarea></div>
+            </div>
+
+            <div class="aramis-save-bar">
+              <span style="font-size:0.82rem; color:#52667a;">تمام تغییرات بلافاصله پس از ذخیره روی سایت اعمال می‌شوند.</span>
+              <?php submit_button('ذخیره تمام تنظیمات', 'primary large', 'submit', false); ?>
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+    <?php
+}
