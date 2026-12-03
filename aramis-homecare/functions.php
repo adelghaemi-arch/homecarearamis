@@ -212,3 +212,50 @@ add_action('comment_post', function (int $comment_id) {
         add_comment_meta($comment_id, '_aramis_cm_phone', $phone, true);
     }
 });
+
+/**
+ * Google Discover 1200x675 Featured Image Engine (auto-upscales images <1200px cleanly)
+ */
+add_action('after_setup_theme', function () {
+    add_image_size('aramis-discover', 1200, 675, true);
+}, 20);
+
+add_filter('image_resize_dimensions', function ($default, $orig_w, $orig_h, $new_w, $new_h, $crop) {
+    if (!$crop || (int) $new_w !== 1200 || (int) $new_h !== 675) {
+        return $default;
+    }
+    if ($orig_w >= 1200 && $orig_h >= 675) {
+        return $default;
+    }
+    $size_ratio = max($new_w / max(1, $orig_w), $new_h / max(1, $orig_h));
+    $crop_w     = (int) round($new_w / $size_ratio);
+    $crop_h     = (int) round($new_h / $size_ratio);
+    $s_x        = (int) floor(($orig_w - $crop_w) / 2);
+    $s_y        = (int) floor(($orig_h - $crop_h) / 2);
+    return [0, 0, $s_x, $s_y, (int) $new_w, (int) $new_h, $crop_w, $crop_h];
+}, 10, 6);
+
+function aramis_regenerate_discover_thumbnails(): int {
+    require_once ABSPATH . 'wp-admin/includes/image.php';
+    $posts = get_posts([
+        'post_type'   => ['post', 'page', 'aramis_area'],
+        'post_status' => 'publish',
+        'numberposts' => -1,
+    ]);
+    $count = 0;
+    foreach ($posts as $p) {
+        $thumb_id = get_post_thumbnail_id($p->ID);
+        if (!$thumb_id) {
+            continue;
+        }
+        $file = get_attached_file($thumb_id);
+        if ($file && file_exists($file)) {
+            $meta = wp_generate_attachment_metadata($thumb_id, $file);
+            if (!is_wp_error($meta) && !empty($meta)) {
+                wp_update_attachment_metadata($thumb_id, $meta);
+                $count++;
+            }
+        }
+    }
+    return $count;
+}

@@ -158,6 +158,12 @@ function aramis_render_seo_analytics_page(): void {
         if (!empty($_POST['gsc_bulk_index']) && function_exists('aramis_bulk_instant_index')) {
             $notice = '✓ ' . aramis_bulk_instant_index();
         }
+
+        // 5. One-click Regenerate 1200x675 Google Discover Featured Images
+        if (!empty($_POST['gsc_fix_discover_imgs']) && function_exists('aramis_regenerate_discover_thumbnails')) {
+            $fixed  = aramis_regenerate_discover_thumbnails();
+            $notice = '✓ تعداد ' . $fixed . ' تصویر شاخص با موفقیت به سایز استاندارد گوگل دیسکاور (1200×675) تبدیل شد.';
+        }
     }
 
     $rows = get_option('aramis_gsc_rows');
@@ -221,6 +227,7 @@ function aramis_render_seo_analytics_page(): void {
         </div>
           <button type="submit" name="gsc_seed_pages" value="1" class="button button-primary">ساخت خودکار صفحات و مقالات سئو</button>
           <button type="submit" name="gsc_bulk_index" value="1" class="button button-secondary" style="margin-right:8px;">ارسال آنی همه لینک‌ها به گوگل و IndexNow</button>
+          <button type="submit" name="gsc_fix_discover_imgs" value="1" class="button button-secondary" style="margin-right:8px;">تبدیل عکس‌های شاخص به 1200px (دیسکاور)</button>
       </form>
 
       <!-- Quick Wins Table -->

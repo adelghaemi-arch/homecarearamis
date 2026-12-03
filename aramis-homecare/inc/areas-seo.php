@@ -646,12 +646,14 @@ add_action('wp_head', function () {
         if (is_singular('post')) {
             $brand = aramis_get_option('brand_name') ?: 'مرکز خدمات پزشکی و پرستاری در منزل آرامیس تهران';
             $logo  = aramis_get_option('logo_url');
+            $discover_img = get_the_post_thumbnail_url($post_id, 'aramis-discover');
+            $discover_img = $discover_img ? aramis_encode_image_url((string) $discover_img) : $img;
             $article_schema = [
                 '@context'         => 'https://schema.org',
                 '@type'            => 'NewsArticle',
                 'headline'         => $title,
                 'description'      => $desc,
-                'image'            => $img ? [$img] : [],
+                'image'            => $discover_img ? [$discover_img] : [],
                 'datePublished'    => get_post_time('c', true, $post_id),
                 'dateModified'     => get_post_modified_time('c', true, $post_id),
                 'inLanguage'       => 'fa-IR',
