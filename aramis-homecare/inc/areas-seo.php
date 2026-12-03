@@ -475,15 +475,25 @@ add_action('template_redirect', function () {
         header('Content-Type: application/xml; charset=utf-8');
         header('X-Robots-Tag: noindex, follow');
         echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
-        echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
+        echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">' . "\n";
 
         // Homepage
-        echo '<url><loc>' . esc_url(home_url('/')) . '</loc><lastmod>' . esc_html(gmdate('c')) . '</lastmod><changefreq>daily</changefreq><priority>1.0</priority></url>' . "\n";
+        $hero_img = aramis_get_option('hero_image_url') ?: aramis_get_option('logo_url');
+        echo '<url><loc>' . esc_url(home_url('/')) . '</loc><lastmod>' . esc_html(gmdate('c')) . '</lastmod><changefreq>daily</changefreq><priority>1.0</priority>';
+        if ($hero_img) {
+            echo '<image:image><image:loc>' . esc_url($hero_img) . '</image:loc><image:title>' . esc_html(aramis_get_option('brand_name') ?: 'آرامیس') . '</image:title></image:image>';
+        }
+        echo '</url>' . "\n";
 
         // Tehran GEO Area Pages (highest local SEO priority)
         $areas = get_posts(['post_type' => 'aramis_area', 'post_status' => 'publish', 'numberposts' => -1]);
         foreach ($areas as $a) {
-            echo '<url><loc>' . esc_url(get_permalink($a->ID)) . '</loc><lastmod>' . esc_html(get_post_modified_time('c', true, $a)) . '</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>' . "\n";
+            $img = aramis_get_post_image_url($a->ID);
+            echo '<url><loc>' . esc_url(get_permalink($a->ID)) . '</loc><lastmod>' . esc_html(get_post_modified_time('c', true, $a)) . '</lastmod><changefreq>weekly</changefreq><priority>0.9</priority>';
+            if ($img) {
+                echo '<image:image><image:loc>' . esc_url($img) . '</image:loc><image:title>' . esc_html(wp_strip_all_tags(get_the_title($a->ID))) . '</image:title></image:image>';
+            }
+            echo '</url>' . "\n";
         }
 
         // Published Pages
@@ -492,13 +502,23 @@ add_action('template_redirect', function () {
             if ((int) $p->ID === (int) get_option('page_on_front')) {
                 continue;
             }
-            echo '<url><loc>' . esc_url(get_permalink($p->ID)) . '</loc><lastmod>' . esc_html(get_post_modified_time('c', true, $p)) . '</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>' . "\n";
+            $img = aramis_get_post_image_url($p->ID);
+            echo '<url><loc>' . esc_url(get_permalink($p->ID)) . '</loc><lastmod>' . esc_html(get_post_modified_time('c', true, $p)) . '</lastmod><changefreq>weekly</changefreq><priority>0.85</priority>';
+            if ($img) {
+                echo '<image:image><image:loc>' . esc_url($img) . '</image:loc><image:title>' . esc_html(wp_strip_all_tags(get_the_title($p->ID))) . '</image:title></image:image>';
+            }
+            echo '</url>' . "\n";
         }
 
         // Published Blog Posts
         $posts = get_posts(['post_type' => 'post', 'post_status' => 'publish', 'numberposts' => -1]);
         foreach ($posts as $bp) {
-            echo '<url><loc>' . esc_url(get_permalink($bp->ID)) . '</loc><lastmod>' . esc_html(get_post_modified_time('c', true, $bp)) . '</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>' . "\n";
+            $img = aramis_get_post_image_url($bp->ID);
+            echo '<url><loc>' . esc_url(get_permalink($bp->ID)) . '</loc><lastmod>' . esc_html(get_post_modified_time('c', true, $bp)) . '</lastmod><changefreq>weekly</changefreq><priority>0.8</priority>';
+            if ($img) {
+                echo '<image:image><image:loc>' . esc_url($img) . '</image:loc><image:title>' . esc_html(wp_strip_all_tags(get_the_title($bp->ID))) . '</image:title></image:image>';
+            }
+            echo '</url>' . "\n";
         }
 
         echo '</urlset>';
