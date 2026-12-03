@@ -259,3 +259,26 @@ function aramis_regenerate_discover_thumbnails(): int {
     }
     return $count;
 }
+
+/**
+ * Automatic Site Favicon & Apple Touch Icon from Aramis Logo (eliminates /favicon.ico 404)
+ */
+add_action('wp_head', function () {
+    $logo = aramis_get_option('logo_url');
+    if ($logo) {
+        echo '<link rel="icon" href="' . esc_url($logo) . '" sizes="32x32" />' . "\n";
+        echo '<link rel="shortcut icon" href="' . esc_url($logo) . '" />' . "\n";
+        echo '<link rel="apple-touch-icon" href="' . esc_url($logo) . '" />' . "\n";
+    }
+}, 2);
+
+add_action('template_redirect', function () {
+    $req_path = trim((string) wp_parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH), '/');
+    if ($req_path === 'favicon.ico') {
+        $logo = aramis_get_option('logo_url');
+        if ($logo) {
+            wp_redirect($logo, 301);
+            exit;
+        }
+    }
+}, 1);
