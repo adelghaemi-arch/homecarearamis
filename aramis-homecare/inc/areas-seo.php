@@ -623,7 +623,7 @@ add_action('wp_head', function () {
         $title   = wp_strip_all_tags(get_the_title($post_id));
         $desc    = wp_trim_words(wp_strip_all_tags(get_the_excerpt($post_id) ?: get_post_field('post_content', $post_id)), 28, '...');
         $url     = get_permalink($post_id);
-        $img     = aramis_get_post_image_url($post_id);
+        $img     = aramis_get_post_image_url($post_id, 'medium_large');
         $type    = is_singular('post') ? 'article' : 'website';
 
         echo '<meta property="og:locale" content="fa_IR" />' . "\n";
