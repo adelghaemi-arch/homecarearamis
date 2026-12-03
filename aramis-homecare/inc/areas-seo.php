@@ -371,3 +371,34 @@ add_action('wp_head', function () {
         echo '<script type="application/ld+json">' . wp_json_encode($bc, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . '</script>' . "\n";
     }
 }, 5);
+
+/**
+ * Professional SEO-Friendly RSS Feed:
+ * 1. Include Tehran area pages (aramis_area) alongside blog posts in /feed/
+ * 2. Append canonical brand attribution link to every RSS item (anti-scraper SEO protection)
+ */
+add_filter('request', function (array $qv): array {
+    if (isset($qv['feed']) && !isset($qv['post_type'])) {
+        $qv['post_type'] = ['post', 'aramis_area'];
+    }
+    return $qv;
+});
+
+add_filter('the_content_feed', function (string $content): string {
+    $link  = get_permalink();
+    $title = get_the_title();
+    $brand = aramis_get_option('brand_name') ?: 'مرکز خدمات پزشکی و پرستاری در منزل آرامیس تهران';
+    $footer = sprintf(
+        '<p style="margin-top:16px;padding-top:10px;border-top:1px solid #e2ecee;">منبع: <a href="%s">%s</a> — <a href="%s">%s</a></p>',
+        esc_url($link),
+        esc_html($title),
+        esc_url(home_url('/')),
+        esc_html($brand)
+    );
+    return $content . $footer;
+});
+
+add_filter('the_excerpt_rss', function (string $excerpt): string {
+    $brand = aramis_get_option('brand_name') ?: 'آرامیس تهران';
+    return $excerpt . ' — ' . $brand . ' (' . home_url('/') . ')';
+});
