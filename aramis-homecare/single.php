@@ -39,7 +39,7 @@ get_header();
 
         <?php if (has_post_thumbnail()) : ?>
           <div style="margin-bottom:22px;border-radius:14px;overflow:hidden;">
-            <?php the_post_thumbnail('large', ['style' => 'width:100%;height:auto;display:block;']); ?>
+            <?php the_post_thumbnail('aramis-discover', ['style' => 'width:100%;height:auto;display:block;']); ?>
           </div>
         <?php endif; ?>
 
