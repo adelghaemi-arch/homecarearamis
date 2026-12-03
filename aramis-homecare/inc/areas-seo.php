@@ -564,6 +564,18 @@ add_filter('robots_txt', function (string $output, bool $public): string {
  * 2. Article / NewsArticle JSON-LD on single blog posts
  * 3. Dynamic Google News XML Sitemap (/news-sitemap.xml)
  */
+function aramis_get_post_image_url(int $post_id): string {
+    $img = get_the_post_thumbnail_url($post_id, 'large');
+    if ($img) {
+        return (string) $img;
+    }
+    $content = (string) get_post_field('post_content', $post_id);
+    if (preg_match('/<img[^>]+src=["\']([^"\']+)["\']/i', $content, $m) && !empty($m[1])) {
+        return esc_url_raw($m[1]);
+    }
+    return (string) (aramis_get_option('hero_image_url') ?: aramis_get_option('logo_url'));
+}
+
 add_action('wp_head', function () {
     echo '<meta name="robots" content="max-image-preview:large" />' . "\n";
 
@@ -572,15 +584,20 @@ add_action('wp_head', function () {
         $title   = wp_strip_all_tags(get_the_title($post_id));
         $desc    = wp_trim_words(wp_strip_all_tags(get_the_excerpt($post_id) ?: get_post_field('post_content', $post_id)), 28, '...');
         $url     = get_permalink($post_id);
-        $img     = get_the_post_thumbnail_url($post_id, 'full') ?: (aramis_get_option('hero_image_url') ?: aramis_get_option('logo_url'));
+        $img     = aramis_get_post_image_url($post_id);
         $type    = is_singular('post') ? 'article' : 'website';
 
+        echo '<meta property="og:locale" content="fa_IR" />' . "\n";
+        echo '<meta property="og:site_name" content="' . esc_attr(aramis_get_option('brand_name') ?: 'آرامیس') . '" />' . "\n";
         echo '<meta property="og:type" content="' . esc_attr($type) . '" />' . "\n";
         echo '<meta property="og:title" content="' . esc_attr($title) . '" />' . "\n";
         echo '<meta property="og:description" content="' . esc_attr($desc) . '" />' . "\n";
         echo '<meta property="og:url" content="' . esc_url($url) . '" />' . "\n";
         if ($img) {
             echo '<meta property="og:image" content="' . esc_url($img) . '" />' . "\n";
+            echo '<meta property="og:image:secure_url" content="' . esc_url($img) . '" />' . "\n";
+            echo '<meta property="og:image:width" content="1200" />' . "\n";
+            echo '<meta property="og:image:height" content="630" />' . "\n";
             echo '<meta name="twitter:card" content="summary_large_image" />' . "\n";
             echo '<meta name="twitter:image" content="' . esc_url($img) . '" />' . "\n";
         }

@@ -276,9 +276,15 @@ $catalog_url = aramis_get_option('b2b_catalog_url');
             $bcats = get_the_category($bp->ID);
             $bcat  = !empty($bcats) ? $bcats[0]->name : 'آموزش سلامت';
             $bexc  = wp_trim_words(wp_strip_all_tags($bp->post_excerpt ?: $bp->post_content), 22, '...');
+            $bimg  = function_exists('aramis_get_post_image_url') ? aramis_get_post_image_url($bp->ID) : get_the_post_thumbnail_url($bp->ID, 'medium_large');
         ?>
-          <article class="service-card" style="display:flex;flex-direction:column;justify-content:space-between;">
+          <article class="service-card" style="display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;">
             <div>
+              <?php if ($bimg) : ?>
+                <a href="<?php echo esc_url(get_permalink($bp->ID)); ?>" style="display:block;margin:-22px -22px 14px -22px;overflow:hidden;">
+                  <img src="<?php echo esc_url($bimg); ?>" alt="<?php echo esc_attr(get_the_title($bp->ID)); ?>" loading="lazy" style="width:100%;height:175px;object-fit:cover;display:block;" />
+                </a>
+              <?php endif; ?>
               <span class="service-num" style="width:auto;padding:4px 10px;font-size:0.74rem;"><?php echo esc_html($bcat); ?></span>
               <h3 style="margin-top:8px;"><a href="<?php echo esc_url(get_permalink($bp->ID)); ?>" style="color:var(--primary-dark);"><?php echo esc_html(get_the_title($bp->ID)); ?></a></h3>
               <p style="font-size:0.84rem;color:var(--muted);margin-top:6px;"><?php echo esc_html($bexc); ?></p>
