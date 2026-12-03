@@ -106,15 +106,26 @@ get_header();
           $tok = wp_generate_password(12, false, false);
           set_transient('aramis_cm_cap_' . $tok, (string) ($n1 + $n2), 30 * MINUTE_IN_SECONDS);
           comment_form([
-            'title_reply'          => 'ثبت دیدگاه جدید',
+            'title_reply'          => 'ثبت دیدگاه یا پرسش جدید',
+            'title_reply_before'   => '<h3 id="reply-title" style="font-size:1.05rem;color:var(--primary-dark);margin:0 0 12px;">',
+            'title_reply_after'    => '</h3>',
             'label_submit'         => 'ارسال دیدگاه',
             'class_submit'         => 'btn btn-primary',
-            'comment_notes_before' => '<p style="font-size:0.82rem;color:var(--muted);margin-bottom:12px;">نشانی ایمیل شما منتشر نخواهد شد.</p>',
-            'comment_field'        => '<p style="margin-bottom:12px;"><label style="display:block;font-weight:700;font-size:0.86rem;margin-bottom:6px;">متن دیدگاه *</label><textarea id="comment" name="comment" rows="4" required style="width:100%;padding:10px;border:1.5px solid var(--border);border-radius:10px;font-family:inherit;"></textarea></p>'
-              . '<div style="margin-bottom:14px;padding:12px;background:#f2fafa;border:1px solid #cce6e8;border-radius:10px;">'
-              . '<label style="display:block;font-weight:800;font-size:0.86rem;color:#074e53;margin-bottom:6px;">سوال امنیتی: حاصل جمع ' . esc_html((string) $n1) . ' + ' . esc_html((string) $n2) . ' چند می‌شود؟ *</label>'
+            'comment_notes_before' => '<p style="font-size:0.82rem;color:var(--muted);margin:0 0 14px;">شماره موبایل شما صرفاً برای پاسخگویی کارشناسان است و هرگز منتشر نمی‌شود.</p>',
+            'fields'               => [
+              'author' => '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:12px;">'
+                . '<div><label for="author" style="display:block;font-weight:700;font-size:0.84rem;color:#074e53;margin-bottom:5px;">نام و نام خانوادگی *</label>'
+                . '<input id="author" name="author" type="text" required placeholder="نام شما" style="width:100%;padding:10px 12px;border:1.5px solid var(--border);border-radius:10px;font-family:inherit;font-size:0.9rem;background:#fbfdfe;" /></div>',
+              'phone'  => '<div><label for="aramis_cm_phone" style="display:block;font-weight:700;font-size:0.84rem;color:#074e53;margin-bottom:5px;">شماره موبایل (اختیاری)</label>'
+                . '<input id="aramis_cm_phone" name="aramis_cm_phone" type="tel" dir="ltr" placeholder="0912xxxxxxx" style="width:100%;padding:10px 12px;border:1.5px solid var(--border);border-radius:10px;font-family:inherit;font-size:0.9rem;background:#fbfdfe;text-align:right;" /></div>'
+                . '</div>',
+            ],
+            'comment_field'        => '<div style="margin-bottom:12px;"><label for="comment" style="display:block;font-weight:700;font-size:0.84rem;color:#074e53;margin-bottom:5px;">متن دیدگاه یا سوال شما *</label>'
+              . '<textarea id="comment" name="comment" rows="4" required placeholder="دیدگاه یا سوال خود را بنویسید..." style="width:100%;padding:10px 12px;border:1.5px solid var(--border);border-radius:10px;font-family:inherit;font-size:0.9rem;background:#fbfdfe;"></textarea></div>'
+              . '<div style="margin-bottom:16px;padding:12px 14px;background:#f2fafa;border:1px solid #cce6e8;border-radius:12px;display:flex;flex-wrap:wrap;align-items:center;gap:12px;">'
+              . '<label for="aramis_cm_answer" style="font-weight:800;font-size:0.86rem;color:#074e53;margin:0;">سوال امنیتی: حاصل جمع ' . esc_html((string) $n1) . ' + ' . esc_html((string) $n2) . ' چند می‌شود؟ *</label>'
               . '<input type="hidden" name="aramis_cm_token" value="' . esc_attr($tok) . '" />'
-              . '<input type="number" name="aramis_cm_answer" required placeholder="پاسخ را به عدد وارد کنید" style="width:180px;padding:8px 10px;border:1.5px solid #0b6e75;border-radius:8px;font-family:inherit;" />'
+              . '<input id="aramis_cm_answer" type="number" name="aramis_cm_answer" required placeholder="پاسخ" style="width:120px;padding:8px 10px;border:1.5px solid #0b6e75;border-radius:8px;font-family:inherit;font-size:0.9rem;background:#fff;" />'
               . '</div>',
           ]);
         endif;

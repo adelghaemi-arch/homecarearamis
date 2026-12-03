@@ -200,3 +200,15 @@ add_action('init', function () {
         exit;
     }
 }, 1);
+
+/**
+ * Make comment email optional (replaced by optional mobile phone) and save mobile phone as private comment meta
+ */
+add_filter('pre_option_require_name_email', '__return_zero');
+
+add_action('comment_post', function (int $comment_id) {
+    if (!empty($_POST['aramis_cm_phone'])) {
+        $phone = sanitize_text_field(wp_unslash($_POST['aramis_cm_phone']));
+        add_comment_meta($comment_id, '_aramis_cm_phone', $phone, true);
+    }
+});
