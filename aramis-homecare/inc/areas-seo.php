@@ -604,7 +604,7 @@ function aramis_encode_image_url(string $url): string {
 }
 
 function aramis_get_post_image_url(int $post_id): string {
-    $img = get_the_post_thumbnail_url($post_id, 'large');
+    $img = get_the_post_thumbnail_url($post_id, 'medium_large') ?: get_the_post_thumbnail_url($post_id, 'large');
     if ($img) {
         return aramis_encode_image_url((string) $img);
     }
