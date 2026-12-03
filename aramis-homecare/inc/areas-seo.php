@@ -584,16 +584,35 @@ add_filter('robots_txt', function (string $output, bool $public): string {
  * 2. Article / NewsArticle JSON-LD on single blog posts
  * 3. Dynamic Google News XML Sitemap (/news-sitemap.xml)
  */
+function aramis_encode_image_url(string $url): string {
+    if (!$url) {
+        return '';
+    }
+    $parts = wp_parse_url($url);
+    if (empty($parts['path'])) {
+        return $url;
+    }
+    $segments = array_map(static function (string $seg): string {
+        return rawurlencode(rawurldecode($seg));
+    }, explode('/', $parts['path']));
+    $encoded_path = implode('/', $segments);
+    $scheme = !empty($parts['scheme']) ? $parts['scheme'] . '://' : '';
+    $host   = $parts['host'] ?? '';
+    $port   = !empty($parts['port']) ? ':' . $parts['port'] : '';
+    $query  = !empty($parts['query']) ? '?' . $parts['query'] : '';
+    return $scheme . $host . $port . $encoded_path . $query;
+}
+
 function aramis_get_post_image_url(int $post_id): string {
     $img = get_the_post_thumbnail_url($post_id, 'large');
     if ($img) {
-        return (string) $img;
+        return aramis_encode_image_url((string) $img);
     }
     $content = (string) get_post_field('post_content', $post_id);
     if (preg_match('/<img[^>]+src=["\']([^"\']+)["\']/i', $content, $m) && !empty($m[1])) {
-        return esc_url_raw($m[1]);
+        return aramis_encode_image_url((string) $m[1]);
     }
-    return (string) (aramis_get_option('hero_image_url') ?: aramis_get_option('logo_url'));
+    return aramis_encode_image_url((string) (aramis_get_option('hero_image_url') ?: aramis_get_option('logo_url')));
 }
 
 add_action('wp_head', function () {
