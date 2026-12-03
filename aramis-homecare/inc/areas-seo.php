@@ -132,6 +132,22 @@ function aramis_seed_gsc_seo_pages(): int {
         ],
     ];
 
+    $pages[] = [
+        'slug'    => 'tehran-homecare-services',
+        'title'   => 'خدمات پزشکی و پرستاری در منزل تهران | راهنمای جامع آرامیس',
+        'content' => '<p>مرکز خدمات پزشکی و پرستاری در منزل <strong>آرامیس</strong> با شعار «همه از درمان می‌گویند، ما از زندگی» و با تکیه بر سه اصل <strong>کیفیت، اعتماد و تجربه</strong>، مجموعه کاملی از خدمات درمانی استاندارد را در سراسر شهر تهران ارائه می‌دهد.</p>'
+            . '<h2>خدمات اصلی درمانی و مراقبتی آرامیس در تهران</h2>'
+            . '<ul>'
+            . '<li><a href="/physiotherapy-tehran-home/">فیزیوتراپی در منزل تهران</a> (توسط فیزیوتراپیست خانم و آقا با فاکتور بیمه تکمیلی)</li>'
+            . '<li><a href="/home-lab-tests-north-west-tehran/">آزمایش خون، سونوگرافی و رادیولوژی در منزل</a> (شمال، غرب و سراسر تهران)</li>'
+            . '<li><a href="/smart-home-icu-tehran/">راه‌اندازی و مدیریت ICU در منزل تهران</a> با تجهیزات کامل بیمارستانی</li>'
+            . '<li>ویزیت پزشک عمومی و متخصص، پرستاری سالمند، تزریقات، سرم‌تراپی و پانسمان</li>'
+            . '<li><a href="/homecare-pricing-guide-tehran/">راهنمای شفاف تعرفه و هزینه خدمات در منزل تهران</a></li>'
+            . '</ul>'
+            . '<h2>مناطق تحت پوشش در تهران</h2>'
+            . '<p>تمامی مناطق تهران تحت پوشش تیم آرامیس است؛ از جمله <a href="/areas/saadat-abad/">سعادت‌آباد</a>، <a href="/areas/elahieh-fereshteh/">الهیه و فرشته</a>، <a href="/areas/niavaran-farmanieh/">نیاوران و فرمانیه</a>، <a href="/areas/shahrak-gharb/">شهرک غرب</a>، <a href="/areas/gheytariyeh/">قیطریه و شریعتی</a> و <a href="/areas/pasdaran-darrous/">پاسداران و دروس</a>.</p>',
+    ];
+
     $created = 0;
     foreach ($pages as $p) {
         if (!get_page_by_path($p['slug'], OBJECT, 'page')) {
@@ -147,6 +163,40 @@ function aramis_seed_gsc_seo_pages(): int {
             }
         }
     }
+
+    // Seed 3 GEO-targeted Tehran blog articles (idempotent)
+    $articles = [
+        [
+            'slug'    => 'guide-home-physiotherapy-seniors-tehran',
+            'title'   => 'راهنمای کامل فیزیوتراپی در منزل تهران برای سالمندان و بیماران پس از جراحی',
+            'content' => '<p>جابه‌جایی سالمندان و بیماران پس از جراحی‌های ارتوپدی یا سکته مغزی در ترافیک تهران، فشار زیادی به بیمار و خانواده وارد می‌کند. <a href="/physiotherapy-tehran-home/">فیزیوتراپی در منزل تهران</a> توسط فیزیوتراپیست خانم و آقا، روند توانبخشی را ایمن و مستمر می‌کند.</p><h2>مزایای انجام فیزیوتراپی در محیط خانه</h2><ul><li>تمرکز کامل فیزیوتراپیست بر شرایط اختصاصی بیمار</li><li>امکان صدور فاکتور رسمی برای بیمه‌های تکمیلی</li><li>پوشش کامل در <a href="/areas/saadat-abad/">سعادت‌آباد</a>، <a href="/areas/shahrak-gharb/">شهرک غرب</a>، <a href="/areas/elahieh-fereshteh/">الهیه</a> و سایر مناطق تهران</li></ul>',
+        ],
+        [
+            'slug'    => 'home-lab-and-ultrasound-north-west-tehran',
+            'title'   => 'نکات مهم آزمایش خون و سونوگرافی در منزل شمال و غرب تهران',
+            'content' => '<p>برای انجام آزمایش خون ناشتا یا سونوگرافی پرتابل بدون نیاز به خروج از خانه، <a href="/home-lab-tests-north-west-tehran/">خدمات آزمایشگاهی در منزل آرامیس</a> با رعایت کامل زنجیره سرد نمونه‌گیری در شمال و غرب تهران انجام می‌شود.</p><h2>آمادگی‌های قبل از نمونه‌گیری در منزل</h2><ul><li>رعایت ۸ تا ۱۲ ساعت ناشتایی برای آزمایش‌های قند و چربی</li><li>هماهنگی دقیق ساعت مراجعه با کارشناسان آرامیس</li><li>پوشش مناطق <a href="/areas/niavaran-farmanieh/">نیاوران و فرمانیه</a>، <a href="/areas/gheytariyeh/">قیطریه</a> و <a href="/areas/pasdaran-darrous/">پاسداران</a></li></ul>',
+        ],
+        [
+            'slug'    => 'post-discharge-home-icu-care-tehran',
+            'title'   => 'مراقبت از بیمار پس از ترخیص و شرایط راه‌اندازی ICU در منزل تهران',
+            'content' => '<p>بسیاری از بیماران پس از ترخیص از بخش مراقبت‌های ویژه بیمارستان همچنان به پایش علائم حیاتی، اکسیژن‌درمانی و پرستاری تخصصی نیاز دارند. <a href="/smart-home-icu-tehran/">راه‌اندازی ICU در منزل تهران</a> با استاندارد بیمارستانی، ریسک عفونت‌های بیمارستانی را کاهش می‌دهد و آرامش خانواده را حفظ می‌کند.</p><h2>چگونه هزینه و تجهیزات را برآورد کنیم؟</h2><p>برای اطلاع از جزئیات و عوامل تعیین هزینه می‌توانید <a href="/homecare-pricing-guide-tehran/">راهنمای تعرفه خدمات در منزل تهران</a> را مطالعه کرده یا از طریق <a href="/tehran-homecare-services/">صفحه جامع خدمات آرامیس</a> درخواست مشاوره ثبت کنید.</p>',
+        ],
+    ];
+    foreach ($articles as $a) {
+        if (!get_page_by_path($a['slug'], OBJECT, 'post')) {
+            $id = wp_insert_post([
+                'post_type'    => 'post',
+                'post_status'  => 'publish',
+                'post_name'    => $a['slug'],
+                'post_title'   => $a['title'],
+                'post_content' => $a['content'],
+            ]);
+            if ($id && !is_wp_error($id)) {
+                $created++;
+            }
+        }
+    }
+
     return $created;
 }
 
@@ -254,6 +304,18 @@ add_action('wp_head', function () {
             'addressCountry'  => 'IR',
         ],
         'areaServed' => ['تهران', 'سعادت‌آباد', 'الهیه', 'فرشته', 'نیاوران', 'فرمانیه', 'شهرک غرب', 'قیطریه', 'پاسداران', 'دروس'],
+        'hasOfferCatalog' => [
+            '@type' => 'OfferCatalog',
+            'name'  => 'خدمات پزشکی و پرستاری در منزل تهران آرامیس',
+            'itemListElement' => [
+                ['@type' => 'Offer', 'itemOffered' => ['@type' => 'Service', 'name' => 'ویزیت پزشک عمومی و متخصص در منزل تهران']],
+                ['@type' => 'Offer', 'itemOffered' => ['@type' => 'Service', 'name' => 'پرستاری و مراقبت از سالمند و بیمار در منزل']],
+                ['@type' => 'Offer', 'itemOffered' => ['@type' => 'Service', 'name' => 'فیزیوتراپی در منزل تهران توسط خانم و آقا']],
+                ['@type' => 'Offer', 'itemOffered' => ['@type' => 'Service', 'name' => 'آزمایش خون، سونوگرافی و رادیولوژی در منزل']],
+                ['@type' => 'Offer', 'itemOffered' => ['@type' => 'Service', 'name' => 'تزریقات، سرم‌تراپی و پانسمان در منزل']],
+                ['@type' => 'Offer', 'itemOffered' => ['@type' => 'Service', 'name' => 'راه‌اندازی و مدیریت ICU در منزل تهران']],
+            ],
+        ],
     ];
 
     echo '<script type="application/ld+json">' . wp_json_encode($schema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . '</script>' . "\n";
