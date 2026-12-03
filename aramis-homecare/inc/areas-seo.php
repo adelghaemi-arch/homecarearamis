@@ -656,3 +656,79 @@ add_filter('robots_txt', function (string $output, bool $public): string {
     }
     return $output . "Sitemap: " . home_url('/news-sitemap.xml') . "\n";
 }, 25, 2);
+
+/**
+ * Instant Indexing Engine (Real-Time Search Engine Notification on Publish):
+ * 1. Google WebSub / PubSubHubbub Real-Time Hub Ping (https://pubsubhubbub.appspot.com/)
+ * 2. IndexNow Instant Indexing API (Bing, Yandex, ChatGPT Search, Perplexity)
+ */
+function aramis_get_indexnow_key(): string {
+    $key = get_option('aramis_indexnow_key');
+    if (!$key) {
+        $key = strtolower(wp_generate_password(32, false, false));
+        update_option('aramis_indexnow_key', $key);
+    }
+    return $key;
+}
+
+// Serve /{indexnow_key}.txt automatically with HTTP 200
+add_action('template_redirect', function () {
+    $key      = aramis_get_indexnow_key();
+    $req_path = trim((string) wp_parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH), '/');
+    if ($req_path === $key . '.txt') {
+        global $wp_query;
+        if ($wp_query) {
+            $wp_query->is_404 = false;
+        }
+        status_header(200);
+        header('Content-Type: text/plain; charset=utf-8');
+        echo $key;
+        exit;
+    }
+}, 1);
+
+// Declare Google WebSub Hub inside RSS2 feed
+add_action('rss2_head', function () {
+    echo '<atom:link rel="hub" href="https://pubsubhubbub.appspot.com/" xmlns:atom="http://www.w3.org/2005/Atom" />' . "\n";
+});
+
+// Trigger instant pings whenever a post, page, or Tehran area is published/updated
+add_action('transition_post_status', function (string $new_status, string $old_status, WP_Post $post) {
+    if ($new_status !== 'publish') {
+        return;
+    }
+    if (!in_array($post->post_type, ['post', 'page', 'aramis_area'], true)) {
+        return;
+    }
+    $url = get_permalink($post->ID);
+    if (!$url) {
+        return;
+    }
+
+    // 1. Ping Google WebSub (PubSubHubbub) for real-time feed/Google News/Discover discovery
+    wp_remote_post('https://pubsubhubbub.appspot.com/', [
+        'timeout'  => 5,
+        'blocking' => false,
+        'body'     => [
+            'hub.mode' => 'publish',
+            'hub.url'  => home_url('/feed/'),
+        ],
+    ]);
+
+    // 2. Ping IndexNow API (instant indexing for Bing, Yandex, ChatGPT Search & AI crawlers)
+    $key  = aramis_get_indexnow_key();
+    $host = wp_parse_url(home_url('/'), PHP_URL_HOST);
+    if ($host) {
+        wp_remote_post('https://api.indexnow.org/indexnow', [
+            'timeout'  => 5,
+            'blocking' => false,
+            'headers'  => ['Content-Type' => 'application/json; charset=utf-8'],
+            'body'     => wp_json_encode([
+                'host'        => $host,
+                'key'         => $key,
+                'keyLocation' => home_url('/' . $key . '.txt'),
+                'urlList'     => [$url],
+            ]),
+        ]);
+    }
+}, 10, 3);
