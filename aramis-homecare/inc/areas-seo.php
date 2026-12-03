@@ -536,3 +536,102 @@ add_filter('robots_txt', function (string $output, bool $public): string {
     $extra .= "Sitemap: " . home_url('/aramis-sitemap.xml') . "\n";
     return $output . $extra;
 }, 20, 2);
+
+/**
+ * Google Discover & Google News Technical Optimization:
+ * 1. max-image-preview:large + OpenGraph/Twitter large image cards
+ * 2. Article / NewsArticle JSON-LD on single blog posts
+ * 3. Dynamic Google News XML Sitemap (/news-sitemap.xml)
+ */
+add_action('wp_head', function () {
+    echo '<meta name="robots" content="max-image-preview:large" />' . "\n";
+
+    if (is_singular(['post', 'page', 'aramis_area'])) {
+        $post_id = get_the_ID();
+        $title   = wp_strip_all_tags(get_the_title($post_id));
+        $desc    = wp_trim_words(wp_strip_all_tags(get_the_excerpt($post_id) ?: get_post_field('post_content', $post_id)), 28, '...');
+        $url     = get_permalink($post_id);
+        $img     = get_the_post_thumbnail_url($post_id, 'full') ?: (aramis_get_option('hero_image_url') ?: aramis_get_option('logo_url'));
+        $type    = is_singular('post') ? 'article' : 'website';
+
+        echo '<meta property="og:type" content="' . esc_attr($type) . '" />' . "\n";
+        echo '<meta property="og:title" content="' . esc_attr($title) . '" />' . "\n";
+        echo '<meta property="og:description" content="' . esc_attr($desc) . '" />' . "\n";
+        echo '<meta property="og:url" content="' . esc_url($url) . '" />' . "\n";
+        if ($img) {
+            echo '<meta property="og:image" content="' . esc_url($img) . '" />' . "\n";
+            echo '<meta name="twitter:card" content="summary_large_image" />' . "\n";
+            echo '<meta name="twitter:image" content="' . esc_url($img) . '" />' . "\n";
+        }
+        echo '<meta name="twitter:title" content="' . esc_attr($title) . '" />' . "\n";
+        echo '<meta name="twitter:description" content="' . esc_attr($desc) . '" />' . "\n";
+
+        if (is_singular('post')) {
+            $brand = aramis_get_option('brand_name') ?: 'مرکز خدمات پزشکی و پرستاری در منزل آرامیس تهران';
+            $logo  = aramis_get_option('logo_url');
+            $article_schema = [
+                '@context'         => 'https://schema.org',
+                '@type'            => 'NewsArticle',
+                'headline'         => $title,
+                'description'      => $desc,
+                'image'            => $img ? [$img] : [],
+                'datePublished'    => get_post_time('c', true, $post_id),
+                'dateModified'     => get_post_modified_time('c', true, $post_id),
+                'inLanguage'       => 'fa-IR',
+                'mainEntityOfPage' => ['@type' => 'WebPage', '@id' => $url],
+                'author'           => ['@type' => 'Organization', 'name' => $brand, 'url' => home_url('/')],
+                'publisher'        => [
+                    '@type' => 'Organization',
+                    'name'  => $brand,
+                    'logo'  => ['@type' => 'ImageObject', 'url' => $logo],
+                ],
+            ];
+            echo '<script type="application/ld+json">' . wp_json_encode($article_schema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . '</script>' . "\n";
+        }
+    }
+}, 6);
+
+add_action('template_redirect', function () {
+    $req_path = trim((string) wp_parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH), '/');
+    if ($req_path !== 'news-sitemap.xml') {
+        return;
+    }
+    global $wp_query;
+    if ($wp_query) {
+        $wp_query->is_404 = false;
+    }
+    status_header(200);
+    header('Content-Type: application/xml; charset=utf-8');
+    header('X-Robots-Tag: noindex, follow');
+
+    $brand = aramis_get_option('brand_name') ?: 'آرامیس - خدمات درمانی در منزل تهران';
+    $posts = get_posts([
+        'post_type'   => 'post',
+        'post_status' => 'publish',
+        'numberposts' => 50,
+        'orderby'     => 'date',
+        'order'       => 'DESC',
+    ]);
+
+    echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
+    echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">' . "\n";
+    foreach ($posts as $bp) {
+        echo '<url>';
+        echo '<loc>' . esc_url(get_permalink($bp->ID)) . '</loc>';
+        echo '<news:news>';
+        echo '<news:publication><news:name>' . esc_html($brand) . '</news:name><news:language>fa</news:language></news:publication>';
+        echo '<news:publication_date>' . esc_html(get_post_time('c', true, $bp)) . '</news:publication_date>';
+        echo '<news:title>' . esc_html(wp_strip_all_tags(get_the_title($bp->ID))) . '</news:title>';
+        echo '</news:news>';
+        echo '</url>' . "\n";
+    }
+    echo '</urlset>';
+    exit;
+}, 1);
+
+add_filter('robots_txt', function (string $output, bool $public): string {
+    if (!$public) {
+        return $output;
+    }
+    return $output . "Sitemap: " . home_url('/news-sitemap.xml') . "\n";
+}, 25, 2);
