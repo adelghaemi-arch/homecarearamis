@@ -164,36 +164,55 @@ function aramis_seed_gsc_seo_pages(): int {
         }
     }
 
-    // Seed 3 GEO-targeted Tehran blog articles (idempotent)
+    // Seed 3 GEO-targeted Tehran blog articles with SEO categories & tags (idempotent)
     $articles = [
         [
             'slug'    => 'guide-home-physiotherapy-seniors-tehran',
             'title'   => 'راهنمای کامل فیزیوتراپی در منزل تهران برای سالمندان و بیماران پس از جراحی',
+            'cat'     => 'فیزیوتراپی در منزل',
+            'tags'    => ['فیزیوتراپی در منزل تهران', 'فیزیوتراپی سالمندان', 'فیزیوتراپیست خانم', 'آرامیس'],
             'content' => '<p>جابه‌جایی سالمندان و بیماران پس از جراحی‌های ارتوپدی یا سکته مغزی در ترافیک تهران، فشار زیادی به بیمار و خانواده وارد می‌کند. <a href="/physiotherapy-tehran-home/">فیزیوتراپی در منزل تهران</a> توسط فیزیوتراپیست خانم و آقا، روند توانبخشی را ایمن و مستمر می‌کند.</p><h2>مزایای انجام فیزیوتراپی در محیط خانه</h2><ul><li>تمرکز کامل فیزیوتراپیست بر شرایط اختصاصی بیمار</li><li>امکان صدور فاکتور رسمی برای بیمه‌های تکمیلی</li><li>پوشش کامل در <a href="/areas/saadat-abad/">سعادت‌آباد</a>، <a href="/areas/shahrak-gharb/">شهرک غرب</a>، <a href="/areas/elahieh-fereshteh/">الهیه</a> و سایر مناطق تهران</li></ul>',
         ],
         [
             'slug'    => 'home-lab-and-ultrasound-north-west-tehran',
             'title'   => 'نکات مهم آزمایش خون و سونوگرافی در منزل شمال و غرب تهران',
+            'cat'     => 'آزمایش و تشخیص در منزل',
+            'tags'    => ['آزمایش خون در منزل', 'سونوگرافی در منزل', 'شمال تهران', 'غرب تهران', 'آرامیس'],
             'content' => '<p>برای انجام آزمایش خون ناشتا یا سونوگرافی پرتابل بدون نیاز به خروج از خانه، <a href="/home-lab-tests-north-west-tehran/">خدمات آزمایشگاهی در منزل آرامیس</a> با رعایت کامل زنجیره سرد نمونه‌گیری در شمال و غرب تهران انجام می‌شود.</p><h2>آمادگی‌های قبل از نمونه‌گیری در منزل</h2><ul><li>رعایت ۸ تا ۱۲ ساعت ناشتایی برای آزمایش‌های قند و چربی</li><li>هماهنگی دقیق ساعت مراجعه با کارشناسان آرامیس</li><li>پوشش مناطق <a href="/areas/niavaran-farmanieh/">نیاوران و فرمانیه</a>، <a href="/areas/gheytariyeh/">قیطریه</a> و <a href="/areas/pasdaran-darrous/">پاسداران</a></li></ul>',
         ],
         [
             'slug'    => 'post-discharge-home-icu-care-tehran',
             'title'   => 'مراقبت از بیمار پس از ترخیص و شرایط راه‌اندازی ICU در منزل تهران',
+            'cat'     => 'مراقبت ویژه و ICU',
+            'tags'    => ['ICU در منزل', 'مراقبت پس از ترخیص', 'پرستاری در منزل تهران', 'آرامیس'],
             'content' => '<p>بسیاری از بیماران پس از ترخیص از بخش مراقبت‌های ویژه بیمارستان همچنان به پایش علائم حیاتی، اکسیژن‌درمانی و پرستاری تخصصی نیاز دارند. <a href="/smart-home-icu-tehran/">راه‌اندازی ICU در منزل تهران</a> با استاندارد بیمارستانی، ریسک عفونت‌های بیمارستانی را کاهش می‌دهد و آرامش خانواده را حفظ می‌کند.</p><h2>چگونه هزینه و تجهیزات را برآورد کنیم؟</h2><p>برای اطلاع از جزئیات و عوامل تعیین هزینه می‌توانید <a href="/homecare-pricing-guide-tehran/">راهنمای تعرفه خدمات در منزل تهران</a> را مطالعه کرده یا از طریق <a href="/tehran-homecare-services/">صفحه جامع خدمات آرامیس</a> درخواست مشاوره ثبت کنید.</p>',
         ],
     ];
     foreach ($articles as $a) {
-        if (!get_page_by_path($a['slug'], OBJECT, 'post')) {
+        $existing = get_page_by_path($a['slug'], OBJECT, 'post');
+        if (!$existing) {
             $id = wp_insert_post([
-                'post_type'    => 'post',
-                'post_status'  => 'publish',
-                'post_name'    => $a['slug'],
-                'post_title'   => $a['title'],
-                'post_content' => $a['content'],
+                'post_type'      => 'post',
+                'post_status'    => 'publish',
+                'comment_status' => 'open',
+                'post_name'      => $a['slug'],
+                'post_title'     => $a['title'],
+                'post_content'   => $a['content'],
             ]);
             if ($id && !is_wp_error($id)) {
                 $created++;
+                $existing = get_post($id);
             }
+        }
+        if ($existing && !is_wp_error($existing)) {
+            $term = term_exists($a['cat'], 'category');
+            if (!$term) {
+                $term = wp_insert_term($a['cat'], 'category');
+            }
+            if (!is_wp_error($term) && !empty($term['term_id'])) {
+                wp_set_post_categories($existing->ID, [(int) $term['term_id']]);
+            }
+            wp_set_post_tags($existing->ID, $a['tags'], false);
         }
     }
 

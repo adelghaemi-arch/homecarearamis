@@ -254,6 +254,43 @@ $catalog_url = aramis_get_option('b2b_catalog_url');
   </section>
   <?php endif; ?>
 
+  <!-- Latest SEO & Health Articles -->
+  <?php
+  $latest_posts = get_posts([
+      'post_type'      => 'post',
+      'post_status'    => 'publish',
+      'posts_per_page' => 3,
+      'orderby'        => 'date',
+      'order'          => 'DESC',
+  ]);
+  if (!empty($latest_posts)) : ?>
+  <section class="section" id="blog" style="background:var(--bg-soft);">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">مجله سلامت آرامیس</span>
+        <h2>آخرین مقالات و راهنماهای پزشکی در منزل</h2>
+        <p>مطالب آموزشی و کاربردی درباره مراقبت از بیمار، سالمند و خدمات درمانی استاندارد در منزل تهران</p>
+      </div>
+      <div class="services-grid">
+        <?php foreach ($latest_posts as $bp) :
+            $bcats = get_the_category($bp->ID);
+            $bcat  = !empty($bcats) ? $bcats[0]->name : 'آموزش سلامت';
+            $bexc  = wp_trim_words(wp_strip_all_tags($bp->post_excerpt ?: $bp->post_content), 22, '...');
+        ?>
+          <article class="service-card" style="display:flex;flex-direction:column;justify-content:space-between;">
+            <div>
+              <span class="service-num" style="width:auto;padding:4px 10px;font-size:0.74rem;"><?php echo esc_html($bcat); ?></span>
+              <h3 style="margin-top:8px;"><a href="<?php echo esc_url(get_permalink($bp->ID)); ?>" style="color:var(--primary-dark);"><?php echo esc_html(get_the_title($bp->ID)); ?></a></h3>
+              <p style="font-size:0.84rem;color:var(--muted);margin-top:6px;"><?php echo esc_html($bexc); ?></p>
+            </div>
+            <a href="<?php echo esc_url(get_permalink($bp->ID)); ?>" class="service-link" style="margin-top:12px;">مطالعه کامل مقاله ←</a>
+          </article>
+        <?php endforeach; ?>
+      </div>
+    </div>
+  </section>
+  <?php endif; ?>
+
   <!-- Contact CTA -->
   <section class="section" id="contact" style="padding-top:10px;">
     <div class="container">

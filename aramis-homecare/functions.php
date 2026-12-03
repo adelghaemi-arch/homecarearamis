@@ -116,3 +116,20 @@ function aramis_get_videos(): array {
     }
     return $items;
 }
+
+/**
+ * Validate 2-digit + 1-digit Math CAPTCHA on public comments
+ */
+add_filter('preprocess_comment', function (array $commentdata): array {
+    if (is_admin() || current_user_can('manage_options')) {
+        return $commentdata;
+    }
+    $tok = sanitize_text_field(wp_unslash($_POST['aramis_cm_token'] ?? ''));
+    $ans = trim(sanitize_text_field(wp_unslash($_POST['aramis_cm_answer'] ?? '')));
+    $expected = $tok ? get_transient('aramis_cm_cap_' . $tok) : false;
+    if ($expected === false || $ans !== (string) $expected) {
+        wp_die('پاسخ سوال امنیتی (جمع عددی) اشتباه است. لطفاً به صفحه قبل برگردید و مجدداً تلاش کنید.', 'خطای سوال امنیتی', ['response' => 400, 'back_link' => true]);
+    }
+    delete_transient('aramis_cm_cap_' . $tok);
+    return $commentdata;
+});
