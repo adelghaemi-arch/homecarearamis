@@ -437,13 +437,13 @@ add_action('template_redirect', function () {
 
         <form method="post">
           <?php wp_nonce_field('aramis_quick_lead_' . $lead_id, 'aramis_quick_nonce'); ?>
-          <textarea name="followup_note" rows="2" placeholder="یادداشت پیگیری کارشناس..."><?php echo esc_textarea($staff); ?></textarea>
+          <textarea name="followup_note" rows="2" placeholder="شرح پیگیری یا علت لغو (مثلاً: استعلام قیمت، عدم توافق، ثبت اشتباه، عدم پاسخگویی...)"><?php echo esc_textarea($staff); ?></textarea>
           <button type="submit" name="new_status" value="followed_up" class="btn btn-done">✓ انجام شد / پیگیری شد</button>
           <div class="actions">
             <button type="submit" name="new_status" value="in_progress" class="btn btn-soft">در حال پیگیری</button>
             <button type="submit" name="new_status" value="completed" class="btn btn-soft">تکمیل شده</button>
           </div>
-          <button type="submit" name="new_status" value="cancelled" class="btn btn-cancel">✕ لغو شده / صرفاً استعلام قیمت</button>
+          <button type="submit" name="new_status" value="cancelled" class="btn btn-cancel">✕ لغو درخواست</button>
         </form>
 
         <div style="margin-top:18px;padding-top:14px;border-top:1px dashed #d6e4e6;">
