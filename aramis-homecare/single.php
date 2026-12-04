@@ -60,13 +60,24 @@ get_header();
         <?php endif; ?>
 
         <!-- Share Box -->
-        <div style="margin-top:20px;padding:16px;background:#f8fbfc;border:1px solid #e2ecee;border-radius:14px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+        <div style="margin-top:20px;padding:14px 16px;background:#f8fbfc;border:1px solid #e2ecee;border-radius:14px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
           <strong style="font-size:0.88rem;color:var(--primary-dark);">اشتراک‌گذاری این مطلب:</strong>
-          <div style="display:flex;flex-wrap:wrap;gap:8px;">
-            <a href="https://wa.me/?text=<?php echo $share_txt . '%20' . $share_url; ?>" target="_blank" rel="noopener" style="background:#16a34a;color:#fff;padding:7px 13px;border-radius:9px;font-size:0.8rem;font-weight:700;">واتساپ</a>
-            <a href="https://t.me/share/url?url=<?php echo $share_url; ?>&text=<?php echo $share_txt; ?>" target="_blank" rel="noopener" style="background:#0284c7;color:#fff;padding:7px 13px;border-radius:9px;font-size:0.8rem;font-weight:700;">تلگرام</a>
-            <a href="https://eitaa.com/share/url?url=<?php echo $share_url; ?>&text=<?php echo $share_txt; ?>" target="_blank" rel="noopener" style="background:#ea580c;color:#fff;padding:7px 13px;border-radius:9px;font-size:0.8rem;font-weight:700;">ایتا</a>
-            <button type="button" onclick="navigator.clipboard.writeText('<?php echo esc_js($permalink); ?>');this.textContent='✓ کپی شد';" style="background:#0b6e75;color:#fff;border:none;padding:7px 13px;border-radius:9px;font-size:0.8rem;font-weight:700;cursor:pointer;font-family:inherit;">کپی لینک</button>
+          <div style="display:flex;flex-wrap:wrap;gap:9px;align-items:center;">
+            <a href="https://wa.me/?text=<?php echo $share_txt . '%20' . $share_url; ?>" target="_blank" rel="noopener" title="اشتراک در واتساپ" aria-label="اشتراک در واتساپ" style="background:#25D366;color:#fff;width:38px;height:38px;border-radius:11px;display:inline-flex;align-items:center;justify-content:center;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38c1.45.79 3.08 1.21 4.79 1.21 5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2zm5.78 14.08c-.24.68-1.41 1.3-1.95 1.38-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.94-4.37-.14-.2-1.18-1.57-1.18-3 0-1.42.75-2.12 1.01-2.41.27-.29.58-.36.78-.36h.56c.18 0 .42-.07.66.5.24.58.83 2.01.9 2.16.07.15.12.32.02.51-.1.2-.15.32-.29.49-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.29.76 1.25 1.63 2.03 1.12 1 2.07 1.31 2.36 1.46.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.7.8 1.99.95.29.15.49.22.56.34.07.12.07.7-.17 1.38z"/></svg>
+            </a>
+            <a href="https://t.me/share/url?url=<?php echo $share_url; ?>&text=<?php echo $share_txt; ?>" target="_blank" rel="noopener" title="اشتراک در تلگرام" aria-label="اشتراک در تلگرام" style="background:#229ED9;color:#fff;width:38px;height:38px;border-radius:11px;display:inline-flex;align-items:center;justify-content:center;">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M21.94 4.18c.26-1.08-.4-1.5-1.35-1.15L2.94 9.84c-1.2.48-1.18 1.15-.21 1.45l4.52 1.41 10.48-6.61c.49-.3.94-.13.57.2l-8.48 7.66-.32 4.69c.46 0 .67-.21.93-.46l2.24-2.18 4.65 3.43c.86.47 1.47.23 1.68-.79l2.94-14.46z"/></svg>
+            </a>
+            <a href="https://ble.ir/share/url?url=<?php echo $share_url; ?>&text=<?php echo $share_txt; ?>" target="_blank" rel="noopener" title="اشتراک در بله" aria-label="اشتراک در بله" style="background:#00B894;color:#fff;width:38px;height:38px;border-radius:11px;display:inline-flex;align-items:center;justify-content:center;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/><path d="M9.5 12.2l1.8 1.8 3.6-3.8"/></svg>
+            </a>
+            <a href="https://eitaa.com/share/url?url=<?php echo $share_url; ?>&text=<?php echo $share_txt; ?>" target="_blank" rel="noopener" title="اشتراک در ایتا" aria-label="اشتراک در ایتا" style="background:#EE7223;color:#fff;width:38px;height:38px;border-radius:11px;display:inline-flex;align-items:center;justify-content:center;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.6 7.4l-5.2 6.8a1 1 0 0 1-1.56.06l-2.6-2.9a1 1 0 1 1 1.49-1.33l1.79 2 4.46-5.84a1 1 0 1 1 1.62 1.21z"/></svg>
+            </a>
+            <button type="button" title="کپی لینک مطلب" aria-label="کپی لینک مطلب" onclick="navigator.clipboard.writeText('<?php echo esc_js($permalink); ?>');var b=this,o=b.innerHTML;b.innerHTML='<svg width=&quot;19&quot; height=&quot;19&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2.5&quot;><polyline points=&quot;20 6 9 17 4 12&quot;/></svg>';setTimeout(function(){b.innerHTML=o;},1800);" style="background:#0b6e75;color:#fff;border:none;width:38px;height:38px;border-radius:11px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            </button>
           </div>
         </div>
 
