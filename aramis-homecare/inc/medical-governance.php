@@ -110,6 +110,41 @@ add_action('admin_menu', function () {
     );
 });
 
+// Helper: Get currently active Medical Deputy from WP User Profile (name + website URL)
+function aramis_get_active_medical_deputy(): array {
+    $uid = (int) aramis_get_option('medical_deputy_user_id');
+    if ($uid > 0) {
+        $u = get_userdata($uid);
+        if ($u) {
+            return [
+                'user_id' => (int) $u->ID,
+                'name'    => $u->display_name ?: 'دکتر مریم توانای فرهی',
+                'url'     => $u->user_url ? esc_url_raw($u->user_url) : '',
+            ];
+        }
+    }
+    return [
+        'user_id' => 0,
+        'name'    => aramis_get_option('medical_deputy_name') ?: 'دکتر مریم توانای فرهی',
+        'url'     => 'https://maryamfarahi.ir',
+    ];
+}
+
+// Helper: Get immutable historical reviewer for a specific post (falls back to active deputy if unstamped)
+function aramis_get_post_medical_reviewer($post_id): array {
+    $saved_name = get_post_meta($post_id, '_aramis_med_reviewed_by', true);
+    $saved_url  = get_post_meta($post_id, '_aramis_med_reviewed_url', true);
+    $saved_uid  = (int) get_post_meta($post_id, '_aramis_med_reviewed_uid', true);
+    if ($saved_name) {
+        return [
+            'user_id' => $saved_uid,
+            'name'    => $saved_name,
+            'url'     => $saved_url ? esc_url_raw($saved_url) : '',
+        ];
+    }
+    return aramis_get_active_medical_deputy();
+}
+
 // 3. Dedicated Frontend Clinical Review Dashboard (/?aramis_medical_dashboard=1)
 add_action('template_redirect', function () {
     if (!isset($_GET['aramis_medical_dashboard'])) {
@@ -119,11 +154,18 @@ add_action('template_redirect', function () {
         wp_safe_redirect(wp_login_url(home_url('/?aramis_medical_dashboard=1')));
         exit;
     }
-    if (!current_user_can('aramis_med_approve') && !current_user_can('manage_options')) {
-        wp_die('شما مجوز دسترسی به داشبورد معاونت درمان را ندارید.', 'عدم دسترسی', ['response' => 403]);
+    $active_deputy = aramis_get_active_medical_deputy();
+    $current_uid   = get_current_user_id();
+    $is_active_dep = ($active_deputy['user_id'] > 0)
+        ? ($current_uid === $active_deputy['user_id'])
+        : current_user_can('aramis_med_approve');
+
+    if (!$is_active_dep && !current_user_can('manage_options')) {
+        wp_die('شما در حال حاضر به عنوان معاون درمان فعال انتخاب نشده‌اید و مجوز دسترسی به این کارتابل را ندارید.', 'عدم دسترسی', ['response' => 403]);
     }
 
-    $deputy_name   = aramis_get_option('medical_deputy_name') ?: 'دکتر مریم توانای فرهی';
+    $deputy_name   = $active_deputy['name'];
+    $deputy_url    = $active_deputy['url'];
     $director_name = aramis_get_option('medical_director_name') ?: 'دکتر علی‌اکبر تسویه‌چی';
     $flash_msg     = '';
 
@@ -137,11 +179,14 @@ add_action('template_redirect', function () {
             if ($pid > 0 && get_post($pid)) {
                 if ($action === 'approve_publish') {
                     wp_update_post(['ID' => $pid, 'post_status' => 'publish']);
+                    // Permanently freeze historical reviewer snapshot on this post
+                    update_post_meta($pid, '_aramis_med_reviewed_uid', $active_deputy['user_id'] ?: $current_uid);
                     update_post_meta($pid, '_aramis_med_reviewed_by', $deputy_name);
+                    update_post_meta($pid, '_aramis_med_reviewed_url', $deputy_url);
                     update_post_meta($pid, '_aramis_med_reviewed_at', current_time('c'));
                     update_post_meta($pid, '_aramis_med_license_holder', $director_name);
                     delete_post_meta($pid, '_aramis_med_reject_note');
-                    $flash_msg = '✅ مطلب با تایید علمی ' . esc_html($deputy_name) . ' منتشر شد.';
+                    $flash_msg = '✅ مطلب با تایید علمی ' . esc_html($deputy_name) . ' منتشر شد و سابقه تایید به‌صورت دائمی ثبت گردید.';
                 } elseif ($action === 'reject_return') {
                     wp_update_post(['ID' => $pid, 'post_status' => 'draft']);
                     update_post_meta($pid, '_aramis_med_reject_note', $note ?: 'نیازمند بازنگری و اصلاح توسط ادمین سیستم.');
@@ -331,18 +376,23 @@ add_action('template_redirect', function () {
     exit;
 });
 
-// 4. E-E-A-T Medical Review Badge for single.php
+// 4. E-E-A-T Medical Review Badge for single.php (always preserves immutable historical reviewer)
 function aramis_render_medical_review_badge($post_id) {
-    $deputy_name   = get_post_meta($post_id, '_aramis_med_reviewed_by', true) ?: (aramis_get_option('medical_deputy_name') ?: 'دکتر مریم توانای فرهی');
+    $rev           = aramis_get_post_medical_reviewer($post_id);
+    $deputy_name   = $rev['name'];
+    $deputy_url    = $rev['url'];
     $director_name = get_post_meta($post_id, '_aramis_med_license_holder', true) ?: (aramis_get_option('medical_director_name') ?: 'دکتر علی‌اکبر تسویه‌چی');
     $reviewed_at   = get_post_meta($post_id, '_aramis_med_reviewed_at', true) ?: get_the_modified_date('c', $post_id);
     $ts = strtotime($reviewed_at) ?: time();
     $display_date = function_exists('aramis_jalali_datetime') ? aramis_jalali_datetime($ts) : date_i18n('Y/m/d', $ts);
+    $name_html = $deputy_url
+        ? '<a href="' . esc_url($deputy_url) . '" target="_blank" rel="noopener" style="color:#074e53;font-weight:800;border-bottom:1px dashed #0b6e75;">' . esc_html($deputy_name) . '</a>'
+        : '<strong>' . esc_html($deputy_name) . '</strong>';
     ?>
     <aside class="aramis-med-review-box" style="margin:24px 0;padding:18px 20px;background:#f0f9f9;border:1px solid #bce0e2;border-right:4px solid #0b6e75;border-radius:14px">
       <div style="font-weight:800;color:#074e53;font-size:.98rem;margin-bottom:6px">🩺 تایید و بازبینی علمی (استاندارد بالینی آرامیس)</div>
       <div style="font-size:.9rem;color:#2c3e45;line-height:1.85">
-        این مطلب از نظر علمی و بالینی توسط <a href="https://maryamfarahi.ir" target="_blank" rel="noopener" style="color:#074e53;font-weight:800;border-bottom:1px dashed #0b6e75;"><?php echo esc_html($deputy_name); ?></a> (معاون درمان مرکز خدمات پزشکی و پرستاری در منزل آرامیس) زیر نظر <strong><?php echo esc_html($director_name); ?></strong> (صاحب امتیاز و مسئول فنی مجموعه) بازبینی و تایید شده است.
+        این مطلب از نظر علمی و بالینی توسط <?php echo $name_html; ?> (معاون درمان مرکز خدمات پزشکی و پرستاری در منزل آرامیس) زیر نظر <strong><?php echo esc_html($director_name); ?></strong> (صاحب امتیاز و مسئول فنی مجموعه) بازبینی و تایید شده است.
         <span style="display:inline-block;margin-right:8px;color:#5a6b73;font-size:.82rem">آخرین بازبینی: <?php echo esc_html($display_date); ?></span>
       </div>
     </aside>

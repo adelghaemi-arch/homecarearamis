@@ -58,6 +58,7 @@ function aramis_default_options(): array {
         // 7. Custom CSS / JS / Header / Footer Codes & API / Clinical Governance
         'custom_css'            => '',
         'code_head'             => '',
+        'medical_deputy_user_id' => 0,
         'medical_deputy_name'   => 'دکتر مریم توانای فرهی',
         'medical_director_name' => 'دکتر علی‌اکبر تسویه‌چی',
         'aramis_api_enabled'    => 0,
@@ -347,8 +348,19 @@ function aramis_render_settings_page(): void {
                 <label style="color:#074e53;font-weight:800;">🩺 حاکمیت بالینی (تایید علمی مقالات و داشبورد معاونت درمان)</label>
                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px;">
                   <div>
-                    <label style="font-size:12px;">نام معاون درمان (تاییدکننده علمی مطالب)</label>
-                    <input type="text" name="aramis_theme_options[medical_deputy_name]" value="<?php echo esc_attr($opt['medical_deputy_name'] ?? 'دکتر مریم توانای فرهی'); ?>" />
+                    <label style="font-size:12px;">انتخاب کاربر «معاون درمان» فعال (نام و سایت از پروفایل کاربری خوانده می‌شود)</label>
+                    <?php
+                    $all_users = get_users(['orderby' => 'display_name', 'order' => 'ASC']);
+                    $sel_uid   = (int) ($opt['medical_deputy_user_id'] ?? 0);
+                    ?>
+                    <select name="aramis_theme_options[medical_deputy_user_id]" style="width:100%;">
+                      <option value="0">— انتخاب از فهرست کاربران وردپرس —</option>
+                      <?php foreach ($all_users as $u) : ?>
+                        <option value="<?php echo (int) $u->ID; ?>" <?php selected($sel_uid, (int) $u->ID); ?>>
+                          <?php echo esc_html($u->display_name . ' (' . $u->user_login . ')' . ($u->user_url ? ' — ' . $u->user_url : '')); ?>
+                        </option>
+                      <?php endforeach; ?>
+                    </select>
                   </div>
                   <div>
                     <label style="font-size:12px;">نام صاحب امتیاز و مسئول فنی</label>
@@ -356,7 +368,8 @@ function aramis_render_settings_page(): void {
                   </div>
                 </div>
                 <p style="font-size:12px;color:#52667a;margin:8px 0 0;">
-                  داشبورد اختصاصی معاون درمان: <a href="<?php echo esc_url(home_url('/?aramis_medical_dashboard=1')); ?>" target="_blank"><code><?php echo esc_html(home_url('/?aramis_medical_dashboard=1')); ?></code></a> (نقش کاربری: <code>aramis_medical_deputy</code>)
+                  سوابق تایید مقالات قبلی به‌صورت دائمی به نام همان معاون درمان وقت حفظ می‌شود و فقط کارتابل جدید به معاون درمان انتخاب‌شده منتقل می‌گردد.
+                  داشبورد معاون درمان: <a href="<?php echo esc_url(home_url('/?aramis_medical_dashboard=1')); ?>" target="_blank"><code><?php echo esc_html(home_url('/?aramis_medical_dashboard=1')); ?></code></a>
                 </p>
               </div>
 

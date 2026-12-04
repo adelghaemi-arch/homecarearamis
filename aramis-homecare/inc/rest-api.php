@@ -63,12 +63,12 @@ add_action('rest_api_init', function () {
         'callback'            => function () {
             return rest_ensure_response([
                 'theme'          => 'aramis-homecare',
-                'version'        => defined('ARAMIS_THEME_VERSION') ? ARAMIS_THEME_VERSION : '2.4.2',
+                'version'        => defined('ARAMIS_THEME_VERSION') ? ARAMIS_THEME_VERSION : '2.5.0',
                 'release_date'   => '2026-11-29',
                 'latest_changes' => [
-                    'ریدایرکت خودکار ۳۰۱ برگه‌های تکراری (/home-icu/ و /home-lab-tests/) برای رفع تداخل کلیدواژه (Cannibalization)',
-                    'اصلاح خودکار اسلاگ خراب برگه مشاوره روانشناسی به /psychology-consultation/ همراه با ریدایرکت ۳۰۱',
-                    'افزودن خودکار X-Robots-Tag: noindex, follow روی برگه نظرسنجی',
+                    'انتخاب کاربر «معاون درمان» فعال از فهرست کاربران وردپرس در تب ۸ تنظیمات و خواندن خودکار نام و وب‌سایت از پروفایل کاربری',
+                    'ثبت و حفظ دائمی سوابق تاریخی تایید علمی هر مقاله به نام معاون درمان وقت (با تغییر معاون درمان، مقالات قبلی به نام قبلی می‌مانند و کارتابل جدید منتقل می‌شود)',
+                    'محدودسازی دسترسی کارتابل معاونت درمان فقط به کاربر معاون درمان فعال (و ادمین)',
                 ],
             ]);
         },

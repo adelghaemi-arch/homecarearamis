@@ -654,8 +654,19 @@ add_action('wp_head', function () {
             $logo  = aramis_get_option('logo_url');
             $discover_img = get_the_post_thumbnail_url($post_id, 'aramis-discover');
             $discover_img = $discover_img ? aramis_encode_image_url((string) $discover_img) : $img;
-            $deputy_name = get_post_meta($post_id, '_aramis_med_reviewed_by', true) ?: (aramis_get_option('medical_deputy_name') ?: 'دکتر مریم توانای فرهی');
+            $rev         = function_exists('aramis_get_post_medical_reviewer') ? aramis_get_post_medical_reviewer($post_id) : ['name' => 'دکتر مریم توانای فرهی', 'url' => 'https://maryamfarahi.ir'];
+            $deputy_name = $rev['name'];
+            $deputy_url  = $rev['url'];
             $reviewed_at = get_post_meta($post_id, '_aramis_med_reviewed_at', true) ?: get_post_modified_time('c', true, $post_id);
+            $reviewer_schema = [
+                '@type'    => 'Physician',
+                'name'     => $deputy_name,
+                'jobTitle' => 'معاون درمان مرکز خدمات پزشکی و پرستاری در منزل آرامیس',
+            ];
+            if ($deputy_url) {
+                $reviewer_schema['url']    = $deputy_url;
+                $reviewer_schema['sameAs'] = [$deputy_url];
+            }
             $article_schema = [
                 '@context'         => 'https://schema.org',
                 '@type'            => ['NewsArticle', 'MedicalWebPage'],
@@ -668,13 +679,7 @@ add_action('wp_head', function () {
                 'inLanguage'       => 'fa-IR',
                 'mainEntityOfPage' => ['@type' => 'WebPage', '@id' => $url],
                 'author'           => ['@type' => 'Organization', 'name' => $brand, 'url' => home_url('/')],
-                'reviewedBy'       => [
-                    '@type'    => 'Physician',
-                    'name'     => $deputy_name,
-                    'jobTitle' => 'معاون درمان مرکز خدمات پزشکی و پرستاری در منزل آرامیس',
-                    'url'      => 'https://maryamfarahi.ir',
-                    'sameAs'   => ['https://maryamfarahi.ir'],
-                ],
+                'reviewedBy'       => $reviewer_schema,
                 'publisher'        => [
                     '@type' => 'Organization',
                     'name'  => $brand,
