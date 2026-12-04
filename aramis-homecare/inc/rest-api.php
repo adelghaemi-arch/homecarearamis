@@ -51,6 +51,26 @@ function aramis_api_permission_check(WP_REST_Request $request) {
 }
 
 add_action('rest_api_init', function () {
+    // 0. Public GET /wp-json/aramis/v1/version — No API Key required
+    register_rest_route('aramis/v1', '/version', [
+        'methods'             => 'GET',
+        'permission_callback' => '__return_true',
+        'callback'            => function () {
+            return rest_ensure_response([
+                'theme'          => 'aramis-homecare',
+                'version'        => defined('ARAMIS_THEME_VERSION') ? ARAMIS_THEME_VERSION : '2.1.0',
+                'release_date'   => '2026-11-29',
+                'latest_changes' => [
+                    'افزودن اندپوینت عمومی بررسی نسخه پوسته (/wp-json/aramis/v1/version)',
+                    'افزودن فایل CHANGELOG.md و سیستم نسخه‌گذاری منظم قالب',
+                    'تکمیل E-E-A-T و گراف دانش (دکتر علی‌اکبر تسویه‌چی، دکتر مریم توانای فرهی با لینک maryamfarahi.ir و مهندس عادل قائمی)',
+                    'افزودن نقش معاون درمان، وضعیت «ارسال به معاونت درمان» و داشبورد اختصاصی بررسی مطالب + لیدها',
+                    'افزودن API امن آرامیس (/wp-json/aramis/v1/) با کلید API و جدول سوابق فراخوانی',
+                ],
+            ]);
+        },
+    ]);
+
     // 1. GET /wp-json/aramis/v1/audit — Full SEO/GEO site audit
     register_rest_route('aramis/v1', '/audit', [
         'methods'             => 'GET',
