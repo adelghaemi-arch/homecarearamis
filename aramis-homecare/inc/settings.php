@@ -123,8 +123,36 @@ function aramis_sanitize_options($input): array {
         $clean['custom_login_slug'] = '';
     }
 
-    $clean['base_font_size']    = max(13, min(20, (int) ($input['base_font_size'] ?? 16)));
-    $clean['captcha_threshold'] = max(1, min(10, (int) ($input['captcha_threshold'] ?? 3)));
+    $clean['base_font_size']         = max(13, min(20, (int) ($input['base_font_size'] ?? 16)));
+    $clean['captcha_threshold']      = max(1, min(10, (int) ($input['captcha_threshold'] ?? 3)));
+    $clean['medical_deputy_user_id'] = max(0, (int) ($input['medical_deputy_user_id'] ?? 0));
+
+    // Track Medical Deputy tenure history whenever active deputy user changes
+    $prev_opt = (array) get_option('aramis_theme_options', []);
+    $prev_uid = (int) ($prev_opt['medical_deputy_user_id'] ?? 0);
+    $new_uid  = $clean['medical_deputy_user_id'];
+    if ($new_uid > 0 && $new_uid !== $prev_uid) {
+        $history = get_option('aramis_medical_deputy_history', []);
+        if (!is_array($history)) {
+            $history = [];
+        }
+        $now_jalali = function_exists('aramis_jalali_datetime') ? aramis_jalali_datetime(time()) : current_time('Y/m/d H:i');
+        // Close previous active tenure
+        if (!empty($history) && empty($history[0]['to_date'])) {
+            $history[0]['to_date'] = $now_jalali;
+        }
+        $u = get_userdata($new_uid);
+        if ($u) {
+            array_unshift($history, [
+                'user_id'   => $new_uid,
+                'name'      => $u->display_name ?: $u->user_login,
+                'url'       => $u->user_url ?: '',
+                'from_date' => $now_jalali,
+                'to_date'   => '',
+            ]);
+            update_option('aramis_medical_deputy_history', array_slice($history, 0, 50), false);
+        }
+    }
 
     foreach (['logo_url', 'hero_image_url', 'b2b_catalog_url'] as $k) {
         $clean[$k] = isset($input[$k]) ? esc_url_raw($input[$k]) : $defaults[$k];
@@ -377,6 +405,27 @@ function aramis_render_settings_page(): void {
                   سوابق تایید مقالات قبلی به‌صورت دائمی به نام همان معاون درمان وقت حفظ می‌شود و فقط کارتابل جدید به معاون درمان انتخاب‌شده منتقل می‌گردد.
                   داشبورد معاون درمان: <a href="<?php echo esc_url(home_url('/?aramis_medical_dashboard=1')); ?>" target="_blank"><code><?php echo esc_html(home_url('/?aramis_medical_dashboard=1')); ?></code></a>
                 </p>
+                <?php
+                $dep_history = get_option('aramis_medical_deputy_history', []);
+                if (!empty($dep_history) && is_array($dep_history)) :
+                ?>
+                  <div style="margin-top:12px;background:#fff;border:1px solid #d2e7e9;border-radius:8px;padding:8px;">
+                    <strong style="font-size:12px;color:#074e53;display:block;margin-bottom:6px;">📜 تاریخچه معاونان درمان (سوابق دوره مسئولیت):</strong>
+                    <table style="width:100%;font-size:11.5px;border-collapse:collapse;">
+                      <thead><tr style="background:#eef7f8;"><th style="padding:5px;text-align:right;">نام معاون درمان</th><th style="padding:5px;text-align:right;">وب‌سایت</th><th style="padding:5px;text-align:right;">از تاریخ</th><th style="padding:5px;text-align:right;">تا تاریخ</th></tr></thead>
+                      <tbody>
+                        <?php foreach ($dep_history as $h) : ?>
+                          <tr style="border-top:1px solid #eef2f3;">
+                            <td style="padding:5px;font-weight:700;"><?php echo esc_html($h['name'] ?? ''); ?></td>
+                            <td style="padding:5px;" dir="ltr"><?php echo !empty($h['url']) ? '<a href="' . esc_url($h['url']) . '" target="_blank">' . esc_html($h['url']) . '</a>' : '—'; ?></td>
+                            <td style="padding:5px;"><?php echo esc_html($h['from_date'] ?? ''); ?></td>
+                            <td style="padding:5px;font-weight:700;color:<?php echo empty($h['to_date']) ? '#1e8449' : '#52667a'; ?>;"><?php echo !empty($h['to_date']) ? esc_html($h['to_date']) : 'فعال (تا کنون)'; ?></td>
+                          </tr>
+                        <?php endforeach; ?>
+                      </tbody>
+                    </table>
+                  </div>
+                <?php endif; ?>
               </div>
 
               <div class="aramis-field-row" style="background:#f9f8ff;border:1px solid #dcd6f7;border-radius:12px;padding:14px;margin-bottom:18px;">

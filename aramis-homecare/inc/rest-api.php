@@ -63,7 +63,7 @@ add_action('rest_api_init', function () {
         'callback'            => function () {
             return rest_ensure_response([
                 'theme'          => 'aramis-homecare',
-                'version'        => defined('ARAMIS_THEME_VERSION') ? ARAMIS_THEME_VERSION : '2.6.0',
+                'version'        => defined('ARAMIS_THEME_VERSION') ? ARAMIS_THEME_VERSION : '2.6.1',
                 'release_date'   => '2026-11-29',
                 'latest_changes' => [
                     'افزودن تب ۹ «📦 پشتیبان‌گیری و انتقال» در تنظیمات آرامیس',
