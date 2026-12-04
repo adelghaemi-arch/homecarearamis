@@ -63,7 +63,7 @@ add_action('rest_api_init', function () {
         'callback'            => function () {
             return rest_ensure_response([
                 'theme'          => 'aramis-homecare',
-                'version'        => defined('ARAMIS_THEME_VERSION') ? ARAMIS_THEME_VERSION : '2.4.0',
+                'version'        => defined('ARAMIS_THEME_VERSION') ? ARAMIS_THEME_VERSION : '2.4.1',
                 'release_date'   => '2026-11-29',
                 'latest_changes' => [
                     'ریدایرکت خودکار ۳۰۱ برگه‌های تکراری (/home-icu/ و /home-lab-tests/) برای رفع تداخل کلیدواژه (Cannibalization)',

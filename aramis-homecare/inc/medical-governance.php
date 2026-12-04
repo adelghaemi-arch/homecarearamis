@@ -336,7 +336,8 @@ function aramis_render_medical_review_badge($post_id) {
     $deputy_name   = get_post_meta($post_id, '_aramis_med_reviewed_by', true) ?: (aramis_get_option('medical_deputy_name') ?: 'دکتر مریم توانای فرهی');
     $director_name = get_post_meta($post_id, '_aramis_med_license_holder', true) ?: (aramis_get_option('medical_director_name') ?: 'دکتر علی‌اکبر تسویه‌چی');
     $reviewed_at   = get_post_meta($post_id, '_aramis_med_reviewed_at', true) ?: get_the_modified_date('c', $post_id);
-    $display_date  = date_i18n('j F Y', strtotime($reviewed_at));
+    $ts = strtotime($reviewed_at) ?: time();
+    $display_date = function_exists('aramis_jalali_datetime') ? aramis_jalali_datetime($ts) : date_i18n('Y/m/d', $ts);
     ?>
     <aside class="aramis-med-review-box" style="margin:24px 0;padding:18px 20px;background:#f0f9f9;border:1px solid #bce0e2;border-right:4px solid #0b6e75;border-radius:14px">
       <div style="font-weight:800;color:#074e53;font-size:.98rem;margin-bottom:6px">🩺 تایید و بازبینی علمی (استاندارد بالینی آرامیس)</div>
