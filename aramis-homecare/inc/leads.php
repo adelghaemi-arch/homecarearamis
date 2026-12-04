@@ -408,6 +408,7 @@ add_action('template_redirect', function () {
         .btn-nav{background:#0284c7;color:#fff;width:100%;margin-top:8px;}
         .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;}
         .btn-soft{background:#e6f4f4;color:#074e53;}
+        .btn-cancel{background:#fee2e2;color:#b91c1c;width:100%;margin-top:8px;border:1px solid #fecaca;}
         textarea{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:10px;font-family:inherit;margin-top:10px;}
         .ok{background:#ecfdf5;color:#065f46;padding:10px 14px;border-radius:10px;font-weight:700;margin-bottom:12px;font-size:.88rem;}
       </style>
@@ -442,6 +443,7 @@ add_action('template_redirect', function () {
             <button type="submit" name="new_status" value="in_progress" class="btn btn-soft">در حال پیگیری</button>
             <button type="submit" name="new_status" value="completed" class="btn btn-soft">تکمیل شده</button>
           </div>
+          <button type="submit" name="new_status" value="cancelled" class="btn btn-cancel">✕ لغو شده / صرفاً استعلام قیمت</button>
         </form>
 
         <div style="margin-top:18px;padding-top:14px;border-top:1px dashed #d6e4e6;">
