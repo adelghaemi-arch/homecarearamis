@@ -55,9 +55,13 @@ function aramis_default_options(): array {
         'enamad_code'       => '',
         'footer_copyright'  => '© مرکز خدمات پزشکی و پرستاری در منزل آرامیس تهران',
 
-        // 7. Custom CSS / JS / Header / Footer Codes
-        'custom_css'        => '',
-        'code_head'         => '',
+        // 7. Custom CSS / JS / Header / Footer Codes & API / Clinical Governance
+        'custom_css'            => '',
+        'code_head'             => '',
+        'medical_deputy_name'   => 'دکتر مریم توانای فرهی',
+        'medical_director_name' => 'دکتر علی‌اکبر تسویه‌چی',
+        'aramis_api_enabled'    => 0,
+        'aramis_api_key'        => '',
         'code_body_open'    => '',
         'code_footer'       => '',
     ];
@@ -327,6 +331,58 @@ function aramis_render_settings_page(): void {
                   در صورت خالی بودن، آدرس استاندارد <code>wp-login.php</code> فعال است. اگر عبارتی مانند <code>aramis-portal</code> وارد کنید، آدرس ورود به <code><?php echo esc_html(home_url('/')); ?>aramis-portal/</code> تغییر می‌کند، دسترسی مستقیم کاربران لاگین‌نشده به <code>wp-login.php</code> و <code>wp-admin</code> مسدود (404) می‌شود و لینک‌های پیامکی دیسپچرها به‌صورت خودکار به همین آدرس جدید هدایت و پس از ورود به صفحه لید برگردانده می‌شوند.
                 </p>
               </div>
+              <div class="aramis-field-row" style="background:#f2fafa;border:1px solid #cce6e8;border-radius:12px;padding:14px;margin-bottom:18px;">
+                <label style="color:#074e53;font-weight:800;">🩺 حاکمیت بالینی (تایید علمی مقالات و داشبورد معاونت درمان)</label>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px;">
+                  <div>
+                    <label style="font-size:12px;">نام معاون درمان (تاییدکننده علمی مطالب)</label>
+                    <input type="text" name="aramis_theme_options[medical_deputy_name]" value="<?php echo esc_attr($opt['medical_deputy_name'] ?? 'دکتر مریم توانای فرهی'); ?>" />
+                  </div>
+                  <div>
+                    <label style="font-size:12px;">نام صاحب امتیاز و مسئول فنی</label>
+                    <input type="text" name="aramis_theme_options[medical_director_name]" value="<?php echo esc_attr($opt['medical_director_name'] ?? 'دکتر علی‌اکبر تسویه‌چی'); ?>" />
+                  </div>
+                </div>
+                <p style="font-size:12px;color:#52667a;margin:8px 0 0;">
+                  آدرس داشبورد اختصاصی معاون درمان: <a href="<?php echo esc_url(home_url('/?aramis_medical_dashboard=1')); ?>" target="_blank"><code><?php echo esc_html(home_url('/?aramis_medical_dashboard=1')); ?></code></a> (نقش کاربری: <code>aramis_medical_deputy</code>)
+                </p>
+              </div>
+
+              <div class="aramis-field-row" style="background:#f9f8ff;border:1px solid #dcd6f7;border-radius:12px;padding:14px;margin-bottom:18px;">
+                <label style="color:#3d2c8d;font-weight:800;">🔑 API اختصاصی آرامیس (برای اصلاح خودکار سئو/GEO و ارسال مطلب به معاونت درمان)</label>
+                <label class="aramis-toggle-card" style="max-width:440px;margin:8px 0;">
+                  <span>فعال بودن REST API اختصاصی (<code>/wp-json/aramis/v1/</code>)</span>
+                  <input type="checkbox" name="aramis_theme_options[aramis_api_enabled]" value="1" <?php checked(1, (int) ($opt['aramis_api_enabled'] ?? 0)); ?> />
+                </label>
+                <div style="display:flex;gap:8px;align-items:center;margin-top:6px;">
+                  <input type="text" id="aramisApiKeyInput" dir="ltr" name="aramis_theme_options[aramis_api_key]" value="<?php echo esc_attr($opt['aramis_api_key'] ?? ''); ?>" placeholder="کلید امن API (هدر X-Aramis-Api-Key)" style="flex:1;" />
+                  <button type="button" class="button" onclick="var c='abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';var k='arm_';for(var i=0;i<40;i++)k+=c[Math.floor(Math.random()*c.length)];document.getElementById('aramisApiKeyInput').value=k;">تولید کلید امن</button>
+                </div>
+                <?php
+                $api_logs = get_option('aramis_api_audit_log', []);
+                if (!empty($api_logs) && is_array($api_logs)) :
+                ?>
+                  <div style="margin-top:12px;max-height:190px;overflow-y:auto;background:#fff;border:1px solid #e4e2f2;border-radius:8px;padding:8px;">
+                    <strong style="font-size:12px;display:block;margin-bottom:6px;">سوابق آخرین فراخوانی‌های API (<?php echo count($api_logs); ?> مورد اخیر):</strong>
+                    <table style="width:100%;font-size:11px;border-collapse:collapse;">
+                      <thead><tr style="background:#f3f2fa;"><th style="padding:4px;text-align:right;">زمان</th><th style="padding:4px;text-align:right;">مسیر</th><th style="padding:4px;">وضعیت</th><th style="padding:4px;text-align:right;">کاربر/کلاینت</th><th style="padding:4px;text-align:right;">IP</th><th style="padding:4px;text-align:right;">خلاصه</th></tr></thead>
+                      <tbody>
+                        <?php foreach (array_slice($api_logs, 0, 20) as $lg) : ?>
+                          <tr style="border-top:1px solid #eee;">
+                            <td style="padding:4px;" dir="ltr"><?php echo esc_html($lg['time'] ?? ''); ?></td>
+                            <td style="padding:4px;" dir="ltr"><?php echo esc_html(($lg['method'] ?? '') . ' ' . ($lg['endpoint'] ?? '')); ?></td>
+                            <td style="padding:4px;text-align:center;font-weight:700;"><?php echo esc_html($lg['status'] ?? ''); ?></td>
+                            <td style="padding:4px;"><?php echo esc_html($lg['caller'] ?? ''); ?></td>
+                            <td style="padding:4px;" dir="ltr"><?php echo esc_html($lg['ip'] ?? ''); ?></td>
+                            <td style="padding:4px;"><?php echo esc_html($lg['summary'] ?? ''); ?></td>
+                          </tr>
+                        <?php endforeach; ?>
+                      </tbody>
+                    </table>
+                  </div>
+                <?php endif; ?>
+              </div>
+
               <div class="aramis-field-row"><label>CSS سفارشی (Custom CSS)</label><textarea rows="5" dir="ltr" name="aramis_theme_options[custom_css]"><?php echo esc_textarea($opt['custom_css']); ?></textarea></div>
               <div class="aramis-field-row"><label>کدهای داخل &lt;head&gt; (مثل گوگل آنالیتیکس، سرچ کنسول، GTM)</label><textarea rows="4" dir="ltr" name="aramis_theme_options[code_head]"><?php echo esc_textarea($opt['code_head']); ?></textarea></div>
               <div class="aramis-field-row"><label>کدهای ابتدای &lt;body&gt;</label><textarea rows="3" dir="ltr" name="aramis_theme_options[code_body_open]"><?php echo esc_textarea($opt['code_body_open']); ?></textarea></div>

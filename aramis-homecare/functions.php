@@ -9,6 +9,8 @@ require_once get_template_directory() . '/inc/settings.php';
 require_once get_template_directory() . '/inc/leads.php';
 require_once get_template_directory() . '/inc/areas-seo.php';
 require_once get_template_directory() . '/inc/seo-analytics.php';
+require_once get_template_directory() . '/inc/medical-governance.php';
+require_once get_template_directory() . '/inc/rest-api.php';
 
 add_action('after_setup_theme', function () {
     add_theme_support('title-tag');

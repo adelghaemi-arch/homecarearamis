@@ -47,6 +47,8 @@ get_header();
           <?php the_content(); ?>
         </div>
 
+        <?php if (function_exists('aramis_render_medical_review_badge')) { aramis_render_medical_review_badge(get_the_ID()); } ?>
+
         <!-- Hashtag Tags (#) -->
         <?php if (!empty($tags) && !is_wp_error($tags)) : ?>
           <div style="margin-top:26px;padding-top:16px;border-top:1px solid #eef4f5;display:flex;flex-wrap:wrap;gap:8px;align-items:center;">

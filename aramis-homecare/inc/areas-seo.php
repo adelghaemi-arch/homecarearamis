@@ -539,6 +539,12 @@ add_action('template_redirect', function () {
         echo "> تلفن: {$phone1} | {$phone2} | آدرس: {$address}\n";
         echo "> XML Sitemap: " . home_url('/aramis-sitemap.xml') . "\n\n";
 
+        $director_name = aramis_get_option('medical_director_name') ?: 'دکتر علی‌اکبر تسویه‌چی';
+        $deputy_name   = aramis_get_option('medical_deputy_name') ?: 'دکتر مریم توانای فرهی';
+        echo "## حاکمیت بالینی و تیم پزشکی ناظر (Medical Governance & E-E-A-T)\n";
+        echo "- **{$director_name}**: صاحب امتیاز، مسئول فنی و ارشدترین پزشک مجموعه آرامیس\n";
+        echo "- **{$deputy_name}**: معاون درمان و ناظر تایید علمی کلیه مطالب و پروتکل‌های درمانی (منصوب و تاییدشده توسط {$director_name})\n\n";
+
         echo "## پوشش مناطق تهران (GEO Local Pages)\n";
         $areas = get_posts(['post_type' => 'aramis_area', 'post_status' => 'publish', 'numberposts' => -1]);
         foreach ($areas as $a) {
@@ -648,17 +654,25 @@ add_action('wp_head', function () {
             $logo  = aramis_get_option('logo_url');
             $discover_img = get_the_post_thumbnail_url($post_id, 'aramis-discover');
             $discover_img = $discover_img ? aramis_encode_image_url((string) $discover_img) : $img;
+            $deputy_name = get_post_meta($post_id, '_aramis_med_reviewed_by', true) ?: (aramis_get_option('medical_deputy_name') ?: 'دکتر مریم توانای فرهی');
+            $reviewed_at = get_post_meta($post_id, '_aramis_med_reviewed_at', true) ?: get_post_modified_time('c', true, $post_id);
             $article_schema = [
                 '@context'         => 'https://schema.org',
-                '@type'            => 'NewsArticle',
+                '@type'            => ['NewsArticle', 'MedicalWebPage'],
                 'headline'         => $title,
                 'description'      => $desc,
                 'image'            => $discover_img ? [$discover_img] : [],
                 'datePublished'    => get_post_time('c', true, $post_id),
                 'dateModified'     => get_post_modified_time('c', true, $post_id),
+                'lastReviewed'     => $reviewed_at,
                 'inLanguage'       => 'fa-IR',
                 'mainEntityOfPage' => ['@type' => 'WebPage', '@id' => $url],
                 'author'           => ['@type' => 'Organization', 'name' => $brand, 'url' => home_url('/')],
+                'reviewedBy'       => [
+                    '@type'    => 'Physician',
+                    'name'     => $deputy_name,
+                    'jobTitle' => 'معاون درمان مرکز خدمات پزشکی و پرستاری در منزل آرامیس',
+                ],
                 'publisher'        => [
                     '@type' => 'Organization',
                     'name'  => $brand,
