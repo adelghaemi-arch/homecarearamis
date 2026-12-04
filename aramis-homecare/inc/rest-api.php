@@ -58,14 +58,12 @@ add_action('rest_api_init', function () {
         'callback'            => function () {
             return rest_ensure_response([
                 'theme'          => 'aramis-homecare',
-                'version'        => defined('ARAMIS_THEME_VERSION') ? ARAMIS_THEME_VERSION : '2.1.0',
+                'version'        => defined('ARAMIS_THEME_VERSION') ? ARAMIS_THEME_VERSION : '2.2.0',
                 'release_date'   => '2026-11-29',
                 'latest_changes' => [
+                    'افزودن تب مجزا «🔑 API و معاونت درمان» در تنظیمات آرامیس همراه با مستند کامل کپی‌پذیر اتصال برای هوش‌های مصنوعی',
                     'افزودن اندپوینت عمومی بررسی نسخه پوسته (/wp-json/aramis/v1/version)',
-                    'افزودن فایل CHANGELOG.md و سیستم نسخه‌گذاری منظم قالب',
                     'تکمیل E-E-A-T و گراف دانش (دکتر علی‌اکبر تسویه‌چی، دکتر مریم توانای فرهی با لینک maryamfarahi.ir و مهندس عادل قائمی)',
-                    'افزودن نقش معاون درمان، وضعیت «ارسال به معاونت درمان» و داشبورد اختصاصی بررسی مطالب + لیدها',
-                    'افزودن API امن آرامیس (/wp-json/aramis/v1/) با کلید API و جدول سوابق فراخوانی',
                 ],
             ]);
         },
