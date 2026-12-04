@@ -51,19 +51,24 @@ function aramis_api_permission_check(WP_REST_Request $request) {
 }
 
 add_action('rest_api_init', function () {
-    // 0. Public GET /wp-json/aramis/v1/version — No API Key required
+    // 0. Public GET /wp-json/aramis/v1/version — No API Key required, but respects Master API Kill-Switch
     register_rest_route('aramis/v1', '/version', [
         'methods'             => 'GET',
-        'permission_callback' => '__return_true',
+        'permission_callback' => function () {
+            if (!(int) aramis_get_option('aramis_api_enabled')) {
+                return new WP_Error('aramis_api_disabled', 'Aramis API is disabled.', ['status' => 403]);
+            }
+            return true;
+        },
         'callback'            => function () {
             return rest_ensure_response([
                 'theme'          => 'aramis-homecare',
-                'version'        => defined('ARAMIS_THEME_VERSION') ? ARAMIS_THEME_VERSION : '2.2.0',
+                'version'        => defined('ARAMIS_THEME_VERSION') ? ARAMIS_THEME_VERSION : '2.3.0',
                 'release_date'   => '2026-11-29',
                 'latest_changes' => [
-                    'افزودن تب مجزا «🔑 API و معاونت درمان» در تنظیمات آرامیس همراه با مستند کامل کپی‌پذیر اتصال برای هوش‌های مصنوعی',
-                    'افزودن اندپوینت عمومی بررسی نسخه پوسته (/wp-json/aramis/v1/version)',
-                    'تکمیل E-E-A-T و گراف دانش (دکتر علی‌اکبر تسویه‌چی، دکتر مریم توانای فرهی با لینک maryamfarahi.ir و مهندس عادل قائمی)',
+                    'تبدیل کلید فعال‌سازی API به کلید قطع کامل (Master Kill-Switch): در حالت خاموش هیچ اندپوینتی (حتی /version) در دسترس نیست',
+                    'افزودن تب مجزا «🔑 API و معاونت درمان» در تنظیمات آرامیس همراه با مستند کامل کپی‌پذیر اتصال',
+                    'تکمیل E-E-A-T و گراف دانش (دکتر علی‌اکبر تسویه‌چی، دکتر مریم توانای فرهی و مهندس عادل قائمی)',
                 ],
             ]);
         },
