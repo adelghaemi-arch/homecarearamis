@@ -106,6 +106,29 @@ add_action('admin_post_aramis_export_content_zip', function () {
             }
         }
 
+        // Also package all inline images inside post_content from wp-content/uploads/
+        $inline_map = [];
+        $upload_dir = wp_upload_dir();
+        $base_url   = trailingslashit($upload_dir['baseurl']);
+        $base_dir   = trailingslashit($upload_dir['basedir']);
+        if (preg_match_all('/<img[^>]+src=["\']([^"\']+)["\']/i', $p->post_content, $m)) {
+            foreach (array_unique($m[1]) as $img_url) {
+                $decoded_url = rawurldecode($img_url);
+                $pos = strpos($decoded_url, '/wp-content/uploads/');
+                if ($pos !== false) {
+                    $rel_upload = ltrim(substr($decoded_url, $pos + strlen('/wp-content/uploads/')), '/');
+                    $local_file = $base_dir . $rel_upload;
+                    if (file_exists($local_file) && is_file($local_file)) {
+                        $zip_key = 'inline_images/' . substr(md5($rel_upload), 0, 10) . '-' . basename($local_file);
+                        if ($zip->locateName($zip_key) === false) {
+                            $zip->addFile($local_file, $zip_key);
+                        }
+                        $inline_map[$img_url] = $zip_key;
+                    }
+                }
+            }
+        }
+
         $cats = ($p->post_type === 'post') ? wp_get_post_terms($p->ID, 'category', ['fields' => 'names']) : [];
         $tags = ($p->post_type === 'post') ? wp_get_post_terms($p->ID, 'post_tag', ['fields' => 'names']) : [];
 
@@ -121,6 +144,7 @@ add_action('admin_post_aramis_export_content_zip', function () {
             'tags'           => is_array($tags) ? $tags : [],
             'meta'           => $seo_meta,
             'thumbnail_file' => $thumb_rel,
+            'inline_images'  => $inline_map,
         ];
     }
 
@@ -294,6 +318,55 @@ add_action('admin_post_aramis_import_content_zip', function () {
                         $images++;
                     }
                 }
+            }
+        }
+        // Restore inline images inside post_content (deduplicated by filename) & rewrite URLs
+        if (!empty($item['inline_images']) && is_array($item['inline_images'])) {
+            $updated_content = (string) ($item['post_content'] ?? '');
+            $changed_content = false;
+            foreach ($item['inline_images'] as $orig_url => $zip_key) {
+                $img_bytes = $zip->getFromName($zip_key);
+                if ($img_bytes === false) {
+                    continue;
+                }
+                $clean_name = preg_replace('/^[a-f0-9]{10}-/', '', basename($zip_key));
+                // Check if an attachment with this exact filename already exists to avoid duplicates
+                $existing_att = get_posts([
+                    'post_type'      => 'attachment',
+                    'post_status'    => 'inherit',
+                    'posts_per_page' => 1,
+                    'meta_query'     => [
+                        ['key' => '_wp_attached_file', 'value' => $clean_name, 'compare' => 'LIKE'],
+                    ],
+                ]);
+                $new_url = '';
+                if (!empty($existing_att)) {
+                    $new_url = wp_get_attachment_url($existing_att[0]->ID);
+                } else {
+                    $upload = wp_upload_bits($clean_name, null, $img_bytes);
+                    if (empty($upload['error']) && !empty($upload['file'])) {
+                        $filetype  = wp_check_filetype($upload['file']);
+                        $attach_id = wp_insert_attachment([
+                            'post_mime_type' => $filetype['type'] ?: 'image/jpeg',
+                            'post_title'     => sanitize_file_name(pathinfo($clean_name, PATHINFO_FILENAME)),
+                            'post_content'   => '',
+                            'post_status'    => 'inherit',
+                        ], $upload['file'], $pid);
+                        if (!is_wp_error($attach_id) && $attach_id > 0) {
+                            $attach_meta = wp_generate_attachment_metadata($attach_id, $upload['file']);
+                            wp_update_attachment_metadata($attach_id, $attach_meta);
+                            $new_url = $upload['url'];
+                            $images++;
+                        }
+                    }
+                }
+                if ($new_url && $new_url !== $orig_url) {
+                    $updated_content = str_replace($orig_url, $new_url, $updated_content);
+                    $changed_content = true;
+                }
+            }
+            if ($changed_content) {
+                wp_update_post(['ID' => $pid, 'post_content' => $updated_content]);
             }
         }
     }

@@ -63,12 +63,12 @@ add_action('rest_api_init', function () {
         'callback'            => function () {
             return rest_ensure_response([
                 'theme'          => 'aramis-homecare',
-                'version'        => defined('ARAMIS_THEME_VERSION') ? ARAMIS_THEME_VERSION : '2.6.1',
+                'version'        => defined('ARAMIS_THEME_VERSION') ? ARAMIS_THEME_VERSION : '2.7.0',
                 'release_date'   => '2026-11-29',
                 'latest_changes' => [
-                    'افزودن تب ۹ «📦 پشتیبان‌گیری و انتقال» در تنظیمات آرامیس',
-                    'خروجی و ورود کامل تمام تنظیمات قالب به فرمت JSON',
-                    'خروجی و ورود پکیج کامل ZIP شامل مقالات، برگه‌های محله، تصاویر شاخص، دسته‌ها، تگ‌ها و متای سئو/GEO/معاونت درمان با تشخیص تکراری‌ها (Skip / Overwrite / Duplicate)',
+                    'پشتیبانی کامل از خروجی و بازگردانی تمام تصاویر داخل متن مقالات (Inline Images) در پکیج ZIP همراه با تشخیص فایل تکراری و بازنویسی خودکار آدرس تصاویر',
+                    'ثبت خودکار تاریخچه دوره مسئولیت معاونان درمان با تاریخ شمسی در تب ۸',
+                    'خروجی و ورود کامل تنظیمات (JSON) و پکیج محتوا (ZIP)',
                 ],
             ]);
         },
