@@ -341,7 +341,7 @@ function aramis_render_medical_review_badge($post_id) {
     <aside class="aramis-med-review-box" style="margin:24px 0;padding:18px 20px;background:#f0f9f9;border:1px solid #bce0e2;border-right:4px solid #0b6e75;border-radius:14px">
       <div style="font-weight:800;color:#074e53;font-size:.98rem;margin-bottom:6px">🩺 تایید و بازبینی علمی (استاندارد بالینی آرامیس)</div>
       <div style="font-size:.9rem;color:#2c3e45;line-height:1.85">
-        این مطلب از نظر علمی و بالینی توسط <strong><?php echo esc_html($deputy_name); ?></strong> (معاون درمان مرکز خدمات پزشکی و پرستاری در منزل آرامیس) زیر نظر <strong><?php echo esc_html($director_name); ?></strong> (صاحب امتیاز و مسئول فنی مجموعه) بازبینی و تایید شده است.
+        این مطلب از نظر علمی و بالینی توسط <a href="https://maryamfarahi.ir" target="_blank" rel="noopener" style="color:#074e53;font-weight:800;border-bottom:1px dashed #0b6e75;"><?php echo esc_html($deputy_name); ?></a> (معاون درمان مرکز خدمات پزشکی و پرستاری در منزل آرامیس) زیر نظر <strong><?php echo esc_html($director_name); ?></strong> (صاحب امتیاز و مسئول فنی مجموعه) بازبینی و تایید شده است.
         <span style="display:inline-block;margin-right:8px;color:#5a6b73;font-size:.82rem">آخرین بازبینی: <?php echo esc_html($display_date); ?></span>
       </div>
     </aside>

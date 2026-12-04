@@ -672,6 +672,8 @@ add_action('wp_head', function () {
                     '@type'    => 'Physician',
                     'name'     => $deputy_name,
                     'jobTitle' => 'معاون درمان مرکز خدمات پزشکی و پرستاری در منزل آرامیس',
+                    'url'      => 'https://maryamfarahi.ir',
+                    'sameAs'   => ['https://maryamfarahi.ir'],
                 ],
                 'publisher'        => [
                     '@type' => 'Organization',
