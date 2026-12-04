@@ -1,5 +1,10 @@
 # تاریخچه نسخه‌های قالب آرامیس (`aramis-homecare`)
 
+## نسخه 2.4.0 — ۱۴۰۵/۰۹/۰۸ (2026-11-29)
+- ریدایرکت خودکار ۳۰۱ برگه‌های تکراری (`/home-icu/` ⟶ `/smart-home-icu-tehran/` و `/home-lab-tests/` ⟶ `/home-lab-tests-north-west-tehran/`) برای رفع کامل Cannibalization
+- اصلاح خودکار اسلاگ خراب برگه مشاوره روانشناسی به `/psychology-consultation/` همراه با ریدایرکت ۳۰۱ از آدرس قدیمی
+- افزودن خودکار هدر `X-Robots-Tag: noindex, follow` روی برگه نظرسنجی خدمات
+
 ## نسخه 2.3.1 — ۱۴۰۵/۰۹/۰۸ (2026-11-29)
 - رفع باگ ذخیره نشدن تیک `aramis_api_enabled` و `aramis_api_key` در `aramis_sanitize_options()`
 - حذف بلوک تکراری از تب ۷ برای فعال شدن کامل دکمه «تولید کلید امن» در تب ۸ («🔑 API و معاونت درمان»)

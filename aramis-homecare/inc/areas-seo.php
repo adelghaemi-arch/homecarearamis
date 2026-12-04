@@ -686,6 +686,45 @@ add_action('wp_head', function () {
     }
 }, 0);
 
+// Automatic 301 Redirects & SEO Cleanup (Cannibalization + Broken Psychology Slug + Survey Noindex)
+add_action('template_redirect', function () {
+    $req_path = trim((string) wp_parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH), '/');
+    $decoded  = urldecode($req_path);
+
+    $redirects = [
+        'home-icu'                                     => home_url('/smart-home-icu-tehran/'),
+        'home-lab-tests'                               => home_url('/home-lab-tests-north-west-tehran/'),
+        'https-homecarearamis-com-psychology-consultation' => home_url('/psychology-consultation/'),
+    ];
+    if (isset($redirects[$req_path])) {
+        // If psychology page still has the broken slug, fix it in DB automatically once
+        if ($req_path === 'https-homecarearamis-com-psychology-consultation') {
+            $psy = get_page_by_path('https-homecarearamis-com-psychology-consultation');
+            if ($psy) {
+                wp_update_post(['ID' => $psy->ID, 'post_name' => 'psychology-consultation']);
+            }
+        }
+        wp_redirect($redirects[$req_path], 301);
+        exit;
+    }
+
+    // Add noindex header on survey page
+    if (strpos($decoded, 'ثبت-نظر-سنجی') !== false) {
+        header('X-Robots-Tag: noindex, follow', true);
+    }
+}, 0);
+
+// Auto-fix broken psychology slug once on theme load
+add_action('init', function () {
+    if (!get_option('aramis_fixed_psy_slug_240')) {
+        $psy = get_page_by_path('https-homecarearamis-com-psychology-consultation');
+        if ($psy) {
+            wp_update_post(['ID' => $psy->ID, 'post_name' => 'psychology-consultation']);
+        }
+        update_option('aramis_fixed_psy_slug_240', 1, false);
+    }
+}, 20);
+
 add_action('template_redirect', function () {
     $req_path = trim((string) wp_parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH), '/');
     if ($req_path !== 'news-sitemap.xml') {

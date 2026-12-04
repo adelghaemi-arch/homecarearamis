@@ -63,12 +63,12 @@ add_action('rest_api_init', function () {
         'callback'            => function () {
             return rest_ensure_response([
                 'theme'          => 'aramis-homecare',
-                'version'        => defined('ARAMIS_THEME_VERSION') ? ARAMIS_THEME_VERSION : '2.3.1',
+                'version'        => defined('ARAMIS_THEME_VERSION') ? ARAMIS_THEME_VERSION : '2.4.0',
                 'release_date'   => '2026-11-29',
                 'latest_changes' => [
-                    'تبدیل کلید فعال‌سازی API به کلید قطع کامل (Master Kill-Switch): در حالت خاموش هیچ اندپوینتی (حتی /version) در دسترس نیست',
-                    'افزودن تب مجزا «🔑 API و معاونت درمان» در تنظیمات آرامیس همراه با مستند کامل کپی‌پذیر اتصال',
-                    'تکمیل E-E-A-T و گراف دانش (دکتر علی‌اکبر تسویه‌چی، دکتر مریم توانای فرهی و مهندس عادل قائمی)',
+                    'ریدایرکت خودکار ۳۰۱ برگه‌های تکراری (/home-icu/ و /home-lab-tests/) برای رفع تداخل کلیدواژه (Cannibalization)',
+                    'اصلاح خودکار اسلاگ خراب برگه مشاوره روانشناسی به /psychology-consultation/ همراه با ریدایرکت ۳۰۱',
+                    'افزودن خودکار X-Robots-Tag: noindex, follow روی برگه نظرسنجی',
                 ],
             ]);
         },
