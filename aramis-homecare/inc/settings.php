@@ -169,6 +169,11 @@ function aramis_render_settings_page(): void {
         </div>
         <span style="background:rgba(255,255,255,0.16); padding:6px 14px; border-radius:999px; font-size:0.8rem;">نسخه <?php echo esc_html(ARAMIS_THEME_VERSION); ?></span>
       </div>
+      <?php if (!empty($_GET['aramis_msg'])) : ?>
+        <div class="notice notice-success is-dismissible" style="margin:14px 0;padding:10px 14px;font-weight:700;">
+          <?php echo esc_html(wp_unslash($_GET['aramis_msg'])); ?>
+        </div>
+      <?php endif; ?>
 
       <form method="post" action="options.php">
         <?php settings_fields('aramis_settings_group'); ?>
@@ -183,6 +188,7 @@ function aramis_render_settings_page(): void {
             <button type="button" class="aramis-tab-btn" data-tab="enamad">🛡 اینماد و فوتر</button>
             <button type="button" class="aramis-tab-btn" data-tab="codes">💻 CSS / JS و کدها</button>
             <button type="button" class="aramis-tab-btn" data-tab="api-med">🔑 API و معاونت درمان</button>
+            <button type="button" class="aramis-tab-btn" data-tab="backup">📦 پشتیبان‌گیری و انتقال</button>
           </aside>
 
           <div class="aramis-admin-panels">
@@ -429,12 +435,64 @@ function aramis_render_settings_page(): void {
               </div>
             </div>
 
+            <!-- Tab 9: Backup, JSON Settings & ZIP Content Export/Import -->
+            <div class="aramis-panel" id="panel-backup">
+              <h2>📦 پشتیبان‌گیری، خروجی و ورود (JSON تنظیمات + ZIP مقالات و تصاویر)</h2>
+
+              <div class="aramis-field-row" style="background:#f2fafa;border:1px solid #cce6e8;border-radius:12px;padding:16px;margin-bottom:18px;">
+                <label style="color:#074e53;font-weight:800;">۱. خروجی و ورود تمام تنظیمات قالب (فرمت JSON)</label>
+                <p style="font-size:12.5px;color:#52667a;margin:6px 0 12px;">شامل تمام تنظیمات برند، رنگ‌ها، فونت‌ها، بخش‌ها، نقشه، کاوه‌نگار، اینماد، کدهای سفارشی، API و حاکمیت بالینی.</p>
+                <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
+                  <button type="submit" form="aramisExportSettingsForm" class="button button-primary">⬇️ دانلود خروجی JSON تنظیمات</button>
+                  <input type="file" form="aramisImportSettingsForm" name="settings_json" accept=".json" required style="max-width:260px;" />
+                  <button type="submit" form="aramisImportSettingsForm" class="button button-secondary">⬆️ ورود تنظیمات از JSON</button>
+                </div>
+              </div>
+
+              <div class="aramis-field-row" style="background:#f9f8ff;border:1px solid #dcd6f7;border-radius:12px;padding:16px;">
+                <label style="color:#3d2c8d;font-weight:800;">۲. خروجی و ورود کامل مقالات، برگه‌های محله، تصاویر شاخص و جزئیات سئو/GEO (پکیج ZIP)</label>
+                <p style="font-size:12.5px;color:#52667a;margin:6px 0 12px;">تمام مقالات + برگه‌های مناطق تهران + تصاویر شاخص + دسته‌بندی‌ها + برچسب‌ها + متای سئو (Yoast/RankMath) + سوابق تایید معاونت درمان به‌صورت یک فایل ZIP.</p>
+                <div style="margin-bottom:14px;">
+                  <button type="submit" form="aramisExportZipForm" class="button button-primary">⬇️ دانلود پکیج کامل ZIP مقالات و تصاویر</button>
+                </div>
+                <hr style="border:none;border-top:1px solid #e4e2f2;margin:14px 0;">
+                <label style="font-size:13px;font-weight:700;display:block;margin-bottom:8px;">ورود پکیج ZIP و تعیین تکلیف موارد تکراری (تشخیص خودکار بر اساس اسلاگ):</label>
+                <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;font-size:12.5px;">
+                  <label><input type="radio" form="aramisImportZipForm" name="duplicate_mode" value="skip" checked /> <strong>رد کردن تکراری‌ها (Skip):</strong> فقط موارد جدید اضافه شوند و مقالات فعلی سایت دست‌نخورده بمانند.</label>
+                  <label><input type="radio" form="aramisImportZipForm" name="duplicate_mode" value="overwrite" /> <strong>جایگزینی کامل تکراری‌ها (Overwrite):</strong> متن، متای سئو/GEO، سوابق تایید و تصویر موارد تکراری با فایل ZIP بروزرسانی شود.</label>
+                  <label><input type="radio" form="aramisImportZipForm" name="duplicate_mode" value="duplicate" /> <strong>ساخت نسخه جدید (Duplicate):</strong> برای موارد تکراری یک نسخه جدید با اسلاگ جدید (<code>-copy</code>) ساخته شود.</label>
+                </div>
+                <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+                  <input type="file" form="aramisImportZipForm" name="content_zip" accept=".zip" required style="max-width:280px;" />
+                  <button type="submit" form="aramisImportZipForm" class="button button-secondary">⬆️ ورود پکیج ZIP مقالات و تصاویر</button>
+                </div>
+              </div>
+            </div>
+
             <div class="aramis-save-bar">
               <span style="font-size:0.82rem; color:#52667a;">تمام تغییرات بلافاصله پس از ذخیره روی سایت اعمال می‌شوند.</span>
               <?php submit_button('ذخیره تمام تنظیمات', 'primary large', 'submit', false); ?>
             </div>
           </div>
         </div>
+      </form>
+
+      <!-- Standalone Export/Import Forms (HTML5 form="" target) -->
+      <form id="aramisExportSettingsForm" method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" style="display:none;">
+        <input type="hidden" name="action" value="aramis_export_settings" />
+        <?php wp_nonce_field('aramis_backup_action'); ?>
+      </form>
+      <form id="aramisImportSettingsForm" method="post" enctype="multipart/form-data" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" style="display:none;">
+        <input type="hidden" name="action" value="aramis_import_settings" />
+        <?php wp_nonce_field('aramis_backup_action'); ?>
+      </form>
+      <form id="aramisExportZipForm" method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" style="display:none;">
+        <input type="hidden" name="action" value="aramis_export_content_zip" />
+        <?php wp_nonce_field('aramis_backup_action'); ?>
+      </form>
+      <form id="aramisImportZipForm" method="post" enctype="multipart/form-data" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" style="display:none;">
+        <input type="hidden" name="action" value="aramis_import_content_zip" />
+        <?php wp_nonce_field('aramis_backup_action'); ?>
       </form>
     </div>
     <?php
