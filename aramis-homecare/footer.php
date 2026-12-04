@@ -19,6 +19,11 @@ $areas    = get_posts(['post_type' => 'aramis_area', 'posts_per_page' => 6, 'pos
         <h3><?php echo esc_html($brand); ?></h3>
         <p style="font-size:0.88rem; color:#5eead4; font-weight:700; margin-bottom:6px;"><?php echo esc_html($slogan); ?></p>
         <p style="font-size:0.86rem;">📍 <?php echo esc_html($address); ?></p>
+        <?php $enamad = aramis_get_option('enamad_code'); if ($enamad) : ?>
+          <div class="enamad-box" style="margin-top:14px; background:#fff; padding:8px; border-radius:10px; display:inline-block;">
+            <?php echo $enamad; ?>
+          </div>
+        <?php endif; ?>
       </div>
       <div>
         <h3>خدمات</h3>
@@ -36,11 +41,6 @@ $areas    = get_posts(['post_type' => 'aramis_area', 'posts_per_page' => 6, 'pos
             <li><a href="<?php echo esc_url(get_permalink($a)); ?>"><?php echo esc_html($a->post_title); ?></a></li>
           <?php endforeach; ?>
         </ul>
-        <?php $enamad = aramis_get_option('enamad_code'); if ($enamad) : ?>
-          <div class="enamad-box" style="margin-top:14px; background:#fff; padding:8px; border-radius:10px; display:inline-block;">
-            <?php echo $enamad; ?>
-          </div>
-        <?php endif; ?>
       </div>
     </div>
     <div style="border-top:1px solid rgba(255,255,255,0.1); padding-top:16px; font-size:0.8rem; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
