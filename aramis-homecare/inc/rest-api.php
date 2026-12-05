@@ -63,12 +63,11 @@ add_action('rest_api_init', function () {
         'callback'            => function () {
             return rest_ensure_response([
                 'theme'          => 'aramis-homecare',
-                'version'        => defined('ARAMIS_THEME_VERSION') ? ARAMIS_THEME_VERSION : '2.8.1',
+                'version'        => defined('ARAMIS_THEME_VERSION') ? ARAMIS_THEME_VERSION : '2.9.0',
                 'release_date'   => '2026-11-29',
                 'latest_changes' => [
-                    'پشتیبانی کامل از خروجی و بازگردانی تمام تصاویر داخل متن مقالات (Inline Images) در پکیج ZIP همراه با تشخیص فایل تکراری و بازنویسی خودکار آدرس تصاویر',
-                    'ثبت خودکار تاریخچه دوره مسئولیت معاونان درمان با تاریخ شمسی در تب ۸',
-                    'خروجی و ورود کامل تنظیمات (JSON) و پکیج محتوا (ZIP)',
+                    'بازطراحی موبایل‌محور داشبورد معاونت درمان (/?aramis_medical_dashboard=1) با هدر و منوی کشویی، نوار پایین ۴تایی، دکمه‌های بزرگ/کوچک کردن فونت (A-/A/A+)، مهار ۱۰۰٪ تصاویر و جداول بدون بیرون‌زدگی',
+                    'اصلاح دکمه لغو درخواست در صفحه جزئیات لید',
                 ],
             ]);
         },

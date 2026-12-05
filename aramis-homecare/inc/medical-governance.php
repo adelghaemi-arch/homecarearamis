@@ -232,6 +232,7 @@ add_action('template_redirect', function () {
     }
 
     $current_post = $view_id ? get_post($view_id) : (!empty($active_list) ? $active_list[0] : null);
+    $has_explicit_view = $view_id > 0;
 
     header('Content-Type: text/html; charset=utf-8');
     header('X-Robots-Tag: noindex, nofollow', true);
@@ -240,47 +241,82 @@ add_action('template_redirect', function () {
     <html lang="fa" dir="rtl">
     <head>
       <meta charset="UTF-8">
-      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
       <meta name="robots" content="noindex, nofollow">
       <title>داشبورد معاونت درمان آرامیس — <?php echo esc_html($deputy_name); ?></title>
       <link rel="stylesheet" href="<?php echo esc_url(get_template_directory_uri() . '/assets/fonts/vazirmatn.css'); ?>">
       <style>
-        *{box-sizing:border-box}
-        body{margin:0;font-family:'Vazirmatn',Tahoma,sans-serif;background:#f3f7f8;color:#142329;line-height:1.8}
-        .layout{display:grid;grid-template-columns:280px 1fr;min-height:100vh}
-        .sidebar{background:#0b3a40;color:#fff;padding:22px 18px;display:flex;flex-direction:column;gap:14px}
-        .brand{border-bottom:1px solid rgba(255,255,255,.15);padding-bottom:14px}
-        .brand h1{margin:0 0 4px;font-size:1.05rem;color:#fff}
-        .brand p{margin:0;font-size:.82rem;color:#bfe7e7}
-        .nav-link{display:flex;align-items:center;justify-content:space-between;padding:11px 14px;border-radius:12px;color:#e6f4f4;text-decoration:none;font-size:.9rem;font-weight:600;transition:.15s}
-        .nav-link:hover,.nav-link.active{background:rgba(255,255,255,.14);color:#fff}
-        .nav-link.leads-btn{background:#0b6e75;border:1px solid rgba(255,255,255,.25);margin-top:8px}
-        .badge{background:#e67e22;color:#fff;padding:2px 8px;border-radius:999px;font-size:.78rem;font-weight:700}
+        *,*::before,*::after{box-sizing:border-box}
+        html,body{margin:0;padding:0;overflow-x:hidden;font-family:'Vazirmatn',Tahoma,sans-serif;background:#f3f7f8;color:#142329;line-height:1.85}
+        .layout{display:grid;grid-template-columns:270px 1fr;min-height:100vh}
+        .sidebar{background:#0b3a40;color:#fff;padding:20px 16px;display:flex;flex-direction:column;gap:10px}
+        .brand{border-bottom:1px solid rgba(255,255,255,.15);padding-bottom:12px}
+        .brand h1{margin:0 0 4px;font-size:1.02rem;color:#fff}
+        .brand p{margin:0;font-size:.8rem;color:#bfe7e7}
+        .nav-link{display:flex;align-items:center;justify-content:space-between;padding:11px 13px;border-radius:12px;color:#e6f4f4;text-decoration:none;font-size:.88rem;font-weight:600;transition:.15s}
+        .nav-link:hover,.nav-link.active{background:rgba(255,255,255,.15);color:#fff}
+        .nav-link.leads-btn{background:#0b6e75;border:1px solid rgba(255,255,255,.25);margin-top:6px}
+        .badge{background:#e67e22;color:#fff;padding:2px 8px;border-radius:999px;font-size:.76rem;font-weight:700}
         .badge.ok{background:#1e8449}
-        .main{padding:24px;display:grid;grid-template-columns:320px 1fr;gap:20px;align-items:start}
-        .card{background:#fff;border:1px solid #d9e6ea;border-radius:16px;padding:18px;box-shadow:0 6px 20px rgba(11,58,64,.05)}
-        .flash{grid-column:1/-1;background:#e8f8f0;border:1px solid #8ad4ad;color:#145a32;padding:12px 16px;border-radius:12px;font-weight:700}
+        .mob-header{display:none;position:sticky;top:0;z-index:50;background:#0b3a40;color:#fff;padding:12px 14px;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+        .mob-header h2{margin:0;font-size:.95rem;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .mob-menu-btn{background:rgba(255,255,255,.15);border:none;color:#fff;border-radius:10px;padding:7px 11px;font-family:inherit;font-weight:700;font-size:.86rem;cursor:pointer}
+        .mob-drawer-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:90}
+        .mob-drawer-bg.open{display:block}
+        .main{padding:20px;display:grid;grid-template-columns:310px 1fr;gap:18px;align-items:start;min-width:0}
+        .card{background:#fff;border:1px solid #d9e6ea;border-radius:16px;padding:16px;box-shadow:0 6px 20px rgba(11,58,64,.05);min-width:0;max-width:100%;overflow:hidden}
+        .flash{grid-column:1/-1;background:#e8f8f0;border:1px solid #8ad4ad;color:#145a32;padding:12px 14px;border-radius:12px;font-weight:700;font-size:.9rem}
         .list-item{display:block;padding:12px;border:1px solid #e4eef1;border-radius:12px;margin-bottom:10px;text-decoration:none;color:inherit;transition:.15s}
         .list-item:hover,.list-item.selected{border-color:#0b6e75;background:#f0f9f9}
-        .list-item h3{margin:0 0 4px;font-size:.93rem;color:#0b3a40}
-        .meta{font-size:.78rem;color:#5a6b73}
-        .slug-warn{background:#fff3cd;border:1px solid #f0c36d;color:#7a4f01;padding:8px 12px;border-radius:10px;font-size:.82rem;margin:10px 0}
+        .list-item h3{margin:0 0 4px;font-size:.93rem;color:#0b3a40;line-height:1.55}
+        .meta{font-size:.78rem;color:#5a6b73;word-break:break-word}
+        .reader-toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #e4eef1}
+        .zoom-group{display:inline-flex;align-items:center;gap:6px;background:#f0f6f7;padding:4px 8px;border-radius:10px}
+        .zoom-btn{border:1px solid #cbd9de;background:#fff;color:#0b3a40;border-radius:8px;padding:4px 10px;font-family:inherit;font-weight:800;font-size:.82rem;cursor:pointer}
+        .back-list-btn{display:none;background:#e6f4f4;color:#074e53;text-decoration:none;padding:6px 12px;border-radius:9px;font-size:.82rem;font-weight:700}
+        .slug-warn{background:#fff3cd;border:1px solid #f0c36d;color:#7a4f01;padding:8px 12px;border-radius:10px;font-size:.82rem;margin:10px 0;word-break:break-word}
         .reject-box{background:#fdecea;border:1px solid #f5b7b1;color:#78281f;padding:10px 14px;border-radius:10px;font-size:.86rem;margin:10px 0}
-        .preview-body{border-top:1px solid #e4eef1;margin-top:14px;padding-top:14px;max-height:480px;overflow-y:auto;font-size:.95rem}
-        .preview-body img{max-width:100%;height:auto;border-radius:10px}
+        .preview-body{border-top:1px solid #e4eef1;margin-top:12px;padding-top:12px;font-size:1rem;line-height:2;overflow-wrap:break-word;word-wrap:break-word;max-width:100%}
+        .preview-body img,.preview-body figure,.preview-body video,.preview-body iframe{max-width:100% !important;width:auto !important;height:auto !important;border-radius:10px;display:block;margin:10px auto}
+        .preview-body table{display:block;max-width:100%;overflow-x:auto;border-collapse:collapse}
+        .preview-body a{color:#0b6e75;font-weight:700;word-break:break-word}
         .actions{margin-top:18px;border-top:2px solid #e4eef1;padding-top:16px;display:flex;flex-direction:column;gap:12px}
         textarea{width:100%;padding:10px 12px;border:1px solid #cbd9de;border-radius:10px;font-family:inherit;font-size:.9rem;min-height:76px}
         .btn-row{display:flex;gap:10px;flex-wrap:wrap}
-        .btn{border:none;border-radius:10px;padding:11px 18px;font-family:inherit;font-weight:700;cursor:pointer;font-size:.92rem}
-        .btn-approve{background:#1e8449;color:#fff}
-        .btn-reject{background:#c0392b;color:#fff}
-        .btn-outline{background:#fff;border:1px solid #0b6e75;color:#0b6e75;text-decoration:none;display:inline-flex;align-items:center}
-        @media(max-width:980px){.layout{grid-template-columns:1fr}.main{grid-template-columns:1fr}}
+        .btn{border:none;border-radius:11px;padding:12px 16px;font-family:inherit;font-weight:700;cursor:pointer;font-size:.92rem;text-align:center}
+        .btn-approve{background:#1e8449;color:#fff;flex:1 1 180px}
+        .btn-reject{background:#c0392b;color:#fff;flex:1 1 180px}
+        .btn-outline{background:#fff;border:1px solid #0b6e75;color:#0b6e75;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;flex:1 1 140px}
+        .mob-bottom-nav{display:none;position:fixed;bottom:0;left:0;right:0;z-index:60;background:#fff;border-top:1px solid #d9e6ea;padding:6px 4px;justify-content:space-around;box-shadow:0 -4px 14px rgba(0,0,0,.06)}
+        .mob-bottom-nav a{display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;color:#5a6b73;font-size:.72rem;font-weight:700;padding:4px 6px;border-radius:8px}
+        .mob-bottom-nav a.active{color:#0b6e75;background:#eef8f8}
+        @media(max-width:980px){
+          body{padding-bottom:68px}
+          .layout{grid-template-columns:1fr}
+          .mob-header{display:flex}
+          .mob-bottom-nav{display:flex}
+          .sidebar{position:fixed;top:0;right:-290px;bottom:0;width:270px;z-index:100;transition:right .22s ease;overflow-y:auto}
+          .sidebar.open{right:0}
+          .main{grid-template-columns:1fr;padding:12px;gap:12px}
+          .back-list-btn{display:inline-flex}
+          <?php if ($has_explicit_view) : ?>
+          .list-col{display:none}
+          <?php else : ?>
+          .reader-col{display:none}
+          <?php endif; ?>
+        }
       </style>
     </head>
     <body>
+      <header class="mob-header">
+        <button type="button" class="mob-menu-btn" onclick="document.getElementById('medSidebar').classList.add('open');document.getElementById('medDrawerBg').classList.add('open');">☰ منو</button>
+        <h2>🩺 معاونت درمان — <?php echo esc_html($deputy_name); ?></h2>
+        <a href="<?php echo esc_url(home_url('/?aramis_leads_list=1')); ?>" style="color:#bfe7e7;text-decoration:none;font-size:.8rem;font-weight:700">📋 لیدها</a>
+      </header>
+      <div id="medDrawerBg" class="mob-drawer-bg" onclick="document.getElementById('medSidebar').classList.remove('open');this.classList.remove('open');"></div>
+
       <div class="layout">
-        <aside class="sidebar">
+        <aside id="medSidebar" class="sidebar">
           <div class="brand">
             <h1>🩺 داشبورد معاونت درمان</h1>
             <p><?php echo esc_html($deputy_name); ?></p>
@@ -311,7 +347,7 @@ add_action('template_redirect', function () {
             <div class="flash"><?php echo $flash_msg; ?></div>
           <?php endif; ?>
 
-          <section class="card">
+          <section class="card list-col">
             <h2 style="margin:0 0 12px;font-size:1rem">فهرست مطالب (<?php echo count($active_list); ?>)</h2>
             <?php if (empty($active_list)) : ?>
               <p class="meta">در این بخش مطلبی وجود ندارد.</p>
@@ -325,14 +361,23 @@ add_action('template_redirect', function () {
             <?php endif; ?>
           </section>
 
-          <section class="card">
+          <section class="card reader-col">
             <?php if ($current_post) :
               $slug_decoded = urldecode($current_post->post_name);
               $is_ascii_slug = (bool) preg_match('/^[a-z0-9\-]+$/', $slug_decoded);
               $prev_note = get_post_meta($current_post->ID, '_aramis_med_reject_note', true);
               $rev_by    = get_post_meta($current_post->ID, '_aramis_med_reviewed_by', true);
             ?>
-              <h2 style="margin:0 0 6px;font-size:1.2rem;color:#0b3a40"><?php echo esc_html($current_post->post_title); ?></h2>
+              <div class="reader-toolbar">
+                <a class="back-list-btn" href="<?php echo esc_url(home_url('/?aramis_medical_dashboard=1&tab=' . $tab)); ?>">→ بازگشت به فهرست</a>
+                <div class="zoom-group" aria-label="تغییر اندازه فونت">
+                  <button type="button" class="zoom-btn" onclick="aramisMedZoom(-0.1)">A-</button>
+                  <button type="button" class="zoom-btn" onclick="aramisMedZoom(0)">A</button>
+                  <button type="button" class="zoom-btn" onclick="aramisMedZoom(0.1)">A+</button>
+                </div>
+              </div>
+
+              <h2 style="margin:0 0 6px;font-size:1.15rem;color:#0b3a40;line-height:1.55"><?php echo esc_html($current_post->post_title); ?></h2>
               <div class="meta">
                 نوع: <strong><?php echo esc_html($current_post->post_type); ?></strong> •
                 اسلاگ: <code dir="ltr"><?php echo esc_html($slug_decoded); ?></code>
@@ -340,14 +385,14 @@ add_action('template_redirect', function () {
               </div>
 
               <?php if (!$is_ascii_slug) : ?>
-                <div class="slug-warn">⚠️ هشدار سئو: اسلاگ این مطلب فارسی یا غیراستاندارد است (<code dir="ltr"><?php echo esc_html($slug_decoded); ?></code>). پیشنهاد می‌شود قبل از انتشار به اسلاگ انگلیسی اصلاح شود.</div>
+                <div class="slug-warn">⚠️ هشدار سئو: اسلاگ این مطلب فارسی یا غیراستاندارد است (<code dir="ltr"><?php echo esc_html($slug_decoded); ?></code>).</div>
               <?php endif; ?>
 
               <?php if ($prev_note) : ?>
                 <div class="reject-box"><strong>توضیح اصلاحیه قبلی معاونت درمان:</strong> <?php echo esc_html($prev_note); ?></div>
               <?php endif; ?>
 
-              <div class="preview-body">
+              <div id="aramisMedReaderBody" class="preview-body">
                 <?php echo wp_kses_post(apply_filters('the_content', $current_post->post_content)); ?>
               </div>
 
@@ -355,11 +400,11 @@ add_action('template_redirect', function () {
                 <form method="post">
                   <?php wp_nonce_field('aramis_med_review_action'); ?>
                   <input type="hidden" name="post_id" value="<?php echo (int) $current_post->ID; ?>">
-                  <label style="display:block;font-weight:700;font-size:.88rem;margin-bottom:6px">توضیح اصلاحی (در صورت رد و برگشت به ادمین سیستم):</label>
-                  <textarea name="reject_note" placeholder="مثلاً: لطفاً خط قرمزهای بالینی ارجاع به بیمارستان اضافه شود یا اسلاگ انگلیسی اصلاح گردد..."></textarea>
+                  <label style="display:block;font-weight:700;font-size:.88rem;margin-bottom:6px">توضیح اصلاحی (در صورت رد و برگشت به ادمین):</label>
+                  <textarea name="reject_note" placeholder="توضیح اصلاحی برای ادمین سیستم..."></textarea>
                   <div class="btn-row" style="margin-top:12px">
                     <button type="submit" name="aramis_med_action" value="approve_publish" class="btn btn-approve">✅ تایید علمی و انتشار</button>
-                    <button type="submit" name="aramis_med_action" value="reject_return" class="btn btn-reject">↩️ رد و برگشت به ادمین برای اصلاح</button>
+                    <button type="submit" name="aramis_med_action" value="reject_return" class="btn btn-reject">↩️ رد و برگشت برای اصلاح</button>
                     <a class="btn btn-outline" href="<?php echo esc_url(get_edit_post_link($current_post->ID)); ?>" target="_blank">✏️ ویرایش در وردپرس</a>
                   </div>
                 </form>
@@ -370,6 +415,22 @@ add_action('template_redirect', function () {
           </section>
         </main>
       </div>
+
+      <nav class="mob-bottom-nav" aria-label="ناوبری پایین معاونت درمان">
+        <a class="<?php echo $tab === 'pending' ? 'active' : ''; ?>" href="<?php echo esc_url(home_url('/?aramis_medical_dashboard=1&tab=pending')); ?>"><span>🩺</span><span>در انتظار (<?php echo count($pending_posts); ?>)</span></a>
+        <a class="<?php echo $tab === 'approved' ? 'active' : ''; ?>" href="<?php echo esc_url(home_url('/?aramis_medical_dashboard=1&tab=approved')); ?>"><span>✅</span><span>منتشرشده</span></a>
+        <a class="<?php echo $tab === 'rejected' ? 'active' : ''; ?>" href="<?php echo esc_url(home_url('/?aramis_medical_dashboard=1&tab=rejected')); ?>"><span>↩️</span><span>برگشتی</span></a>
+        <a href="<?php echo esc_url(home_url('/?aramis_leads_list=1')); ?>"><span>📋</span><span>لیدها</span></a>
+      </nav>
+
+      <script>
+        var aramisMedFontSize = 1.0;
+        function aramisMedZoom(delta) {
+          aramisMedFontSize = (delta === 0) ? 1.0 : Math.min(1.55, Math.max(0.8, aramisMedFontSize + delta));
+          var el = document.getElementById('aramisMedReaderBody');
+          if (el) el.style.fontSize = aramisMedFontSize.toFixed(2) + 'rem';
+        }
+      </script>
     </body>
     </html>
     <?php
