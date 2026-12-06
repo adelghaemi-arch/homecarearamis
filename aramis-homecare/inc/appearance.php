@@ -305,11 +305,11 @@ function aramis_text_groups(): array {
     return [
         'header'    => 'هدر و منوی اصلی',
         'hero'      => 'بخش هیرو (بالای صفحه اصلی)',
-        'services'  => 'بخش خدمات تخصصی',
+        'services'  => 'خدمات تخصصی (متن‌ها و لیست خدمات)',
         'packages'  => 'بخش بسته‌های خدمات',
         'b2b'       => 'بخش خدمات سازمانی (B2B)',
         'areas'     => 'بخش مناطق تهران',
-        'videos'    => 'بخش ویدئوهای آپارات',
+        'videos'    => 'ویدئوهای آپارات (متن‌ها و لیست)',
         'admission' => 'فرم پذیرش و نقشه',
         'social'    => 'نظرات، سوالات متداول، مجله و CTA',
         'footer'    => 'فوتر و نوار پایین موبایل',
@@ -339,6 +339,7 @@ function aramis_text_defs(): array {
         'nav_cta' => ['group' => 'header', 'label' => 'دکمه هدر (ثبت درخواست)', 'default' => 'ثبت درخواست'],
 
         /* Hero */
+        'hero_intro' => ['group' => 'hero', 'label' => 'پاراگراف اول معرفی هیرو', 'type' => 'textarea', 'rows' => 3, 'option' => 'hero_intro'],
         'hero_title_before' => ['group' => 'hero', 'label' => 'تیتر اصلی — بخش اول', 'default' => 'ارائه‌دهنده '],
         'hero_title_highlight' => ['group' => 'hero', 'label' => 'تیتر اصلی — عبارت رنگی', 'default' => 'خدمات پزشکی و پرستاری در منزل'],
         'hero_title_after' => ['group' => 'hero', 'label' => 'تیتر اصلی — بخش آخر', 'default' => ' در شهر تهران'],
@@ -354,6 +355,7 @@ function aramis_text_defs(): array {
         'services_title' => ['group' => 'services', 'label' => 'عنوان بخش', 'default' => 'خدمات تخصصی پزشکی و مراقبت در منزل'],
         'services_sub' => ['group' => 'services', 'label' => 'توضیح زیر عنوان', 'type' => 'textarea', 'default' => 'آرامیس مجموعه‌ای از خدمات پزشکی، پرستاری، مراقبتی و تشخیصی را متناسب با شرایط بیماران و نیاز خانواده‌ها ارائه می‌دهد.'],
         'services_cta' => ['group' => 'services', 'label' => 'متن دکمه هر خدمت', 'default' => 'درخواست این خدمت ←'],
+        'services_list' => ['group' => 'services', 'label' => 'لیست خدمات تخصصی (هر خط یک خدمت)', 'type' => 'textarea', 'rows' => 8, 'option' => 'services_list', 'hint' => 'ترتیب همین خطوط، ترتیب کارت‌ها و منوی کشویی هدر را تعیین می‌کند.'],
 
         /* Packages */
         'packages_eyebrow' => ['group' => 'packages', 'label' => 'برچسب بالای عنوان', 'default' => 'بسته‌های خدمات آرامیس'],
@@ -389,6 +391,7 @@ function aramis_text_defs(): array {
         'videos_eyebrow' => ['group' => 'videos', 'label' => 'برچسب بالای عنوان', 'default' => 'ویدئوهای آرامیس • پخش از آپارات'],
         'videos_title' => ['group' => 'videos', 'label' => 'عنوان بخش', 'default' => 'ویدئوهای معرفی خدمات و آموزش مراقبت در منزل'],
         'videos_empty_note' => ['group' => 'videos', 'label' => 'پیام وقتی لینک ویدئو ثبت نشده', 'default' => 'لینک Embed آپارات را از پیشخوان وردپرس ← تنظیمات آرامیس وارد کنید.'],
+        'aparat_videos' => ['group' => 'videos', 'label' => 'ویدئوهای آپارات (هر خط: عنوان | لینک Embed)', 'type' => 'textarea', 'rows' => 5, 'option' => 'aparat_videos'],
 
         /* Admission */
         'admission_eyebrow' => ['group' => 'admission', 'label' => 'برچسب بالای عنوان', 'default' => 'پذیرش آنلاین'],
@@ -434,8 +437,10 @@ ICU در منزل
         'testimonials_eyebrow' => ['group' => 'social', 'label' => 'نظرات — برچسب بالا', 'default' => 'انتخاب آرامیس'],
         'testimonials_title' => ['group' => 'social', 'label' => 'نظرات — عنوان', 'default' => 'چرا آرامیس را برای خدمات پزشکی و پرستاری در منزل انتخاب کنیم؟'],
         'testimonials_sub' => ['group' => 'social', 'label' => 'نظرات — توضیح', 'type' => 'textarea', 'default' => 'آرامیس با تمرکز بر کیفیت، اعتماد و تجربه، تلاش می‌کند مراقبتی ایمن، استاندارد و متناسب با شرایط هر بیمار را در محیط آرام منزل فراهم کند.'],
+        'testimonials_list' => ['group' => 'social', 'label' => 'نظرات مراجعین (هر خط: نام | متن نظر)', 'type' => 'textarea', 'rows' => 4, 'option' => 'testimonials_list'],
         'faq_eyebrow' => ['group' => 'social', 'label' => 'سوالات متداول — برچسب بالا', 'default' => 'سوالات متداول'],
         'faq_title' => ['group' => 'social', 'label' => 'سوالات متداول — عنوان', 'default' => 'سوالات متداول خدمات پزشکی و پرستاری در منزل'],
+        'faq_list' => ['group' => 'social', 'label' => 'سوالات متداول (هر خط: سوال | پاسخ)', 'type' => 'textarea', 'rows' => 6, 'option' => 'faq_list'],
         'blog_eyebrow' => ['group' => 'social', 'label' => 'مجله — برچسب بالا', 'default' => 'مجله سلامت آرامیس'],
         'blog_title' => ['group' => 'social', 'label' => 'مجله — عنوان', 'default' => 'آخرین مقالات و راهنماهای پزشکی در منزل'],
         'blog_sub' => ['group' => 'social', 'label' => 'مجله — توضیح', 'type' => 'textarea', 'default' => 'مطالب آموزشی و کاربردی درباره مراقبت از بیمار، سالمند و خدمات درمانی استاندارد در منزل تهران'],

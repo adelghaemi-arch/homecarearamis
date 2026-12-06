@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ساختار جدید پنل تنظیمات آرامیس — پیش‌نمایش چیدمان</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 26px 18px 60px; background: #f0f2f4;
+    font-family: Vazirmatn, Tahoma, system-ui, sans-serif; color: #102a43; line-height: 1.85;
+  }
+  .page-title { max-width: 1120px; margin: 0 auto 6px; font-size: 1.35rem; }
+  .page-sub { max-width: 1120px; margin: 0 auto 22px; font-size: .9rem; color: #52667a; }
+  .shell {
+    max-width: 1120px; margin: 0 auto; display: grid; grid-template-columns: 250px 1fr;
+    background: #fff; border: 1px solid #d9e5e7; border-radius: 16px; overflow: hidden;
+    box-shadow: 0 14px 40px rgba(7, 78, 83, .08);
+  }
+  @media (max-width: 860px) { .shell { grid-template-columns: 1fr; } }
+  .side { background: #f5f9fa; border-left: 1px solid #e2ecee; padding: 14px 10px; }
+  .group {
+    font-size: 10.5px; font-weight: 800; color: #8fa3b0; padding: 14px 14px 4px;
+    margin-top: 4px; border-top: 1px dashed #dfeaec;
+  }
+  .group:first-child { border-top: none; margin-top: 0; padding-top: 2px; }
+  .tab {
+    display: flex; align-items: center; gap: 8px; width: 100%; padding: 10px 13px;
+    border: none; border-radius: 10px; background: transparent; color: #243b53;
+    font-family: inherit; font-size: .85rem; font-weight: 700; text-align: right; cursor: pointer;
+  }
+  .tab:hover { background: #e6f4f4; color: #074e53; }
+  .tab.active { background: #0b6e75; color: #fff; box-shadow: 0 4px 12px rgba(11, 110, 117, .22); }
+  .body { padding: 24px 28px 32px; }
+  h2 { font-size: 1.12rem; margin: 0 0 6px; }
+  .panel-sub { font-size: 12.5px; line-height: 1.95; color: #52667a; margin: 0 0 18px; max-width: 900px; }
+  details { border: 1px solid #e6eff0; border-radius: 12px; margin-bottom: 10px; background: #fff; overflow: hidden; }
+  summary {
+    cursor: pointer; padding: 12px 16px; font-size: 13.5px; font-weight: 800; color: #074e53;
+    background: #f5f9fa; list-style: none;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary::before { content: "▸"; display: inline-block; margin-left: 8px; }
+  details[open] summary::before { transform: rotate(90deg); }
+  .field { padding: 10px 16px; border-top: 1px solid #f1f6f7; }
+  .field label { display: block; font-size: 12.5px; font-weight: 700; margin-bottom: 5px; }
+  .field input, .field textarea {
+    width: 100%; padding: 8px 11px; border: 1px solid #cbd5e1; border-radius: 8px;
+    font-family: inherit; font-size: .84rem; color: #52667a;
+  }
+  .hint { font-size: 11.5px; color: #64748b; margin-top: 4px; }
+  .note {
+    max-width: 1120px; margin: 20px auto 0; background: #fff; border: 1px solid #dbe7e9;
+    border-radius: 12px; padding: 14px 16px; font-size: .85rem; color: #52667a;
+  }
+  .note b { color: #074e53; }
+</style>
+</head>
+<body>
+  <h1 class="page-title">ساختار جدید پنل «تنظیمات آرامیس»</h1>
+  <p class="page-sub">۱۳ تب، دسته‌بندی‌شده در ۵ گروه موضوعی. هر تب فقط یک موضوع را پوشش می‌دهد و در ابتدای هر تب یک توضیح کوتاه درباره کاربردش نمایش داده می‌شود. (این صفحه فقط پیش‌نمایش چیدمان است.)</p>
+
+  <div class="shell">
+    <aside class="side">
+      <div class="group">کسب‌وکار</div>
+      <button class="tab">🏥 برند و اطلاعات تماس</button>
+
+      <div class="group">محتوا و ظاهر</div>
+      <button class="tab">🎨 تم رنگی و فونت</button>
+      <button class="tab">🖼 لوگو، آیکون و تصاویر</button>
+      <button class="tab active">✍️ متن‌ها و محتوا</button>
+      <button class="tab">🧩 نمایش بخش‌ها</button>
+
+      <div class="group">فرم و ارتباط</div>
+      <button class="tab">📝 فرم پذیرش و نقشه</button>
+      <button class="tab">💬 پیامک کاوه‌نگار</button>
+
+      <div class="group">اعتماد و امنیت</div>
+      <button class="tab">🛡 اینماد و فوتر</button>
+      <button class="tab">🔐 امنیت ورود</button>
+
+      <div class="group">توسعه و داده</div>
+      <button class="tab">💻 کدهای سفارشی</button>
+      <button class="tab">🔌 API و اتوماسیون</button>
+      <button class="tab">🩺 معاونت درمان</button>
+      <button class="tab">📦 پشتیبان‌گیری و انتقال</button>
+    </aside>
+
+    <div class="body">
+      <h2>متن‌ها و محتوای صفحه اصلی</h2>
+      <p class="panel-sub">همه متن‌های ثابت پوسته و لیست‌های محتوایی (خدمات، بسته‌ها، نظرات، سوالات متداول و ویدئوها) از همین‌جا ویرایش می‌شوند. هر فیلد متنی را خالی بگذارید تا متن پیش‌فرض برگردد.</p>
+
+      <details open>
+        <summary>بخش هیرو (بالای صفحه اصلی)</summary>
+        <div class="field"><label>پاراگراف اول معرفی هیرو</label><textarea rows="2">آرامیس به‌عنوان مرکز تخصصی خدمات پزشکی و پرستاری در منزل تهران…</textarea></div>
+        <div class="field"><label>تیتر اصلی — عبارت رنگی</label><input value="خدمات پزشکی و پرستاری در منزل"></div>
+        <div class="field"><label>متن کارت شناور ({sla} = زمان پاسخگویی)</label><input value="بررسی شرایط بیمار و هماهنگی دقیق طی {sla}"></div>
+      </details>
+
+      <details>
+        <summary>خدمات تخصصی (متن‌ها و لیست خدمات)</summary>
+        <div class="field"><label>عنوان بخش</label><input value="خدمات تخصصی پزشکی و مراقبت در منزل"></div>
+        <div class="field"><label>لیست خدمات تخصصی (هر خط یک خدمت)</label><textarea rows="4">کنترل و مدیریت دردهای حاد و مزمن
+مراقبت تخصصی از بیماران مبتلا به بیماری‌های مغز و اعصاب
+راه‌اندازی و مدیریت ICU در منزل…</textarea>
+          <div class="hint">ترتیب همین خطوط، ترتیب کارت‌ها و منوی کشویی هدر را تعیین می‌کند.</div>
+        </div>
+      </details>
+
+      <details>
+        <summary>بخش بسته‌های خدمات</summary>
+        <div class="field"><label>لیست بسته‌ها (هر خط: برچسب | عنوان | توضیح | ویژگی‌ها)</label><textarea rows="3">*پرتقاضا | بسته ویزیت و چکاپ در منزل | مناسب سالمندان… | ویزیت پزشک، نمونه‌گیری، نوار قلب</textarea></div>
+      </details>
+
+      <details>
+        <summary>نظرات، سوالات متداول، مجله و CTA</summary>
+        <div class="field"><label>نظرات مراجعین (هر خط: نام | متن نظر)</label><textarea rows="2">مهرناز عبادی | پشتیبانی و پیگیری تیم آرامیس…</textarea></div>
+        <div class="field"><label>سوالات متداول (هر خط: سوال | پاسخ)</label><textarea rows="2">آیا آرامیس خدمات ICU در منزل ارائه می‌دهد؟ | بله…</textarea></div>
+      </details>
+
+      <details>
+        <summary>فوتر و نوار پایین موبایل</summary>
+        <div class="field"><label>فوتر — لینک‌های ستون خدمات (هر خط: عنوان | لینک)</label><textarea rows="2">ICU در منزل | #services</textarea></div>
+      </details>
+    </div>
+  </div>
+
+  <p class="note">
+    <b>تغییرات کلیدی:</b> تایپوگرافی با «تم رنگی» ادغام شد · بخش‌ها فقط کلید روشن/خاموش دارند و محتوا به تب «متن‌ها و محتوا» منتقل شد ·
+    «امنیت ورود» از «کدهای سفارشی» جدا شد · «API» از «معاونت درمان» جدا شد · فایل PDF کاتالوگ B2B به تب برند منتقل شد ·
+    منوی کنار چسبان و اسکرول‌شو است و تب فعال هنگام باز شدن دوباره، به‌صورت خودکار بازیابی می‌شود.
+  </p>
+</body>
+</html>

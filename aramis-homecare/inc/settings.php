@@ -240,8 +240,8 @@ function aramis_render_settings_page(): void {
     <div class="wrap aramis-admin-wrap" dir="rtl">
       <div class="aramis-admin-header">
         <div>
-          <h1>پنل تنظیمات حرفه‌ای پوسته آرامیس</h1>
-          <p>مدیریت کامل ظاهر، تایپوگرافی، محتوای داخلی، نقشه، اینماد، کدهای سفارشی و پیامک کاوه‌نگار</p>
+          <h1>تنظیمات پوسته آرامیس</h1>
+          <p>تنظیمات در ۵ گروه دسته‌بندی شده است: کسب‌وکار · محتوا و ظاهر · فرم و ارتباط · اعتماد و امنیت · توسعه و داده</p>
         </div>
         <span style="background:rgba(255,255,255,0.16); padding:6px 14px; border-radius:999px; font-size:0.8rem;">نسخه <?php echo esc_html(ARAMIS_THEME_VERSION); ?></span>
       </div>
@@ -256,25 +256,36 @@ function aramis_render_settings_page(): void {
 
         <div class="aramis-admin-shell">
           <aside class="aramis-admin-tabs">
-            <button type="button" class="aramis-tab-btn active" data-tab="general">🏥 عمومی و برند</button>
-            <button type="button" class="aramis-tab-btn" data-tab="palette">🎨 تم رنگی</button>
+            <div class="aramis-tab-group-label">کسب‌وکار</div>
+            <button type="button" class="aramis-tab-btn active" data-tab="general">🏥 برند و اطلاعات تماس</button>
+
+            <div class="aramis-tab-group-label">محتوا و ظاهر</div>
+            <button type="button" class="aramis-tab-btn" data-tab="palette">🎨 تم رنگی و فونت</button>
             <button type="button" class="aramis-tab-btn" data-tab="media">🖼 لوگو، آیکون و تصاویر</button>
-            <button type="button" class="aramis-tab-btn" data-tab="texts">✍️ متن‌های سایت</button>
-            <button type="button" class="aramis-tab-btn" data-tab="typography">🔤 فونت و تایپوگرافی</button>
-            <button type="button" class="aramis-tab-btn" data-tab="sections">🧩 بخش‌ها و محتوا</button>
-            <button type="button" class="aramis-tab-btn" data-tab="form-map">📍 فرم پذیرش و نقشه</button>
+            <button type="button" class="aramis-tab-btn" data-tab="texts">✍️ متن‌ها و محتوا</button>
+            <button type="button" class="aramis-tab-btn" data-tab="sections">🧩 نمایش بخش‌ها</button>
+
+            <div class="aramis-tab-group-label">فرم و ارتباط</div>
+            <button type="button" class="aramis-tab-btn" data-tab="form-map">📝 فرم پذیرش و نقشه</button>
             <button type="button" class="aramis-tab-btn" data-tab="sms">💬 پیامک کاوه‌نگار</button>
+
+            <div class="aramis-tab-group-label">اعتماد و امنیت</div>
             <button type="button" class="aramis-tab-btn" data-tab="enamad">🛡 اینماد و فوتر</button>
-            <button type="button" class="aramis-tab-btn" data-tab="codes">💻 CSS / JS و کدها</button>
-            <button type="button" class="aramis-tab-btn" data-tab="api-med">🔑 API و معاونت درمان</button>
+            <button type="button" class="aramis-tab-btn" data-tab="security">🔐 امنیت ورود</button>
+
+            <div class="aramis-tab-group-label">توسعه و داده</div>
+            <button type="button" class="aramis-tab-btn" data-tab="codes">💻 کدهای سفارشی</button>
+            <button type="button" class="aramis-tab-btn" data-tab="api">🔌 API و اتوماسیون</button>
+            <button type="button" class="aramis-tab-btn" data-tab="clinical">🩺 معاونت درمان</button>
             <button type="button" class="aramis-tab-btn" data-tab="backup">📦 پشتیبان‌گیری و انتقال</button>
           </aside>
 
           <div class="aramis-admin-panels">
-            <!-- Tab 1: General -->
+            <!-- Business / brand -->
             <?php $saved_texts = (isset($opt['texts']) && is_array($opt['texts'])) ? $opt['texts'] : []; ?>
             <div class="aramis-panel active" id="panel-general">
-              <h2>اطلاعات برند، تماس و زمان پاسخگویی</h2>
+              <h2>برند، اطلاعات تماس و فایل‌های سازمانی</h2>
+              <p class="aramis-panel-sub">نام برند، شعار، شماره‌های تماس، آدرس و زمان پاسخگویی در سراسر سایت (هدر، فوتر، کادر تماس و داده‌های ساختاریافته) استفاده می‌شوند.</p>
               <div class="aramis-grid-2">
                 <div class="aramis-field-row"><label>نام برند</label><input type="text" name="aramis_theme_options[brand_name]" value="<?php echo esc_attr($opt['brand_name']); ?>" /></div>
                 <div class="aramis-field-row"><label>زیرعنوان هدر</label><input type="text" name="aramis_theme_options[brand_subtitle]" value="<?php echo esc_attr($opt['brand_subtitle']); ?>" /></div>
@@ -286,12 +297,19 @@ function aramis_render_settings_page(): void {
                 <div class="aramis-field-row"><label>تلفن ۲ (لینک tel)</label><input type="text" dir="ltr" name="aramis_theme_options[phone_2_tel]" value="<?php echo esc_attr($opt['phone_2_tel']); ?>" /></div>
               </div>
               <div class="aramis-field-row"><label>آدرس مرکز</label><input type="text" name="aramis_theme_options[address]" value="<?php echo esc_attr($opt['address']); ?>" /></div>
-              <p class="aramis-hint-line">💡 لوگو، تصویر هیرو و رنگ‌های برند به تب‌های «🎨 تم رنگی» و «🖼 لوگو، آیکون و تصاویر» منتقل شده‌اند.</p>
+              <div class="aramis-field-row">
+                <label>فایل PDF کاتالوگ سازمانی (B2B) — دکمه دانلود در بخش خدمات سازمانی صفحه اصلی</label>
+                <div class="aramis-media-group">
+                  <input id="opt_b2b_url" type="url" dir="ltr" name="aramis_theme_options[b2b_catalog_url]" value="<?php echo esc_attr($opt['b2b_catalog_url']); ?>" />
+                  <button type="button" class="button aramis-upload-btn" data-target="opt_b2b_url">انتخاب PDF</button>
+                </div>
+              </div>
             </div>
 
-            <!-- Tab 2: Color Theme / Palette -->
+            <!-- Appearance: color theme + typography -->
             <div class="aramis-panel" id="panel-palette">
-              <h2>🎨 تم رنگی پوسته</h2>
+              <h2>تم رنگی و تایپوگرافی</h2>
+              <p class="aramis-panel-sub">انتخاب پالت رنگ کل پوسته و تنظیم فونت، سایز متن و فاصله خطوط. هر تغییر بلافاصله پس از ذخیره روی همه صفحات اعمال می‌شود.</p>
               <p class="aramis-hint-line">تم رنگی روی تمام پوسته (هدر، دکمه‌ها، کارت‌ها، فوتر، نوار موبایل و کارت‌های شبکه‌های اجتماعی) اعمال می‌شود. «آرامیس فیروزه‌ای» همان هویت فعلی سایت است.</p>
 
               <div class="aramis-palette-grid" id="aramisPaletteGrid">
@@ -339,11 +357,33 @@ function aramis_render_settings_page(): void {
                 </div>
                 <div class="aramis-preview-footer" data-role="footer">فوتر سایت با تم رنگی انتخابی</div>
               </div>
+
+              <h3 class="aramis-sub-title">🔤 فونت و تایپوگرافی</h3>
+              <div class="aramis-grid-2">
+                <div class="aramis-field-row">
+                  <label>فونت اصلی سایت</label>
+                  <select name="aramis_theme_options[font_family]">
+                    <option value="Vazirmatn" <?php selected($opt['font_family'], 'Vazirmatn'); ?>>وزیرمتن (Vazirmatn)</option>
+                    <option value="IRANSans" <?php selected($opt['font_family'], 'IRANSans'); ?>>ایران‌سنس (در صورت نصب روی سایت)</option>
+                    <option value="YekanBakh" <?php selected($opt['font_family'], 'YekanBakh'); ?>>یکان بخ (در صورت نصب روی سایت)</option>
+                    <option value="Tahoma" <?php selected($opt['font_family'], 'Tahoma'); ?>>تاهوما / سیستم</option>
+                  </select>
+                </div>
+                <div class="aramis-field-row">
+                  <label>سایز پایه متن (پیکسل)</label>
+                  <input type="number" min="13" max="20" name="aramis_theme_options[base_font_size]" value="<?php echo esc_attr($opt['base_font_size']); ?>" />
+                </div>
+                <div class="aramis-field-row">
+                  <label>فاصله خطوط (Line Height)</label>
+                  <input type="text" dir="ltr" name="aramis_theme_options[line_height]" value="<?php echo esc_attr($opt['line_height']); ?>" />
+                </div>
+              </div>
             </div>
 
-            <!-- Tab 3: Logo, Icons & Images -->
+            <!-- Media & icons -->
             <div class="aramis-panel" id="panel-media">
-              <h2>🖼 لوگو، آیکون سایت (فاوآیکون) و تصاویر</h2>
+              <h2>لوگو، آیکون سایت و تصاویر</h2>
+              <p class="aramis-panel-sub">مدیریت لوگوی هدر و فوتر، فاوآیکون و آیکون اپلیکیشن، تصویر هیرو و تصویر پیش‌فرض اشتراک‌گذاری در شبکه‌های اجتماعی.</p>
               <p class="aramis-hint-line">اگر هیچ آیکونی آپلود نشود، آیکون رسمی آرامیس (فیروزه‌ای با صلیب سفید) به‌صورت خودکار در تب مرورگر، موبایل، اپلیکیشن و همه صفحات نمایش داده می‌شود. آیکون سایت وردپرس (Customizer ← Site Icon) هم به‌عنوان گزینه دوم شناسایی می‌شود.</p>
 
               <div class="aramis-media-card">
@@ -425,24 +465,12 @@ function aramis_render_settings_page(): void {
                 </div>
               </div>
 
-              <div class="aramis-media-card">
-                <div class="aramis-media-thumb">
-                  <?php if (!empty($opt['b2b_catalog_url'])) : ?><span>PDF</span><?php else : ?><span>—</span><?php endif; ?>
-                </div>
-                <div class="aramis-media-body">
-                  <strong>فایل PDF کاتالوگ سازمانی (B2B)</strong>
-                  <div class="aramis-media-group">
-                    <input id="opt_b2b_url" type="url" dir="ltr" name="aramis_theme_options[b2b_catalog_url]" value="<?php echo esc_attr($opt['b2b_catalog_url']); ?>" />
-                    <button type="button" class="button aramis-upload-btn" data-target="opt_b2b_url">انتخاب PDF</button>
-                  </div>
-                </div>
-              </div>
             </div>
 
-            <!-- Tab 4: Editable site texts -->
+            <!-- Content: texts & lists -->
             <div class="aramis-panel" id="panel-texts">
-              <h2>✍️ متن‌های سایت</h2>
-              <p class="aramis-hint-line">تمام متن‌هایی که داخل کد پوسته هستند و از طریق «برگه‌ها» یا «نوشته‌ها» قابل ویرایش نیستند، از این تب قابل تغییرند. هر فیلد را خالی بگذارید تا متن پیش‌فرض برگردد. متن مقالات، برگه‌ها و مناطق همچنان از پیشخوان وردپرس ویرایش می‌شود.</p>
+              <h2>متن‌ها و محتوای صفحه اصلی</h2>
+              <p class="aramis-panel-sub">همه متن‌های ثابت پوسته (هدر، هیرو، عنوان و توضیح بخش‌ها، کارت بسته‌ها، B2B، فرم پذیرش، فوتر و صفحه مقاله) و لیست‌های محتوایی (خدمات، بسته‌ها، نظرات، سوالات متداول و ویدئوها) از همین‌جا ویرایش می‌شوند. هر فیلد متنی را خالی بگذارید تا متن پیش‌فرض برگردد. متن مقالات و برگه‌ها همچنان از پیشخوان وردپرس ویرایش می‌شود.</p>
               <?php foreach (aramis_text_groups() as $gkey => $glabel) : ?>
                 <details class="aramis-text-group" <?php echo $gkey === 'hero' ? 'open' : ''; ?>>
                   <summary><?php echo esc_html($glabel); ?></summary>
@@ -453,12 +481,22 @@ function aramis_render_settings_page(): void {
                       $saved_val = isset($saved_texts[$tkey]) ? (string) $saved_texts[$tkey] : '';
                       $field_id  = 'txt_' . $tkey;
                       ?>
+                    <?php
+                    // Some content lists are stored in their own top-level option.
+                    $legacy_option = $tdef['option'] ?? '';
+                    $field_name    = $legacy_option
+                        ? 'aramis_theme_options[' . $legacy_option . ']'
+                        : 'aramis_theme_options[texts][' . $tkey . ']';
+                    $field_value   = $legacy_option ? (string) ($opt[$legacy_option] ?? '') : $saved_val;
+                    $field_rows    = (int) ($tdef['rows'] ?? 4);
+                    $field_place   = $legacy_option ? '' : ($tdef['default'] ?? '');
+                    ?>
                     <div class="aramis-field-row">
                       <label for="<?php echo esc_attr($field_id); ?>"><?php echo esc_html($tdef['label']); ?></label>
                       <?php if (($tdef['type'] ?? 'text') === 'textarea') : ?>
-                        <textarea id="<?php echo esc_attr($field_id); ?>" rows="4" name="aramis_theme_options[texts][<?php echo esc_attr($tkey); ?>]" placeholder="<?php echo esc_attr($tdef['default']); ?>"><?php echo esc_textarea($saved_val); ?></textarea>
+                        <textarea id="<?php echo esc_attr($field_id); ?>" rows="<?php echo esc_attr((string) $field_rows); ?>" name="<?php echo esc_attr($field_name); ?>" placeholder="<?php echo esc_attr($field_place); ?>"><?php echo esc_textarea($field_value); ?></textarea>
                       <?php else : ?>
-                        <input id="<?php echo esc_attr($field_id); ?>" type="text" name="aramis_theme_options[texts][<?php echo esc_attr($tkey); ?>]" value="<?php echo esc_attr($saved_val); ?>" placeholder="<?php echo esc_attr($tdef['default']); ?>" />
+                        <input id="<?php echo esc_attr($field_id); ?>" type="text" name="<?php echo esc_attr($field_name); ?>" value="<?php echo esc_attr($field_value); ?>" placeholder="<?php echo esc_attr($field_place); ?>" />
                       <?php endif; ?>
                       <?php if (!empty($tdef['hint'])) : ?>
                         <small class="aramis-field-hint"><?php echo esc_html($tdef['hint']); ?></small>
@@ -469,33 +507,10 @@ function aramis_render_settings_page(): void {
               <?php endforeach; ?>
             </div>
 
-            <!-- Tab 2: Typography -->
-            <div class="aramis-panel" id="panel-typography">
-              <h2>تنظیمات فونت و تایپوگرافی</h2>
-              <div class="aramis-grid-2">
-                <div class="aramis-field-row">
-                  <label>فونت اصلی سایت</label>
-                  <select name="aramis_theme_options[font_family]">
-                    <option value="Vazirmatn" <?php selected($opt['font_family'], 'Vazirmatn'); ?>>وزیرمتن (Vazirmatn)</option>
-                    <option value="IRANSans" <?php selected($opt['font_family'], 'IRANSans'); ?>>ایران‌سنس (در صورت نصب روی سایت)</option>
-                    <option value="YekanBakh" <?php selected($opt['font_family'], 'YekanBakh'); ?>>یکان بخ (در صورت نصب روی سایت)</option>
-                    <option value="Tahoma" <?php selected($opt['font_family'], 'Tahoma'); ?>>تاهوما / سیستم</option>
-                  </select>
-                </div>
-                <div class="aramis-field-row">
-                  <label>سایز پایه متن (پیکسل)</label>
-                  <input type="number" min="13" max="20" name="aramis_theme_options[base_font_size]" value="<?php echo esc_attr($opt['base_font_size']); ?>" />
-                </div>
-                <div class="aramis-field-row">
-                  <label>فاصله خطوط (Line Height)</label>
-                  <input type="text" dir="ltr" name="aramis_theme_options[line_height]" value="<?php echo esc_attr($opt['line_height']); ?>" />
-                </div>
-              </div>
-            </div>
-
-            <!-- Tab 3: Sections & Editable Content -->
+            <!-- Section visibility -->
             <div class="aramis-panel" id="panel-sections">
-              <h2>مدیریت نمایش و ویرایش بخش‌های صفحه اصلی</h2>
+              <h2>نمایش یا پنهان کردن بخش‌های صفحه اصلی</h2>
+              <p class="aramis-panel-sub">با خاموش کردن هر بخش، هم کارت آن از صفحه اصلی و هم لینک آن از منوی هدر و نوار موبایل حذف می‌شود. متن و محتوای هر بخش را از تب «✍️ متن‌ها و محتوا» ویرایش کنید.</p>
               <div class="aramis-grid-2" style="margin-bottom:20px;">
                 <?php
                 $toggles = [
@@ -514,17 +529,11 @@ function aramis_render_settings_page(): void {
                   </label>
                 <?php endforeach; ?>
               </div>
-
-              <div class="aramis-field-row"><label>متن معرفی هیرو</label><textarea rows="3" name="aramis_theme_options[hero_intro]"><?php echo esc_textarea($opt['hero_intro']); ?></textarea></div>
-              <div class="aramis-field-row"><label>لیست خدمات تخصصی (هر خط یک خدمت)</label><textarea rows="6" name="aramis_theme_options[services_list]"><?php echo esc_textarea($opt['services_list']); ?></textarea></div>
-              <div class="aramis-field-row"><label>نظرات مراجعین (هر خط: <code>نام | متن نظر</code>)</label><textarea rows="4" name="aramis_theme_options[testimonials_list]"><?php echo esc_textarea($opt['testimonials_list']); ?></textarea></div>
-              <div class="aramis-field-row"><label>سوالات متداول (هر خط: <code>سوال | پاسخ</code>)</label><textarea rows="5" name="aramis_theme_options[faq_list]"><?php echo esc_textarea($opt['faq_list']); ?></textarea></div>
-              <div class="aramis-field-row"><label>ویدئوهای آپارات (هر خط: <code>عنوان | لینک Embed آپارات</code>)</label><textarea rows="4" name="aramis_theme_options[aparat_videos]"><?php echo esc_textarea($opt['aparat_videos']); ?></textarea></div>
             </div>
 
-            <!-- Tab 4: Form & Map -->
             <div class="aramis-panel" id="panel-form-map">
-              <h2>تنظیمات فرم پذیرش، نقشه و کپچا</h2>
+              <h2>فرم پذیرش، نقشه و کپچا</h2>
+              <p class="aramis-panel-sub">تنظیم رفتار فرم پذیرش صفحه اصلی: نمایش اختیاری نقشه (بدون درخواست خودکار موقعیت) و تعداد تلاش مجاز پیش از نمایش کپچا. برچسب‌ها و متن‌های فرم از تب «✍️ متن‌ها و محتوا» قابل ویرایش است.</p>
               <div class="aramis-field-row">
                 <label class="aramis-toggle-card" style="max-width:480px;">
                   <span>فعال بودن «ثبت موقعیت روی نقشه» در فرم پذیرش (در صورت خاموش بودن فقط آدرس متنی نمایش داده می‌شود)</span>
@@ -537,9 +546,9 @@ function aramis_render_settings_page(): void {
               </div>
             </div>
 
-            <!-- Tab 5: Kavenegar SMS -->
             <div class="aramis-panel" id="panel-sms">
-              <h2>اتصال به سامانه پیامک کاوه‌نگار (مدل الگو / Lookup)</h2>
+              <h2>پیامک کاوه‌نگار</h2>
+              <p class="aramis-panel-sub">ارسال خودکار پیامک اطلاع‌رسانی به مدیر مجموعه هنگام ثبت هر لید، با الگوی تاییدشده کاوه‌نگار.</p>
               <div class="aramis-field-row">
                 <label class="aramis-toggle-card" style="max-width:420px;">
                   <span>ارسال خودکار پیامک هنگام ثبت هر لید</span>
@@ -555,9 +564,9 @@ function aramis_render_settings_page(): void {
               </div>
             </div>
 
-            <!-- Tab 6: eNamad & Footer -->
             <div class="aramis-panel" id="panel-enamad">
-              <h2>نماد اعتماد الکترونیکی (اینماد) و فوتر</h2>
+              <h2>اینماد و فوتر</h2>
+              <p class="aramis-panel-sub">نمایش نماد اعتماد الکترونیکی و مجوزها در فوتر (زیر آدرس) و متن کپی‌رایت پایین سایت.</p>
               <div class="aramis-field-row">
                 <label>کد HTML اینماد و مجوزها (در فوتر نمایش داده می‌شود)</label>
                 <textarea rows="5" dir="ltr" name="aramis_theme_options[enamad_code]" placeholder="<a referrerpolicy='origin' target='_blank' href='...'>...</a>"><?php echo esc_textarea($opt['enamad_code']); ?></textarea>
@@ -565,9 +574,10 @@ function aramis_render_settings_page(): void {
               <div class="aramis-field-row"><label>متن کپی‌رایت فوتر</label><input type="text" name="aramis_theme_options[footer_copyright]" value="<?php echo esc_attr($opt['footer_copyright']); ?>" /></div>
             </div>
 
-            <!-- Tab 7: Custom Codes & Security -->
-            <div class="aramis-panel" id="panel-codes">
-              <h2>امنیت ورود پیشخوان و کدهای سفارشی</h2>
+            <!-- Security: custom login URL -->
+            <div class="aramis-panel" id="panel-security">
+              <h2>امنیت ورود به پیشخوان</h2>
+              <p class="aramis-panel-sub">مخفی‌سازی آدرس ورود وردپرس برای کاهش حملات ورود خودکار (Brute-force). لینک‌های پیامکی دیسپچرها به‌صورت خودکار به همین آدرس هدایت می‌شوند.</p>
               <div class="aramis-field-row" style="background:#f2fafa;border:1px solid #cce6e8;border-radius:12px;padding:14px;margin-bottom:18px;">
                 <label style="color:#074e53;font-weight:800;">تغییر آدرس ورود وردپرس (مخفی‌سازی wp-login و wp-admin)</label>
                 <input type="text" dir="ltr" name="aramis_theme_options[custom_login_slug]" value="<?php echo esc_attr($opt['custom_login_slug'] ?? ''); ?>" placeholder="مثلاً: aramis-portal" />
@@ -575,16 +585,22 @@ function aramis_render_settings_page(): void {
                   در صورت خالی بودن، آدرس استاندارد <code>wp-login.php</code> فعال است. اگر عبارتی مانند <code>aramis-portal</code> وارد کنید، آدرس ورود به <code><?php echo esc_html(home_url('/')); ?>aramis-portal/</code> تغییر می‌کند، دسترسی مستقیم کاربران لاگین‌نشده به <code>wp-login.php</code> و <code>wp-admin</code> مسدود (404) می‌شود و لینک‌های پیامکی دیسپچرها به‌صورت خودکار به همین آدرس جدید هدایت و پس از ورود به صفحه لید برگردانده می‌شوند.
                 </p>
               </div>
+            </div>
+
+            <!-- Custom CSS / JS / tracking codes -->
+            <div class="aramis-panel" id="panel-codes">
+              <h2>کدهای سفارشی (CSS، JS و کدهای ردیابی)</h2>
+              <p class="aramis-panel-sub">برای افزودن استایل دلخواه، اسکریپت‌های تحلیلی (Google Analytics/GTM)، تگ تایید سرچ کنسول یا ابزارهای گفت‌وگو.</p>
               <div class="aramis-field-row"><label>CSS سفارشی (Custom CSS)</label><textarea rows="5" dir="ltr" name="aramis_theme_options[custom_css]"><?php echo esc_textarea($opt['custom_css']); ?></textarea></div>
               <div class="aramis-field-row"><label>کدهای داخل &lt;head&gt; (مثل گوگل آنالیتیکس، سرچ کنسول، GTM)</label><textarea rows="4" dir="ltr" name="aramis_theme_options[code_head]"><?php echo esc_textarea($opt['code_head']); ?></textarea></div>
               <div class="aramis-field-row"><label>کدهای ابتدای &lt;body&gt;</label><textarea rows="3" dir="ltr" name="aramis_theme_options[code_body_open]"><?php echo esc_textarea($opt['code_body_open']); ?></textarea></div>
               <div class="aramis-field-row"><label>کدهای انتهای &lt;body&gt; / فوتر (JS سفارشی، گفتینو و...)</label><textarea rows="4" dir="ltr" name="aramis_theme_options[code_footer]"><?php echo esc_textarea($opt['code_footer']); ?></textarea></div>
             </div>
 
-            <!-- Tab 8: API Key, Docs & Clinical Governance -->
-            <div class="aramis-panel" id="panel-api-med">
-              <h2>🔑 API اختصاصی آرامیس، مستند اتصال و حاکمیت بالینی</h2>
-
+            <!-- Clinical governance: active Medical Deputy -->
+            <div class="aramis-panel" id="panel-clinical">
+              <h2>حاکمیت بالینی و معاونت درمان</h2>
+              <p class="aramis-panel-sub">انتخاب معاون درمان فعال، حفظ سابقه تایید علمی هر مقاله و دسترسی به داشبورد بازبینی بالینی. این بخش مستقل از API است.</p>
               <div class="aramis-field-row" style="background:#f2fafa;border:1px solid #cce6e8;border-radius:12px;padding:14px;margin-bottom:18px;">
                 <label style="color:#074e53;font-weight:800;">🩺 حاکمیت بالینی (تایید علمی مقالات و داشبورد معاونت درمان)</label>
                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px;">
@@ -635,6 +651,12 @@ function aramis_render_settings_page(): void {
                 <?php endif; ?>
               </div>
 
+            </div>
+
+            <!-- REST API -->
+            <div class="aramis-panel" id="panel-api">
+              <h2>API اختصاصی آرامیس و اتوماسیون</h2>
+              <p class="aramis-panel-sub">فعال/غیرفعال کردن REST API اختصاصی، ساخت کلید امن، مستند اتصال برای هوش مصنوعی و مشاهده سوابق فراخوانی‌ها.</p>
               <div class="aramis-field-row" style="background:#f9f8ff;border:1px solid #dcd6f7;border-radius:12px;padding:14px;margin-bottom:18px;">
                 <label style="color:#3d2c8d;font-weight:800;">🔑 تنظیمات API Key اختصاصی آرامیس</label>
                 <label class="aramis-toggle-card" style="max-width:460px;margin:8px 0;">
@@ -688,12 +710,12 @@ function aramis_render_settings_page(): void {
                     </table>
                   </div>
                 <?php endif; ?>
-              </div>
-            </div>
+              </div>            </div>
 
-            <!-- Tab 9: Backup, JSON Settings & ZIP Content Export/Import -->
+            <!-- Backup -->
             <div class="aramis-panel" id="panel-backup">
-              <h2>📦 پشتیبان‌گیری، خروجی و ورود (JSON تنظیمات + ZIP مقالات و تصاویر)</h2>
+              <h2>پشتیبان‌گیری و انتقال</h2>
+              <p class="aramis-panel-sub">خروجی/ورود تنظیمات قالب به‌صورت JSON و انتقال کامل مقالات، برگه‌های مناطق، تصاویر و متای سئو به‌صورت پکیج ZIP.</p>
 
               <div class="aramis-field-row" style="background:#f2fafa;border:1px solid #cce6e8;border-radius:12px;padding:16px;margin-bottom:18px;">
                 <label style="color:#074e53;font-weight:800;">۱. خروجی و ورود تمام تنظیمات قالب (فرمت JSON)</label>

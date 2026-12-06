@@ -147,3 +147,12 @@
 
   paint();
 })(jQuery);
+
+/* Keep the selected settings tab visible inside the grouped, scrollable menu (v3.1.0) */
+(function () {
+  document.querySelectorAll(".aramis-tab-btn").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      try { btn.scrollIntoView({ block: "nearest" }); } catch (_) {}
+    });
+  });
+})();
