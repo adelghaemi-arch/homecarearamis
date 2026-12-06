@@ -338,9 +338,15 @@ add_action('template_redirect', function () {
         exit;
     }
 
-    if (!current_user_can('aramis_manage_leads') && !current_user_can('edit_aramis_leads') && !current_user_can('manage_options')) {
+    if (!current_user_can('aramis_manage_leads') && !current_user_can('edit_aramis_leads') && !current_user_can('manage_options') && !current_user_can('aramis_view_leads')) {
         wp_die('شما مجوز مشاهده این لید را ندارید.', 'عدم دسترسی', ['response' => 403]);
     }
+
+    // صاحب امتیاز (نقش فقط-مشاهده) می‌تواند لید را ببیند ولی هیچ تغییری ثبت نمی‌کند.
+    $can_edit_lead = current_user_can('manage_options')
+        || current_user_can('edit_aramis_leads')
+        || current_user_can('edit_aramis_lead')
+        || current_user_can('aramis_manage_leads');
 
     $post = get_post($lead_id);
     $saved_key = get_post_meta($lead_id, '_aramis_secret_key', true);
@@ -349,7 +355,7 @@ add_action('template_redirect', function () {
     }
 
     $updated_msg = '';
-    if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['aramis_quick_nonce']) && wp_verify_nonce($_POST['aramis_quick_nonce'], 'aramis_quick_lead_' . $lead_id)) {
+    if ($can_edit_lead && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['aramis_quick_nonce']) && wp_verify_nonce($_POST['aramis_quick_nonce'], 'aramis_quick_lead_' . $lead_id)) {
         if (!empty($_POST['new_status'])) {
             update_post_meta($lead_id, '_aramis_status', sanitize_key($_POST['new_status']));
         }
@@ -412,6 +418,8 @@ add_action('template_redirect', function () {
         .btn-cancel{background:#fee2e2;color:#b91c1c;width:100%;margin-top:8px;border:1px solid #fecaca;}
         textarea{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:10px;font-family:inherit;margin-top:10px;}
         .ok{background:#ecfdf5;color:#065f46;padding:10px 14px;border-radius:10px;font-weight:700;margin-bottom:12px;font-size:.88rem;}
+        .ro{background:#fff3cd;border:1px solid #f0c36d;color:#7a4f01;padding:10px 14px;border-radius:10px;font-size:.84rem;font-weight:700;line-height:1.9;margin-top:12px;}
+        .ro-note{background:#f4f8fa;border:1px dashed #b9cfd6;color:#33505c;padding:10px 14px;border-radius:10px;font-size:.84rem;line-height:1.9;margin-top:10px;}
       </style>
     </head>
     <body>
@@ -428,6 +436,7 @@ add_action('template_redirect', function () {
         <div class="row"><strong>منطقه:</strong> <?php echo esc_html($area ?: 'تهران'); ?></div>
         <?php if ($notes) : ?><div class="row"><strong>توضیحات:</strong> <?php echo nl2br(esc_html($notes)); ?></div><?php endif; ?>
 
+        <?php if ($can_edit_lead) : ?>
         <a href="tel:<?php echo esc_attr($phone); ?>" class="btn btn-call">تماس مستقیم با سلامتجو</a>
         <?php if ($lat && $lng) : ?>
           <a href="<?php echo esc_attr('geo:' . $lat . ',' . $lng . '?q=' . $lat . ',' . $lng); ?>" class="btn btn-nav">
@@ -446,6 +455,13 @@ add_action('template_redirect', function () {
           </div>
           <button type="submit" name="new_status" value="cancelled" class="btn btn-cancel">✕ لغو درخواست</button>
         </form>
+
+        <?php else : ?>
+          <div class="ro">👁 مشاهدهٔ صاحب امتیاز — این صفحه فقط برای مشاهده است؛ تغییر وضعیت، ثبت یادداشت یا لغو درخواست فقط توسط دیسپچر یا مدیر سایت انجام می‌شود.</div>
+          <?php if ($staff) : ?>
+            <div class="ro-note"><strong>آخرین یادداشت پیگیری:</strong> <?php echo nl2br(esc_html($staff)); ?></div>
+          <?php endif; ?>
+        <?php endif; ?>
 
         <div style="margin-top:18px;padding-top:14px;border-top:1px dashed #d6e4e6;">
           <div style="font-size:.86rem;font-weight:800;color:var(--primary-dark);margin-bottom:8px;">تاریخچه مشاهده این لید</div>
@@ -514,9 +530,12 @@ add_action('template_redirect', function () {
         wp_safe_redirect(wp_login_url($current_url));
         exit;
     }
-    if (!current_user_can('aramis_manage_leads') && !current_user_can('edit_aramis_leads') && !current_user_can('manage_options')) {
+    if (!current_user_can('aramis_manage_leads') && !current_user_can('edit_aramis_leads') && !current_user_can('manage_options') && !current_user_can('aramis_view_leads')) {
         wp_die('شما مجوز مشاهده فهرست لیدها را ندارید.', 'عدم دسترسی', ['response' => 403]);
     }
+    $can_edit_lead = current_user_can('manage_options')
+        || current_user_can('edit_aramis_leads')
+        || current_user_can('aramis_manage_leads');
 
     $paged   = max(1, (int) ($_GET['pg'] ?? 1));
     $search  = sanitize_text_field(wp_unslash($_GET['q'] ?? ''));
@@ -588,8 +607,12 @@ add_action('template_redirect', function () {
     <body>
       <div class="wrap">
         <div class="hdr">
-          <h1>فهرست لیدهای آرامیس (<?php echo esc_html((string) $query->found_posts); ?>)</h1>
-          <a href="<?php echo esc_url(admin_url('edit.php?post_type=aramis_lead')); ?>">پیشخوان وردپرس</a>
+          <h1>فهرست لیدهای آرامیس (<?php echo esc_html((string) $query->found_posts); ?>)<?php echo $can_edit_lead ? '' : ' — 👁 فقط مشاهده'; ?></h1>
+          <?php if ($can_edit_lead) : ?>
+            <a href="<?php echo esc_url(admin_url('edit.php?post_type=aramis_lead')); ?>">پیشخوان وردپرس</a>
+          <?php else : ?>
+            <a href="<?php echo esc_url(home_url('/?aramis_medical_dashboard=1')); ?>">داشبورد نظارت</a>
+          <?php endif; ?>
         </div>
 
         <form method="get" class="search-box">

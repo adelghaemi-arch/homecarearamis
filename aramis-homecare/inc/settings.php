@@ -651,6 +651,51 @@ function aramis_render_settings_page(): void {
                 <?php endif; ?>
               </div>
 
+              <div class="aramis-field-row" style="background:#fff9e8;border:1px solid #f0d79a;border-radius:12px;padding:14px;margin-bottom:18px;">
+                <label style="color:#7a4f01;font-weight:800;">👁 نقش «صاحب امتیاز» (نظارت فقط-مشاهده)</label>
+                <p style="font-size:12.5px;color:#52667a;margin:8px 0 10px;line-height:1.95;">
+                  کاربری که نقش <strong>«صاحب امتیاز آرامیس»</strong> را داشته باشد می‌تواند لیدها، فهرست محتواها و کارتابل بازبینی بالینی را <strong>فقط ببیند</strong> و هیچ اقدامی انجام نمی‌دهد:
+                  نه تایید یا رد علمی، نه تغییر وضعیت یا لغو لید، نه ثبت یادداشت پیگیری، نه ویرایش/انتشار/حذف مطلب و نه ارسال پیامک.
+                  این محدودیت در سطح سرور اعمال می‌شود (نه فقط پنهان‌کردن دکمه‌ها) و نقش به‌طور خودکار هنگام فعال‌سازی قالب ساخته و قفل می‌شود.
+                </p>
+                <?php
+                $lh_users = [];
+                foreach ($all_users as $u) {
+                    if (in_array('aramis_license_holder', (array) $u->roles, true)) {
+                        $lh_users[] = $u;
+                    }
+                }
+                ?>
+                <?php if (!empty($lh_users)) : ?>
+                  <div style="background:#fff;border:1px solid #ecd9a3;border-radius:8px;padding:8px 10px;">
+                    <strong style="font-size:12px;color:#7a4f01;display:block;margin-bottom:6px;">کاربران دارای نقش صاحب امتیاز:</strong>
+                    <ul style="margin:0;padding:0;list-style:none;display:grid;gap:6px;font-size:12px;">
+                      <?php foreach ($lh_users as $lh) : ?>
+                        <li style="display:flex;justify-content:space-between;gap:8px;background:#fffdf6;border:1px solid #f4e8c6;border-radius:6px;padding:6px 8px;">
+                          <span style="font-weight:800;color:#3f2d05;"><?php echo esc_html($lh->display_name); ?></span>
+                          <span dir="ltr" style="color:#8a6d1d;"><?php echo esc_html($lh->user_login); ?></span>
+                          <a href="<?php echo esc_url(get_edit_user_link($lh->ID)); ?>">پروفایل / تغییر</a>
+                        </li>
+                      <?php endforeach; ?>
+                    </ul>
+                  </div>
+                <?php else : ?>
+                  <p style="font-size:12px;color:#8a6d1d;margin:0;background:#fffdf6;border:1px dashed #ecd9a3;border-radius:8px;padding:10px;">
+                    هنوز هیچ کاربری این نقش را ندارد. برای نمونه با نقش «صاحب امتیاز» به نام «<?php echo esc_html($opt['medical_director_name'] ?? 'دکتر علی‌اکبر تسویه‌چی'); ?>» یک کاربر بسازید.
+                  </p>
+                <?php endif; ?>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+                  <a class="button" href="<?php echo esc_url(add_query_arg('role', 'aramis_license_holder', admin_url('user-new.php'))); ?>">➕ ساخت کاربر با نقش صاحب امتیاز</a>
+                  <a class="button" href="<?php echo esc_url(admin_url('users.php')); ?>">👥 مدیریت کاربران و نقش‌ها</a>
+                  <a class="button" href="<?php echo esc_url(home_url('/?aramis_leads_list=1')); ?>" target="_blank">📋 فهرست لیدها</a>
+                  <a class="button button-primary" href="<?php echo esc_url(home_url('/?aramis_medical_dashboard=1')); ?>" target="_blank">👁 کارتابل نظارت</a>
+                </div>
+                <p style="font-size:11.5px;color:#8a6d1d;margin:10px 0 0;line-height:1.9;">
+                  برای دادن این نقش به کاربر موجود، در «مدیریت کاربران» روی نام کاربر رفته و نقش را به «صاحب امتیاز آرامیس» تغییر دهید.
+                  صاحب امتیاز پس از ورود مستقیم به کارتابل نظارت هدایت می‌شود و به پیشخوان وردپرس دسترسی ویرایشی ندارد.
+                </p>
+              </div>
+
             </div>
 
             <!-- REST API -->

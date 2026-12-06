@@ -43,6 +43,106 @@ function aramis_register_medical_deputy_role() {
 add_action('init', 'aramis_register_medical_deputy_role');
 add_action('after_switch_theme', 'aramis_register_medical_deputy_role');
 
+// 1.b Register read-only License Holder role (صاحب امتیاز آرامیس)
+//     Only views leads, articles and the governance dashboard — can never approve, edit or change status.
+function aramis_register_license_holder_role() {
+    $caps = [
+        'read'                  => true,
+        'aramis_view_oversight' => true,
+        'aramis_view_leads'     => true,
+    ];
+    $forbidden = [
+        'manage_options', 'edit_posts', 'publish_posts', 'delete_posts', 'edit_others_posts',
+        'edit_published_posts', 'edit_pages', 'publish_pages', 'edit_others_pages',
+        'edit_published_pages', 'upload_files', 'edit_aramis_leads', 'edit_others_aramis_leads',
+        'publish_aramis_leads', 'delete_aramis_leads', 'aramis_med_approve', 'aramis_manage_leads',
+    ];
+
+    if (!get_role('aramis_license_holder')) {
+        add_role('aramis_license_holder', 'صاحب امتیاز آرامیس', $caps);
+    } else {
+        $role = get_role('aramis_license_holder');
+        if ($role) {
+            foreach ($forbidden as $cap) {
+                $role->remove_cap($cap);
+            }
+            foreach ($caps as $cap => $grant) {
+                $role->add_cap($cap, $grant);
+            }
+        }
+    }
+
+    $admin = get_role('administrator');
+    if ($admin) {
+        $admin->add_cap('aramis_view_oversight', true);
+        $admin->add_cap('aramis_view_leads', true);
+    }
+}
+add_action('init', 'aramis_register_license_holder_role');
+add_action('after_switch_theme', 'aramis_register_license_holder_role');
+
+/**
+ * Is the current user a read-only oversight user (صاحب امتیاز) rather than a reviewer/admin?
+ */
+function aramis_user_is_readonly_oversight(): bool {
+    if (!is_user_logged_in()) {
+        return false;
+    }
+    if (current_user_can('manage_options') || current_user_can('aramis_med_approve')) {
+        return false;
+    }
+    return current_user_can('aramis_view_oversight');
+}
+
+/**
+ * Users who currently hold the License Holder role.
+ */
+function aramis_get_license_holders(): array {
+    return get_users([
+        'role'    => 'aramis_license_holder',
+        'orderby' => 'display_name',
+        'order'   => 'ASC',
+    ]);
+}
+
+// 1.c License Holders land on the oversight dashboard, never in wp-admin editing screens
+add_filter('login_redirect', function ($redirect_to, $requested, $user) {
+    if ($user instanceof WP_User && in_array('aramis_license_holder', (array) $user->roles, true)) {
+        if (empty($requested) || strpos((string) $requested, 'wp-admin') !== false) {
+            return home_url('/?aramis_medical_dashboard=1');
+        }
+    }
+    return $redirect_to;
+}, 10, 3);
+
+add_action('admin_init', function () {
+    if (!is_user_logged_in() || wp_doing_ajax()) {
+        return;
+    }
+    $user = wp_get_current_user();
+    if (!in_array('aramis_license_holder', (array) $user->roles, true)) {
+        return;
+    }
+    $script = isset($_SERVER['SCRIPT_NAME']) ? basename(sanitize_text_field(wp_unslash($_SERVER['SCRIPT_NAME']))) : '';
+    if (in_array($script, ['profile.php', 'admin-post.php', 'admin-ajax.php'], true)) {
+        return;
+    }
+    wp_safe_redirect(home_url('/?aramis_medical_dashboard=1'));
+    exit;
+});
+
+// Admin bar shortcut to the oversight dashboard
+add_action('admin_bar_menu', function ($bar) {
+    if (!is_user_logged_in() || !current_user_can('aramis_view_oversight')) {
+        return;
+    }
+    $bar->add_node([
+        'id'    => 'aramis-oversight',
+        'title' => '👁 کارتابل نظارت آرامیس',
+        'href'  => home_url('/?aramis_medical_dashboard=1'),
+    ]);
+}, 100);
+
 // 2. Register Custom Post Status: aramis_med_review (ارسال به معاونت درمان)
 add_action('init', function () {
     register_post_status('aramis_med_review', [
@@ -160,7 +260,13 @@ add_action('template_redirect', function () {
         ? ($current_uid === $active_deputy['user_id'])
         : current_user_can('aramis_med_approve');
 
-    if (!$is_active_dep && !current_user_can('manage_options')) {
+    // Reviewer = admin or the active Medical Deputy holding the approve cap.
+    $can_review   = current_user_can('manage_options') || ($is_active_dep && current_user_can('aramis_med_approve'));
+    // Oversight = License Holder role: full visibility, zero actions.
+    $is_oversight = current_user_can('aramis_view_oversight');
+    $read_only    = !$can_review;
+
+    if (!$can_review && !$is_oversight) {
         wp_die('شما در حال حاضر به عنوان معاون درمان فعال انتخاب نشده‌اید و مجوز دسترسی به این کارتابل را ندارید.', 'عدم دسترسی', ['response' => 403]);
     }
 
@@ -169,8 +275,8 @@ add_action('template_redirect', function () {
     $director_name = aramis_get_option('medical_director_name') ?: 'دکتر علی‌اکبر تسویه‌چی';
     $flash_msg     = '';
 
-    // Handle Approve / Reject POST actions
-    if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['aramis_med_action'], $_POST['post_id'], $_POST['_wpnonce'])) {
+    // Handle Approve / Reject POST actions (reviewers only — صاحب امتیاز is read-only)
+    if (!$read_only && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['aramis_med_action'], $_POST['post_id'], $_POST['_wpnonce'])) {
         if (wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['_wpnonce'])), 'aramis_med_review_action')) {
             $pid    = (int) $_POST['post_id'];
             $action = sanitize_key($_POST['aramis_med_action']);
@@ -243,7 +349,7 @@ add_action('template_redirect', function () {
       <meta charset="UTF-8">
       <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
       <meta name="robots" content="noindex, nofollow">
-      <title>داشبورد معاونت درمان آرامیس — <?php echo esc_html($deputy_name); ?></title>
+      <title><?php echo $read_only ? 'داشبورد نظارت آرامیس (صاحب امتیاز)' : 'داشبورد معاونت درمان آرامیس — ' . esc_html($deputy_name); ?></title>
       <link rel="stylesheet" href="<?php echo esc_url(get_template_directory_uri() . '/assets/fonts/vazirmatn.css'); ?>">
       <?php echo aramis_palette_head_style(); ?>
       <style>
@@ -288,6 +394,8 @@ add_action('template_redirect', function () {
         .btn-approve{background:#1e8449;color:#fff;flex:1 1 180px}
         .btn-reject{background:#c0392b;color:#fff;flex:1 1 180px}
         .btn-outline{background:#fff;border:1px solid var(--primary);color:var(--primary);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;flex:1 1 140px}
+        .ro-badge{background:#fff3cd;border:1px solid #f0c36d;color:#7a4f01;border-radius:10px;padding:8px 10px;font-size:.76rem;font-weight:800;text-align:center;line-height:1.7}
+        .ro-note{background:#f4f8fa;border:1px dashed #b9cfd6;color:#33505c;border-radius:12px;padding:12px 14px;font-size:.88rem;line-height:1.9}
         .mob-bottom-nav{display:none;position:fixed;bottom:0;left:0;right:0;z-index:60;background:#fff;border-top:1px solid #d9e6ea;padding:6px 4px;justify-content:space-around;box-shadow:0 -4px 14px rgba(0,0,0,.06)}
         .mob-bottom-nav a{display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;color:#5a6b73;font-size:.72rem;font-weight:700;padding:4px 6px;border-radius:8px}
         .mob-bottom-nav a.active{color:var(--primary);background:var(--primary-soft)}
@@ -311,7 +419,7 @@ add_action('template_redirect', function () {
     <body>
       <header class="mob-header">
         <button type="button" class="mob-menu-btn" onclick="document.getElementById('medSidebar').classList.add('open');document.getElementById('medDrawerBg').classList.add('open');">☰ منو</button>
-        <h2>🩺 معاونت درمان — <?php echo esc_html($deputy_name); ?></h2>
+        <h2><?php echo $read_only ? '👁 نظارت صاحب امتیاز' : '🩺 معاونت درمان — ' . esc_html($deputy_name); ?></h2>
         <a href="<?php echo esc_url(home_url('/?aramis_leads_list=1')); ?>" style="color:#bfe7e7;text-decoration:none;font-size:.8rem;font-weight:700">📋 لیدها</a>
       </header>
       <div id="medDrawerBg" class="mob-drawer-bg" onclick="document.getElementById('medSidebar').classList.remove('open');this.classList.remove('open');"></div>
@@ -322,6 +430,9 @@ add_action('template_redirect', function () {
             <h1>🩺 داشبورد معاونت درمان</h1>
             <p><?php echo esc_html($deputy_name); ?></p>
             <p style="font-size:.75rem;opacity:.85;margin-top:4px">زیر نظر: <?php echo esc_html($director_name); ?> (صاحب امتیاز)</p>
+            <?php if ($read_only) : ?>
+              <div class="ro-badge" style="margin-top:8px">👁 مشاهدهٔ صاحب امتیاز<br>بدون امکان تایید یا تغییر</div>
+            <?php endif; ?>
           </div>
           <a class="nav-link <?php echo $tab === 'pending' ? 'active' : ''; ?>" href="<?php echo esc_url(home_url('/?aramis_medical_dashboard=1&tab=pending')); ?>">
             <span>در انتظار تایید علمی</span>
@@ -398,17 +509,27 @@ add_action('template_redirect', function () {
               </div>
 
               <div class="actions">
-                <form method="post">
-                  <?php wp_nonce_field('aramis_med_review_action'); ?>
-                  <input type="hidden" name="post_id" value="<?php echo (int) $current_post->ID; ?>">
-                  <label style="display:block;font-weight:700;font-size:.88rem;margin-bottom:6px">توضیح اصلاحی (در صورت رد و برگشت به ادمین):</label>
-                  <textarea name="reject_note" placeholder="توضیح اصلاحی برای ادمین سیستم..."></textarea>
-                  <div class="btn-row" style="margin-top:12px">
-                    <button type="submit" name="aramis_med_action" value="approve_publish" class="btn btn-approve">✅ تایید علمی و انتشار</button>
-                    <button type="submit" name="aramis_med_action" value="reject_return" class="btn btn-reject">↩️ رد و برگشت برای اصلاح</button>
-                    <a class="btn btn-outline" href="<?php echo esc_url(get_edit_post_link($current_post->ID)); ?>" target="_blank">✏️ ویرایش در وردپرس</a>
+                <?php if ($read_only) : ?>
+                  <div class="ro-note">
+                    👁 شما با نقش <strong>صاحب امتیاز</strong> وارد شده‌اید؛ این کارتابل برای شما <strong>فقط مشاهده</strong> است.
+                    تایید علمی، رد و برگشت برای اصلاح، یا تغییر وضعیت فقط توسط <strong>معاون درمان فعال</strong> یا مدیر سایت انجام می‌شود.
                   </div>
-                </form>
+                  <?php if ($current_post->post_status === 'publish') : ?>
+                    <a class="btn btn-outline" href="<?php echo esc_url(get_permalink($current_post)); ?>" target="_blank" rel="noopener">🔗 مشاهده مطلب منتشرشده در سایت</a>
+                  <?php endif; ?>
+                <?php else : ?>
+                  <form method="post">
+                    <?php wp_nonce_field('aramis_med_review_action'); ?>
+                    <input type="hidden" name="post_id" value="<?php echo (int) $current_post->ID; ?>">
+                    <label style="display:block;font-weight:700;font-size:.88rem;margin-bottom:6px">توضیح اصلاحی (در صورت رد و برگشت به ادمین):</label>
+                    <textarea name="reject_note" placeholder="توضیح اصلاحی برای ادمین سیستم..."></textarea>
+                    <div class="btn-row" style="margin-top:12px">
+                      <button type="submit" name="aramis_med_action" value="approve_publish" class="btn btn-approve">✅ تایید علمی و انتشار</button>
+                      <button type="submit" name="aramis_med_action" value="reject_return" class="btn btn-reject">↩️ رد و برگشت برای اصلاح</button>
+                      <a class="btn btn-outline" href="<?php echo esc_url(get_edit_post_link($current_post->ID)); ?>" target="_blank">✏️ ویرایش در وردپرس</a>
+                    </div>
+                  </form>
+                <?php endif; ?>
               </div>
             <?php else : ?>
               <p class="meta">مطلبی برای بررسی انتخاب نشده است.</p>
