@@ -3,7 +3,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('ARAMIS_THEME_VERSION', '3.2.0');
+define('ARAMIS_THEME_VERSION', '3.3.0');
 
 require_once get_template_directory() . '/inc/settings.php';
 require_once get_template_directory() . '/inc/appearance.php';
@@ -36,6 +36,8 @@ add_action('wp_enqueue_scripts', function () {
         'ajaxUrl'          => admin_url('admin-ajax.php'),
         'nonce'            => wp_create_nonce('aramis_lead_nonce'),
         'captchaThreshold' => (int) aramis_get_option('captcha_threshold'),
+        'referralUrl'      => function_exists('aramis_referral_active') && aramis_referral_active() ? aramis_referral_url() : '',
+        'referralNewTab'   => (int) aramis_get_option('referral_new_tab'),
     ]);
 });
 

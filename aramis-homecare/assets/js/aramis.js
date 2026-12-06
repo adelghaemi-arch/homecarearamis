@@ -14,8 +14,16 @@
     if (mobileBackdrop) mobileBackdrop.classList.remove("open");
   };
 
-  // Select service/package & scroll to admission form
+  // Select service/package & scroll to admission form (or hand off to the external request system)
   window.aramisSelectService = function (val) {
+    if (typeof AramisConfig !== "undefined" && AramisConfig.referralUrl) {
+      if (AramisConfig.referralNewTab) {
+        window.open(AramisConfig.referralUrl, "_blank", "noopener");
+      } else {
+        window.location.href = AramisConfig.referralUrl;
+      }
+      return;
+    }
     const sel = document.getElementById("fService");
     const notes = document.getElementById("fNotes");
     if (sel) {

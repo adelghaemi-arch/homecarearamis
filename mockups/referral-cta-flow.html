@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>آرامیس — ارجاع «ثبت درخواست» به سامانه بیرونی</title>
+<style>
+  :root{
+    --primary:#0b6e75; --primary-rgb:11,110,117; --primary-dark:#074e53; --primary-light:#e6f4f4;
+    --accent:#14919b; --text:#102a43; --muted:#52667a; --border:#e2ecee; --bg-soft:#f2fafa;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg-soft);color:var(--text);font-family:"Vazirmatn",Tahoma,sans-serif;padding:26px 16px 60px}
+  .wrap{max-width:1060px;margin:0 auto}
+  h1{font-size:1.15rem;color:var(--primary-dark);margin:0 0 6px}
+  .lead{color:var(--muted);font-size:.9rem;line-height:1.95;margin:0 0 22px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px}
+  .card{background:#fff;border:1px solid var(--border);border-radius:16px;padding:16px;box-shadow:0 10px 26px rgba(7,78,83,.06)}
+  .card h2{font-size:.95rem;margin:0 0 14px;color:var(--primary-dark)}
+  .row{border:1px solid var(--border);border-radius:12px;padding:12px;background:#fff;margin-bottom:12px}
+  .row.hi{background:#fff9e8;border-color:#f0d79a}
+  .row.hi label{color:#7a4f01;font-weight:800;font-size:.85rem;display:block;margin-bottom:8px}
+  .field{font-size:.8rem;color:var(--muted);margin:8px 0 4px}
+  input[type=text]{width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;font-family:inherit;font-size:.82rem;direction:ltr}
+  .switch{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#f8fbfc;border:1px solid var(--border);border-radius:10px;padding:10px 12px;font-size:.8rem;font-weight:700;margin-bottom:10px}
+  .sw{width:38px;height:20px;border-radius:999px;background:var(--primary);position:relative;flex:0 0 auto}
+  .sw::after{content:"";position:absolute;top:2px;inset-inline-end:2px;width:16px;height:16px;border-radius:50%;background:#fff}
+  .sw.off{background:#cbd5e1}
+  .sw.off::after{inset-inline-end:20px}
+  .hint{font-size:.75rem;color:#8a6d1d;line-height:1.9;margin:8px 0 0}
+  .btn{display:inline-block;text-align:center;border:0;border-radius:10px;padding:10px 16px;font-family:inherit;font-size:.84rem;font-weight:800;background:var(--primary);color:#fff;text-decoration:none}
+  .btn-outline{background:#fff;border:1px solid var(--primary);color:var(--primary)}
+  .cta-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;background:#fff;border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin-bottom:10px}
+  .cta-bar .brand{font-weight:800;color:var(--primary-dark);font-size:.85rem}
+  .dest{display:flex;align-items:center;gap:8px;font-size:.78rem;color:var(--muted);background:#f8fbfc;border:1px dashed var(--border);border-radius:10px;padding:8px 10px;margin-top:8px;direction:ltr;justify-content:flex-end}
+  .dest code{color:var(--primary-dark);background:var(--primary-light);padding:2px 6px;border-radius:6px;font-size:.76rem}
+  .referral-card{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;background:#fff;border:1px solid var(--primary-light);border-right:4px solid var(--primary);border-radius:16px;padding:14px 16px;margin:0 0 14px;box-shadow:0 2px 10px rgba(7,78,83,.06)}
+  .referral-card strong{display:block;color:var(--primary-dark);font-size:.88rem;font-weight:800;margin-bottom:6px}
+  .referral-card p{margin:0;color:var(--muted);font-size:.78rem;line-height:1.9}
+  .form-demo{background:#f8fbfc;border:1px dashed #cbd5e1;border-radius:12px;padding:12px;text-align:center;color:var(--muted);font-size:.8rem;font-weight:700}
+  .badge{display:inline-block;background:var(--primary-light);color:var(--primary-dark);border-radius:999px;padding:3px 10px;font-size:.72rem;font-weight:800;margin-inline-start:6px}
+  ol{margin:0;padding-inline-start:18px;font-size:.84rem;line-height:2.1;color:var(--muted)}
+  ol b{color:var(--primary-dark)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>ارجاع «ثبت درخواست» به سامانه بیرونی <span class="badge">نسخه ۳.۳.۰</span></h1>
+  <p class="lead">با فعال کردن این گزینه، دکمه‌های ثبت درخواست در کل سایت کاربر را به <code dir="ltr">req.homecarearamis.ir</code> می‌فرستند؛ فرم صفحه اصلی برای تکمیل دستی سر جای خودش می‌ماند.</p>
+
+  <div class="grid">
+    <div class="card">
+      <h2>تنظیمات آرامیس ← تب «فرم پذیرش و نقشه»</h2>
+      <div class="row hi">
+        <label>↪️ ارجاع «ثبت درخواست» به سامانه یا صفحه دیگر</label>
+        <div class="switch"><span>فعال بودن ارجاع — دکمه‌ها به آدرس زیر می‌روند</span><span class="sw"></span></div>
+        <div class="field">آدرس مقصد (سامانه یا صفحه ثبت درخواست)</div>
+        <input type="text" value="https://req.homecarearamis.ir" />
+        <div class="switch" style="margin-top:10px"><span>باز کردن در تب جدید</span><span class="sw off"></span></div>
+        <p class="hint">فرم پذیرش صفحه اصلی حذف نمی‌شود؛ فقط دکمه‌های ثبت درخواست به مقصد بالا می‌روند. ارسال دستی فرم مثل قبل لید و پیامک کاوه‌نگار ایجاد می‌کند.<br />وضعیت فعلی: <strong style="color:#1e8449">فعال</strong> → <span dir="ltr">req.homecarearamis.ir</span></p>
+      </div>
+      <div class="row">
+        <strong style="font-size:.82rem;color:var(--primary-dark)">دکمه‌های تحت پوشش ارجاع</strong>
+        <ol>
+          <li>دکمه ثبت درخواست <b>هدر</b> و <b>منوی موبایل</b></li>
+          <li>دکمه اصلی <b>هیرو</b></li>
+          <li><b>کارت خدمات</b>، <b>بسته‌ها</b> و <b>B2B</b></li>
+          <li><b>صفحات مناطق</b> و دکمه پایانی <b>مقاله</b></li>
+          <li>نوار پایین موبایل (<b>پذیرش</b>)</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>نتیجه در سایت</h2>
+      <div class="cta-bar">
+        <span class="brand">آرامیس</span>
+        <a class="btn" href="#">ثبت درخواست</a>
+      </div>
+      <div class="dest">این دکمه اکنون به <code>https://req.homecarearamis.ir</code> می‌رود (نه به <code>#admission</code>)</div>
+
+      <div class="referral-card" style="margin-top:14px">
+        <div style="flex:1 1 240px">
+          <strong>↪ سامانه اختصاصی ثبت درخواست آرامیس</strong>
+          <p>ثبت درخواست آنلاین آرامیس در سامانه اختصاصی پذیرش انجام می‌شود. با دکمه روبه‌رو به سامانه منتقل می‌شوید؛ در صورت تمایل می‌توانید همین فرم را نیز دستی تکمیل کنید.</p>
+        </div>
+        <a class="btn" href="#">↪ انتقال به سامانه ثبت درخواست</a>
+      </div>
+      <div class="form-demo">فرم پذیرش صفحه اصلی — همچنان فعال برای ثبت دستی (نام، تماس، خدمت، منطقه، نقشه، کپچا)</div>
+      <div class="dest" style="margin-top:12px;direction:rtl">کارت راهنما بالای فرم فقط در حالت فعال بودن ارجاع نمایش داده می‌شود و متن‌هایش از تب «متن‌ها و محتوا» قابل ویرایش است.</div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

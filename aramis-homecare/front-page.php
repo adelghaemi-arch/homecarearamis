@@ -24,7 +24,7 @@ $catalog_url = aramis_get_option('b2b_catalog_url');
         <p class="hero-text"><?php echo esc_html(aramis_get_option('hero_intro')); ?></p>
         <p class="hero-text"><?php echo aramis_text_e('hero_intro_2'); ?></p>
         <div class="hero-actions">
-          <a href="#admission" class="btn btn-primary"><?php echo aramis_text_e('hero_cta_primary'); ?></a>
+          <a href="<?php echo esc_url(aramis_admission_href('#admission')); ?>"<?php echo aramis_admission_link_attrs(); ?> class="btn btn-primary"><?php echo aramis_text_e('hero_cta_primary'); ?></a>
           <a href="tel:<?php echo esc_attr($phone1_t); ?>" class="btn btn-outline"><?php echo aramis_text_e('hero_call_prefix'); ?> <?php echo esc_html($phone1); ?></a>
         </div>
       </div>

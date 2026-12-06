@@ -25,7 +25,7 @@ while (have_posts()) :
         </div>
       <?php endif; ?>
       <div class="hero-actions">
-        <a href="#admission" class="btn btn-primary">ثبت درخواست در <?php echo esc_html($area_short); ?></a>
+        <a href="<?php echo esc_url(aramis_admission_href('#admission')); ?>"<?php echo aramis_admission_link_attrs(); ?> class="btn btn-primary">ثبت درخواست در <?php echo esc_html($area_short); ?></a>
         <a href="tel:<?php echo esc_attr(aramis_get_option('phone_1_tel')); ?>" class="btn btn-outline">تماس با <?php echo esc_html(aramis_get_option('phone_1')); ?></a>
       </div>
     </div>

@@ -397,6 +397,8 @@ function aramis_text_defs(): array {
         'admission_eyebrow' => ['group' => 'admission', 'label' => 'برچسب بالای عنوان', 'default' => 'پذیرش آنلاین'],
         'admission_title' => ['group' => 'admission', 'label' => 'عنوان بخش', 'default' => 'فرم پذیرش و ثبت درخواست خدمات در منزل'],
         'admission_sub' => ['group' => 'admission', 'label' => 'توضیح زیر عنوان', 'type' => 'textarea', 'default' => 'پس از ثبت درخواست، کارشناسان آرامیس شرایط بیمار را بررسی کرده و در اولین فرصت جهت هماهنگی با شما تماس می‌گیرند.'],
+        'admission_referral_note' => ['group' => 'admission', 'label' => 'توضیح کارت ارجاع به سامانه بیرونی (فقط وقتی ارجاع فعال است)', 'type' => 'textarea', 'default' => 'ثبت درخواست آنلاین آرامیس در سامانه اختصاصی پذیرش انجام می‌شود. با دکمه روبه‌رو به سامانه منتقل می‌شوید؛ در صورت تمایل می‌توانید همین فرم را نیز دستی تکمیل کنید.'],
+        'admission_referral_btn' => ['group' => 'admission', 'label' => 'متن دکمه ارجاع به سامانه بیرونی', 'default' => '↪ انتقال به سامانه ثبت درخواست'],
         'form_name_label' => ['group' => 'admission', 'label' => 'برچسب نام و نام خانوادگی', 'default' => 'نام و نام خانوادگی *'],
         'form_phone_label' => ['group' => 'admission', 'label' => 'برچسب شماره تماس', 'default' => 'شماره تماس *'],
         'form_service_label' => ['group' => 'admission', 'label' => 'برچسب نوع خدمت', 'default' => 'نوع خدمت یا بسته مورد نیاز *'],

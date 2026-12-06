@@ -87,7 +87,7 @@ get_header();
             <strong style="display:block;font-size:1rem;"><?php echo aramis_text_e('article_cta_title'); ?></strong>
             <span style="font-size:0.84rem;color:rgba(255,255,255,0.85);"><?php echo aramis_text_e('article_cta_sub'); ?></span>
           </div>
-          <a href="<?php echo esc_url(home_url('/#admission')); ?>" class="btn" style="background:var(--bg);color:var(--primary-dark);"><?php echo aramis_text_e('article_cta_btn'); ?></a>
+          <a href="<?php echo esc_url(aramis_admission_href(home_url('/#admission'))); ?>"<?php echo aramis_admission_link_attrs(); ?> class="btn" style="background:var(--bg);color:var(--primary-dark);"><?php echo aramis_text_e('article_cta_btn'); ?></a>
         </div>
       </article>
 

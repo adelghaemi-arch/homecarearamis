@@ -3,7 +3,7 @@ Theme Name: Aramis Homecare
 Theme URI: https://homecarearamis.ir
 Author: Aramis Homecare Team
 Description: پوسته اختصاصی و بهینه‌شده برای سئو، GEO و LLM مرکز خدمات پزشکی و پرستاری در منزل آرامیس تهران (همراه با سیستم مدیریت لید، پیامک کاوه‌نگار و صفحات اختصاصی مناطق تهران).
-Version: 3.2.0
+Version: 3.3.0
 Requires at least: 6.0
 Tested up to: 6.7
 Requires PHP: 7.4
@@ -475,4 +475,39 @@ article img {
   color: var(--primary-dark);
   border-bottom-color: var(--primary-dark);
   border-radius: 4px;
+}
+
+/* ---------- v3.3.0: External request-referral card (ارجاع ثبت درخواست) ---------- */
+.referral-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  background: var(--bg);
+  border: 1px solid var(--primary-light);
+  border-right: 4px solid var(--primary);
+  border-radius: var(--radius-md);
+  padding: 16px 18px;
+  margin: 0 0 18px;
+  box-shadow: var(--shadow-sm);
+}
+.referral-card-text { flex: 1 1 320px; min-width: 0; }
+.referral-card-text strong {
+  display: block;
+  color: var(--primary-dark);
+  font-size: 0.95rem;
+  font-weight: 800;
+  margin-bottom: 6px;
+}
+.referral-card-text p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.84rem;
+  line-height: 1.95;
+}
+.referral-card .btn { flex: 0 0 auto; }
+@media (max-width: 600px) {
+  .referral-card { flex-direction: column; align-items: stretch; text-align: center; padding: 14px; }
+  .referral-card .btn { width: 100%; }
 }

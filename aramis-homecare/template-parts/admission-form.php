@@ -13,6 +13,16 @@ $sla_text     = aramis_get_option('sla_text') ?: 'حدود ۱ ساعت';
       <?php echo aramis_text_e('admission_sub'); ?>
     </p>
 
+    <?php if (function_exists('aramis_referral_active') && aramis_referral_active()) : ?>
+      <div class="referral-card">
+        <div class="referral-card-text">
+          <strong>↪ سامانه اختصاصی ثبت درخواست آرامیس</strong>
+          <p><?php echo aramis_text_e('admission_referral_note'); ?></p>
+        </div>
+        <a class="btn btn-primary" href="<?php echo esc_url(aramis_referral_url()); ?>"<?php echo aramis_admission_link_attrs(); ?>><?php echo aramis_text_e('admission_referral_btn'); ?></a>
+      </div>
+    <?php endif; ?>
+
     <div class="form-card">
       <form id="admissionForm">
         <div class="form-grid">

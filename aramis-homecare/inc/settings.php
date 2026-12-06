@@ -50,6 +50,9 @@ function aramis_default_options(): array {
         // 4. Form & Map Settings
         'enable_map_picker' => 1, // 1 = نقشه فعال، 0 = فقط آدرس متنی
         'captcha_threshold' => 3, // تعداد تلاش در ۳۰ دقیقه قبل از نمایش کپچا
+        'referral_enabled'  => 0, // 1 = دکمه‌های «ثبت درخواست» به سامانه بیرونی ارجاع می‌شوند
+        'referral_url'      => '', // آدرس مقصد، مثلاً https://req.homecarearamis.ir
+        'referral_new_tab'  => 0, // 1 = باز کردن مقصد در تب جدید
 
         // 5. Kavenegar SMS
         'kavenegar_enabled'  => 0,
@@ -81,6 +84,47 @@ function aramis_get_option(string $key) {
         $saved = [];
     }
     return array_key_exists($key, $saved) ? $saved[$key] : ($defaults[$key] ?? '');
+}
+
+/**
+ * مقصد سامانه/صفحهٔ بیرونی ثبت درخواست (اگر تنظیم شده باشد).
+ */
+function aramis_referral_url(): string {
+    $url = trim((string) aramis_get_option('referral_url'));
+    if ($url === '') {
+        return '';
+    }
+    if (!preg_match('#^https?://#i', $url)) {
+        $url = 'https://' . $url;
+    }
+    return (string) esc_url_raw($url);
+}
+
+/**
+ * آیا ارجاع «ثبت درخواست» به صفحه/سامانه بیرونی فعال است؟
+ */
+function aramis_referral_active(): bool {
+    return (int) aramis_get_option('referral_enabled') === 1 && aramis_referral_url() !== '';
+}
+
+/**
+ * آدرس نهایی همه دکمه‌های «ثبت درخواست».
+ */
+function aramis_admission_href(string $fallback = '#admission'): string {
+    if (aramis_referral_active()) {
+        return aramis_referral_url();
+    }
+    return $fallback;
+}
+
+/**
+ * صفات تکمیلی لینک ثبت درخواست (تب جدید / امنیت).
+ */
+function aramis_admission_link_attrs(): string {
+    if (aramis_referral_active() && (int) aramis_get_option('referral_new_tab') === 1) {
+        return ' target="_blank" rel="noopener noreferrer"';
+    }
+    return '';
 }
 
 add_action('admin_menu', function () {
@@ -179,7 +223,7 @@ function aramis_sanitize_options($input): array {
         }
     }
 
-    foreach (['logo_url', 'footer_logo_url', 'site_icon_url', 'apple_icon_url', 'og_image_url', 'hero_image_url', 'b2b_catalog_url'] as $k) {
+    foreach (['logo_url', 'footer_logo_url', 'site_icon_url', 'apple_icon_url', 'og_image_url', 'hero_image_url', 'b2b_catalog_url', 'referral_url'] as $k) {
         $clean[$k] = isset($input[$k]) ? esc_url_raw(trim((string) $input[$k])) : ($defaults[$k] ?? '');
     }
 
@@ -210,6 +254,7 @@ function aramis_sanitize_options($input): array {
         'show_services', 'show_packages', 'show_b2b', 'show_areas',
         'show_videos', 'show_testimonials', 'show_faq',
         'enable_map_picker', 'kavenegar_enabled', 'aramis_api_enabled',
+        'referral_enabled', 'referral_new_tab',
     ];
     foreach ($toggles as $k) {
         $clean[$k] = !empty($input[$k]) ? 1 : 0;
@@ -533,7 +578,34 @@ function aramis_render_settings_page(): void {
 
             <div class="aramis-panel" id="panel-form-map">
               <h2>فرم پذیرش، نقشه و کپچا</h2>
-              <p class="aramis-panel-sub">تنظیم رفتار فرم پذیرش صفحه اصلی: نمایش اختیاری نقشه (بدون درخواست خودکار موقعیت) و تعداد تلاش مجاز پیش از نمایش کپچا. برچسب‌ها و متن‌های فرم از تب «✍️ متن‌ها و محتوا» قابل ویرایش است.</p>
+              <p class="aramis-panel-sub">تنظیم رفتار فرم پذیرش صفحه اصلی: ارجاع دکمه‌های «ثبت درخواست» به سامانه بیرونی، نمایش اختیاری نقشه (بدون درخواست خودکار موقعیت) و تعداد تلاش مجاز پیش از نمایش کپچا. برچسب‌ها و متن‌های فرم از تب «✍️ متن‌ها و محتوا» قابل ویرایش است.</p>
+
+              <div class="aramis-field-row" style="background:#fff9e8;border:1px solid #f0d79a;border-radius:12px;padding:14px;margin-bottom:18px;">
+                <label style="color:#7a4f01;font-weight:800;">↪️ ارجاع «ثبت درخواست» به سامانه یا صفحه دیگر</label>
+                <label class="aramis-toggle-card" style="max-width:640px;margin:10px 0;">
+                  <span>فعال بودن ارجاع — با کلیک کاربر روی هر دکمه «ثبت درخواست» (هدر، هیرو، کارت خدمات و بسته‌ها، B2B، صفحات مناطق، مجله و نوار پایین موبایل) به آدرس زیر منتقل می‌شود و دیگر به فرم صفحه اصلی اسکرول نمی‌شود.</span>
+                  <input type="checkbox" name="aramis_theme_options[referral_enabled]" value="1" <?php checked(1, (int) ($opt['referral_enabled'] ?? 0)); ?> />
+                </label>
+                <div style="display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:12px;align-items:end;">
+                  <div>
+                    <label style="font-size:12px;">آدرس مقصد (سامانه یا صفحه ثبت درخواست)</label>
+                    <input type="text" dir="ltr" name="aramis_theme_options[referral_url]" value="<?php echo esc_attr($opt['referral_url'] ?? ''); ?>" placeholder="https://req.homecarearamis.ir" style="width:100%;" />
+                  </div>
+                  <label class="aramis-toggle-card" style="margin:0;">
+                    <span>باز کردن در تب جدید</span>
+                    <input type="checkbox" name="aramis_theme_options[referral_new_tab]" value="1" <?php checked(1, (int) ($opt['referral_new_tab'] ?? 0)); ?> />
+                  </label>
+                </div>
+                <p style="font-size:12px;color:#8a6d1d;margin:10px 0 0;line-height:1.95;">
+                  فرم پذیرش صفحه اصلی حذف نمی‌شود؛ فقط دکمه‌های ثبت درخواست به مقصد بالا می‌روند. اگر کاربری خودش فرم صفحه اصلی را دستی پر و ارسال کند، لید مثل قبل در وردپرس ثبت و پیامک کاوه‌نگار ارسال می‌شود.
+                  <?php if (aramis_referral_active()) : ?>
+                    <br />وضعیت فعلی: <strong style="color:#1e8449;">فعال</strong> → <a href="<?php echo esc_url(aramis_referral_url()); ?>" target="_blank" rel="noopener" dir="ltr"><?php echo esc_html(aramis_referral_url()); ?></a>
+                  <?php else : ?>
+                    <br />وضعیت فعلی: <strong>غیرفعال</strong> (دکمه‌ها به فرم همان صفحه می‌روند).
+                  <?php endif; ?>
+                </p>
+              </div>
+
               <div class="aramis-field-row">
                 <label class="aramis-toggle-card" style="max-width:480px;">
                   <span>فعال بودن «ثبت موقعیت روی نقشه» در فرم پذیرش (در صورت خاموش بودن فقط آدرس متنی نمایش داده می‌شود)</span>
