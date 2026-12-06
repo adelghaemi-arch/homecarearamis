@@ -25,7 +25,7 @@ $catalog_url = aramis_get_option('b2b_catalog_url');
         <p class="hero-text"><?php echo aramis_text_e('hero_intro_2'); ?></p>
         <div class="hero-actions">
           <a href="<?php echo esc_url(aramis_admission_href('#admission')); ?>"<?php echo aramis_admission_link_attrs(); ?> class="btn btn-primary"><?php echo aramis_text_e('hero_cta_primary'); ?></a>
-          <a href="tel:<?php echo esc_attr($phone1_t); ?>" class="btn btn-outline"><?php echo aramis_text_e('hero_call_prefix'); ?> <?php echo esc_html($phone1); ?></a>
+          <a href="tel:<?php echo esc_attr($phone1_t); ?>" class="btn btn-outline"><?php echo aramis_text_e('hero_call_prefix'); ?> <?php echo aramis_phone_html($phone1); ?></a>
         </div>
       </div>
 
@@ -289,8 +289,8 @@ $catalog_url = aramis_get_option('b2b_catalog_url');
         <h2 style="font-size:1.6rem; margin-bottom:8px;"><?php echo aramis_text_e('cta_title'); ?></h2>
         <p style="color:rgba(255,255,255,0.86); margin-bottom:20px;"><?php echo aramis_text_e('cta_sub'); ?></p>
         <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap;">
-          <a href="tel:<?php echo esc_attr($phone1_t); ?>" class="btn" style="background:var(--bg); color:var(--primary-dark);">☎ <?php echo esc_html($phone1); ?></a>
-          <a href="tel:<?php echo esc_attr($phone2_t); ?>" class="btn" style="background:var(--bg); color:var(--primary-dark);">📱 <?php echo esc_html($phone2); ?></a>
+          <a href="tel:<?php echo esc_attr($phone1_t); ?>" class="btn" style="background:var(--bg); color:var(--primary-dark);">☎ <?php echo aramis_phone_html($phone1); ?></a>
+          <a href="tel:<?php echo esc_attr($phone2_t); ?>" class="btn" style="background:var(--bg); color:var(--primary-dark);">📱 <?php echo aramis_phone_html($phone2); ?></a>
         </div>
       </div>
     </div>

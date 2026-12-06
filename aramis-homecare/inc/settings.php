@@ -118,6 +118,19 @@ function aramis_admission_href(string $fallback = '#admission'): string {
 }
 
 /**
+ * نمایش امن شماره تلفن در چیدمان راست‌به‌چپ.
+ * در متن RTL، خط‌تیره میان دو دسته رقم باعث جابه‌جایی (برعکس دیده شدن) شماره می‌شود؛
+ * با <bdi dir="ltr"> جهت شماره ایزوله و همیشه درست نمایش داده می‌شود.
+ */
+function aramis_phone_html($phone): string {
+    $phone = trim((string) $phone);
+    if ($phone === '') {
+        return '';
+    }
+    return '<bdi class="aramis-phone" dir="ltr">' . esc_html($phone) . '</bdi>';
+}
+
+/**
  * صفات تکمیلی لینک ثبت درخواست (تب جدید / امنیت).
  */
 function aramis_admission_link_attrs(): string {
@@ -336,7 +349,7 @@ function aramis_render_settings_page(): void {
                 <div class="aramis-field-row"><label>زیرعنوان هدر</label><input type="text" name="aramis_theme_options[brand_subtitle]" value="<?php echo esc_attr($opt['brand_subtitle']); ?>" /></div>
                 <div class="aramis-field-row"><label>شعار برند</label><input type="text" name="aramis_theme_options[slogan]" value="<?php echo esc_attr($opt['slogan']); ?>" /></div>
                 <div class="aramis-field-row"><label>زمان پاسخگویی (KPI)</label><input type="text" name="aramis_theme_options[sla_text]" value="<?php echo esc_attr($opt['sla_text']); ?>" /></div>
-                <div class="aramis-field-row"><label>تلفن ۱ (نمایشی)</label><input type="text" name="aramis_theme_options[phone_1]" value="<?php echo esc_attr($opt['phone_1']); ?>" /></div>
+                <div class="aramis-field-row"><label>تلفن ۱ (نمایشی)</label><input type="text" dir="ltr" name="aramis_theme_options[phone_1]" value="<?php echo esc_attr($opt['phone_1']); ?>" placeholder="۰۲۱-۹۱۰۰۹۳۳۱" /><p style="font-size:11.5px;color:#52667a;margin:4px 0 0;">شماره را به همان ترتیب واقعی (مثلاً <code dir="ltr">۰۲۱-۹۱۰۰۹۳۳۱</code>) وارد کنید؛ جهت نمایش در سایت به‌صورت خودکار اصلاح می‌شود و ارقام هرگز برعکس دیده نمی‌شوند.</p></div>
                 <div class="aramis-field-row"><label>تلفن ۱ (لینک tel)</label><input type="text" dir="ltr" name="aramis_theme_options[phone_1_tel]" value="<?php echo esc_attr($opt['phone_1_tel']); ?>" /></div>
                 <div class="aramis-field-row"><label>تلفن ۲ (نمایشی)</label><input type="text" name="aramis_theme_options[phone_2]" value="<?php echo esc_attr($opt['phone_2']); ?>" /></div>
                 <div class="aramis-field-row"><label>تلفن ۲ (لینک tel)</label><input type="text" dir="ltr" name="aramis_theme_options[phone_2_tel]" value="<?php echo esc_attr($opt['phone_2_tel']); ?>" /></div>

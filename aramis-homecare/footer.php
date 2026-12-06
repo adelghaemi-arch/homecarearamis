@@ -28,9 +28,9 @@ $footer_menu = aramis_text_pairs('footer_links');
         <p style="font-size:0.88rem; color:var(--footer-accent); font-weight:700; margin-bottom:6px;"><?php echo esc_html($slogan); ?></p>
         <p style="font-size:0.86rem;">📍 <?php echo esc_html($address); ?></p>
         <p style="font-size:0.86rem; margin-top:6px;">
-          <a href="tel:<?php echo esc_attr($phone1_t); ?>" style="color:var(--footer-accent); font-weight:700;"><?php echo esc_html($phone1); ?></a>
+          <a href="tel:<?php echo esc_attr($phone1_t); ?>" style="color:var(--footer-accent); font-weight:700;"><?php echo aramis_phone_html($phone1); ?></a>
           &nbsp;|&nbsp;
-          <a href="tel:<?php echo esc_attr($phone2_t); ?>" style="color:var(--footer-accent);"><?php echo esc_html($phone2); ?></a>
+          <a href="tel:<?php echo esc_attr($phone2_t); ?>" style="color:var(--footer-accent);"><?php echo aramis_phone_html($phone2); ?></a>
         </p>
         <?php $enamad = aramis_get_option('enamad_code'); if ($enamad) : ?>
           <div class="enamad-box" style="margin-top:14px; background:#fff; padding:8px; border-radius:10px; display:inline-block;">
@@ -62,7 +62,7 @@ $footer_menu = aramis_text_pairs('footer_links');
     </div>
     <div style="border-top:1px solid rgba(255,255,255,0.1); padding-top:16px; font-size:0.8rem; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
       <span><?php echo esc_html(aramis_get_option('footer_copyright') ?: ('© ' . $brand)); ?></span>
-      <span><?php echo esc_html($phone1 . ' | ' . $phone2); ?></span>
+      <span><?php echo aramis_phone_html($phone1 . ' | ' . $phone2); ?></span>
     </div>
   </div>
 </footer>
