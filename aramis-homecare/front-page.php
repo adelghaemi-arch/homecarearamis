@@ -5,7 +5,7 @@ if (!defined('ABSPATH')) {
 get_header();
 
 $slogan      = aramis_get_option('slogan');
-$hero_img    = aramis_get_option('hero_image_url');
+$hero_img    = aramis_media_url('hero_image_url');
 $phone1      = aramis_get_option('phone_1');
 $phone1_t    = aramis_get_option('phone_1_tel');
 $phone2      = aramis_get_option('phone_2');
@@ -20,24 +20,22 @@ $catalog_url = aramis_get_option('b2b_catalog_url');
     <div class="container hero-grid">
       <div>
         <span class="eyebrow"><?php echo esc_html($slogan); ?></span>
-        <h1>ارائه‌دهنده <span>خدمات پزشکی و پرستاری در منزل</span> در شهر تهران</h1>
+        <h1><?php echo aramis_text_e('hero_title_before'); ?><span><?php echo aramis_text_e('hero_title_highlight'); ?></span><?php echo aramis_text_e('hero_title_after'); ?></h1>
         <p class="hero-text"><?php echo esc_html(aramis_get_option('hero_intro')); ?></p>
-        <p class="hero-text">
-          هدف ما ارائه خدمات باکیفیت، کاهش نیاز به مراجعه حضوری، تسریع روند درمان و ایجاد آرامش خاطر برای بیماران و خانواده‌ها در سراسر تهران است.
-        </p>
+        <p class="hero-text"><?php echo aramis_text_e('hero_intro_2'); ?></p>
         <div class="hero-actions">
-          <a href="#admission" class="btn btn-primary">ثبت درخواست خدمات در منزل</a>
-          <a href="tel:<?php echo esc_attr($phone1_t); ?>" class="btn btn-outline">تماس با <?php echo esc_html($phone1); ?></a>
+          <a href="#admission" class="btn btn-primary"><?php echo aramis_text_e('hero_cta_primary'); ?></a>
+          <a href="tel:<?php echo esc_attr($phone1_t); ?>" class="btn btn-outline"><?php echo aramis_text_e('hero_call_prefix'); ?> <?php echo esc_html($phone1); ?></a>
         </div>
       </div>
 
       <div class="hero-media">
         <?php if ($hero_img) : ?>
-          <img src="<?php echo esc_url($hero_img); ?>" alt="خدمات درمانی و پرستاری در منزل آرامیس تهران" />
+          <img src="<?php echo esc_url($hero_img); ?>" alt="<?php echo esc_attr(aramis_text('hero_image_alt')); ?>" />
         <?php endif; ?>
         <div class="hero-badge-float">
-          <strong>کیفیت، اعتماد و تجربه</strong>
-          بررسی شرایط بیمار و هماهنگی دقیق طی <?php echo esc_html($sla_text); ?>
+          <strong><?php echo aramis_text_e('hero_badge_title'); ?></strong>
+          <?php echo esc_html(str_replace('{sla}', $sla_text, aramis_text('hero_badge_text'))); ?>
         </div>
       </div>
     </div>
@@ -47,9 +45,9 @@ $catalog_url = aramis_get_option('b2b_catalog_url');
   <?php if (aramis_get_option('show_services')) : ?>
   <section class="section" id="services">
     <div class="container">
-      <span class="eyebrow">خدمات آرامیس</span>
-      <h2 class="section-title">خدمات تخصصی پزشکی و مراقبت در منزل</h2>
-      <p class="section-sub">آرامیس مجموعه‌ای از خدمات پزشکی، پرستاری، مراقبتی و تشخیصی را متناسب با شرایط بیماران و نیاز خانواده‌ها ارائه می‌دهد.</p>
+      <span class="eyebrow"><?php echo aramis_text_e('services_eyebrow'); ?></span>
+      <h2 class="section-title"><?php echo aramis_text_e('services_title'); ?></h2>
+      <p class="section-sub"><?php echo aramis_text_e('services_sub'); ?></p>
       <div class="services-grid">
         <?php
         $services = aramis_parse_lines('services_list');
@@ -59,7 +57,7 @@ $catalog_url = aramis_get_option('b2b_catalog_url');
             <div class="service-num"><?php echo esc_html($num); ?></div>
             <div>
               <h3><?php echo esc_html($title); ?></h3>
-              <button type="button" class="service-req" onclick="aramisSelectService('<?php echo esc_js($title); ?>')">درخواست این خدمت ←</button>
+              <button type="button" class="service-req" onclick="aramisSelectService('<?php echo esc_js($title); ?>')"><?php echo aramis_text_e('services_cta'); ?></button>
             </div>
           </article>
         <?php endforeach; ?>
@@ -69,41 +67,30 @@ $catalog_url = aramis_get_option('b2b_catalog_url');
   <?php endif; ?>
 
   <!-- Packages -->
-  <?php if (aramis_get_option('show_packages')) : ?>
+  <?php
+  $packages = aramis_get_packages();
+  if (aramis_get_option('show_packages') && !empty($packages)) : ?>
   <section class="section alt" id="packages">
     <div class="container">
-      <span class="eyebrow">بسته‌های خدمات آرامیس</span>
-      <h2 class="section-title">بسته‌های آماده مراقبتی و درمانی در منزل</h2>
-      <p class="section-sub">بسته مورد نظر خود را انتخاب کنید تا بلافاصله در فرم پذیرش ثبت شود.</p>
+      <span class="eyebrow"><?php echo aramis_text_e('packages_eyebrow'); ?></span>
+      <h2 class="section-title"><?php echo aramis_text_e('packages_title'); ?></h2>
+      <p class="section-sub"><?php echo aramis_text_e('packages_sub'); ?></p>
       <div class="packages-grid">
-        <div class="pkg-card">
-          <span class="pkg-tag">پرتقاضا</span>
-          <h3>بسته ویزیت و چکاپ در منزل</h3>
-          <p>مناسب سالمندان و بررسی کامل سلامت بدون مراجعه به مطب</p>
-          <ul><li>ویزیت پزشک عمومی یا متخصص</li><li>نمونه‌گیری آزمایش خون در منزل</li><li>کنترل علائم حیاتی و نوار قلب</li></ul>
-          <button type="button" class="btn btn-outline btn-block" onclick="aramisSelectService('بسته ویزیت و چکاپ در منزل')">انتخاب و ثبت درخواست</button>
-        </div>
-        <div class="pkg-card featured">
-          <span class="pkg-tag">پیشنهاد خانواده‌ها</span>
-          <h3>بسته مراقبت از سالمند و بیمار</h3>
-          <p>پرستاری مستمر برای سالمندان و بیماران پس از ترخیص</p>
-          <ul><li>پرستار روزانه، شبانه یا ۲۴ ساعته</li><li>مدیریت دارو، قند، فشار و تغذیه</li><li>پانسمان و گزارش روزانه به خانواده</li></ul>
-          <button type="button" class="btn btn-primary btn-block" onclick="aramisSelectService('بسته مراقبت از سالمند و بیمار')">انتخاب و ثبت درخواست</button>
-        </div>
-        <div class="pkg-card">
-          <span class="pkg-tag">خدمات پرستاری</span>
-          <h3>بسته تزریقات، سرم و پانسمان</h3>
-          <p>انجام ایمن و استریل خدمات پرستاری با هماهنگی دقیق در منزل</p>
-          <ul><li>سرم‌تراپی و تزریقات</li><li>پانسمان زخم جراحی و دیابتی</li><li>سوندگذاری و واکسیناسیون در منزل</li></ul>
-          <button type="button" class="btn btn-outline btn-block" onclick="aramisSelectService('بسته تزریقات، سرم و پانسمان')">انتخاب و ثبت درخواست</button>
-        </div>
-        <div class="pkg-card">
-          <span class="pkg-tag">مراقبت ویژه</span>
-          <h3>بسته ICU در منزل</h3>
-          <p>مراقبت‌های ویژه بیمارستانی با استاندارد کامل در خانه</p>
-          <ul><li>تخت، مانیتور، ونتیلاتور و اکسیژن‌ساز</li><li>پرستار تخصصی ICU و ویزیت پزشک</li><li>سونوگرافی و اکو پرتابل در منزل</li></ul>
-          <button type="button" class="btn btn-outline btn-block" onclick="aramisSelectService('بسته ICU در منزل')">انتخاب و ثبت درخواست</button>
-        </div>
+        <?php foreach ($packages as $pkg) : ?>
+          <div class="pkg-card<?php echo $pkg['featured'] ? ' featured' : ''; ?>">
+            <?php if ($pkg['tag'] !== '') : ?>
+              <span class="pkg-tag"><?php echo esc_html($pkg['tag']); ?></span>
+            <?php endif; ?>
+            <h3><?php echo esc_html($pkg['title']); ?></h3>
+            <p><?php echo esc_html($pkg['desc']); ?></p>
+            <ul>
+              <?php foreach ($pkg['features'] as $feature) : ?>
+                <li><?php echo esc_html($feature); ?></li>
+              <?php endforeach; ?>
+            </ul>
+            <button type="button" class="btn <?php echo $pkg['featured'] ? 'btn-primary' : 'btn-outline'; ?> btn-block" onclick="aramisSelectService('<?php echo esc_js($pkg['title']); ?>')"><?php echo aramis_text_e('packages_cta'); ?></button>
+          </div>
+        <?php endforeach; ?>
       </div>
     </div>
   </section>
@@ -113,35 +100,33 @@ $catalog_url = aramis_get_option('b2b_catalog_url');
   <?php if (aramis_get_option('show_b2b')) : ?>
   <section class="section" id="b2b">
     <div class="container">
-      <div class="geo-panel" style="background:linear-gradient(135deg, #f2fafa 0%, #ffffff 100%); border-color:rgba(11,110,117,0.2);">
+      <div class="geo-panel" style="background:linear-gradient(135deg, var(--primary-soft) 0%, var(--bg) 100%); border-color:rgba(var(--primary-rgb),0.2);">
         <div>
-          <span class="eyebrow">خدمات سازمانی و شرکت‌ها (B2B)</span>
-          <h2 class="section-title">کاتالوگ خدمات سلامت سازمانی آرامیس</h2>
+          <span class="eyebrow"><?php echo aramis_text_e('b2b_eyebrow'); ?></span>
+          <h2 class="section-title"><?php echo aramis_text_e('b2b_title'); ?></h2>
           <p class="section-sub" style="margin-bottom:18px;">
-            آرامیس علاوه بر خدمات خانگی، با شرکت‌ها، سازمان‌ها و مجموعه‌های معتبر تهران برای ارتقای سلامت کارکنان و خانواده‌های آن‌ها همکاری می‌کند.
+            <?php echo aramis_text_e('b2b_sub'); ?>
           </p>
           <div class="geo-streets" style="margin-bottom:20px;">
-            <span class="geo-street">چکاپ و آزمایش دوره‌ای در محل شرکت</span>
-            <span class="geo-street">واکسیناسیون سازمانی</span>
-            <span class="geo-street">ویزیت پزشک و مشاوره تغذیه پرسنل</span>
-            <span class="geo-street">پشتیبانی سلامت خانواده کارکنان</span>
-            <span class="geo-street">غربالگری‌های بالینی مدیران</span>
+            <?php foreach (aramis_text_lines('b2b_features') as $b2b_feature) : ?>
+              <span class="geo-street"><?php echo esc_html($b2b_feature); ?></span>
+            <?php endforeach; ?>
           </div>
           <div style="display:flex; flex-wrap:wrap; gap:10px;">
-            <button type="button" class="btn btn-primary" onclick="aramisSelectService('خدمات سازمانی و قرارداد B2B')">درخواست مشاوره و قرارداد سازمانی</button>
+            <button type="button" class="btn btn-primary" onclick="aramisSelectService('خدمات سازمانی و قرارداد B2B')"><?php echo aramis_text_e('b2b_cta'); ?></button>
             <?php if ($catalog_url) : ?>
-              <a href="<?php echo esc_url($catalog_url); ?>" target="_blank" rel="noopener" class="btn btn-outline">📄 دانلود کاتالوگ سازمانی (PDF)</a>
+              <a href="<?php echo esc_url($catalog_url); ?>" target="_blank" rel="noopener" class="btn btn-outline"><?php echo aramis_text_e('b2b_catalog_label'); ?></a>
             <?php else : ?>
-              <button type="button" class="btn btn-outline" onclick="aramisSelectService('دریافت کاتالوگ خدمات سازمانی (B2B)')">📄 دریافت کاتالوگ خدمات سازمانی</button>
+              <button type="button" class="btn btn-outline" onclick="aramisSelectService('دریافت کاتالوگ خدمات سازمانی (B2B)')"><?php echo aramis_text_e('b2b_catalog_fallback'); ?></button>
             <?php endif; ?>
           </div>
         </div>
-        <div class="geo-box" style="background:#fff;">
-          <strong style="display:block; color:var(--primary-dark); margin-bottom:10px;">مزایای همکاری سازمانی با آرامیس</strong>
+        <div class="geo-box" style="background:var(--bg);">
+          <strong style="display:block; color:var(--primary-dark); margin-bottom:10px;"><?php echo aramis_text_e('b2b_benefits_title'); ?></strong>
           <ul style="list-style:none; font-size:0.86rem; color:var(--muted); display:flex; flex-direction:column; gap:8px;">
-            <li>✓ کاهش غیبت کاری با انجام آزمایش و واکسیناسیون در محل شرکت</li>
-            <li>✓ تعرفه و بسته‌های اختصاصی برای پرسنل و خانواده‌ها</li>
-            <li>✓ گزارش‌دهی منظم و مدیریت پرونده سلامت سازمانی</li>
+            <?php foreach (aramis_text_lines('b2b_benefits') as $benefit) : ?>
+              <li>✓ <?php echo esc_html($benefit); ?></li>
+            <?php endforeach; ?>
           </ul>
         </div>
       </div>
@@ -155,9 +140,9 @@ $catalog_url = aramis_get_option('b2b_catalog_url');
     if (!empty($area_posts)) : ?>
     <section class="section alt" id="areas">
       <div class="container">
-        <span class="eyebrow">پوشش مناطق تهران</span>
-        <h2 class="section-title">خدمات پزشکی و پرستاری در منزل در سراسر تهران</h2>
-        <p class="section-sub">آرامیس در تمامی مناطق تهران آماده خدمت‌رسانی است. برای مشاهده صفحه اختصاصی هر منطقه کلیک کنید:</p>
+        <span class="eyebrow"><?php echo aramis_text_e('areas_eyebrow'); ?></span>
+        <h2 class="section-title"><?php echo aramis_text_e('areas_title'); ?></h2>
+        <p class="section-sub"><?php echo aramis_text_e('areas_sub'); ?></p>
         <div class="areas-cards">
           <?php foreach ($area_posts as $ap) : ?>
             <article class="area-card">
@@ -167,7 +152,7 @@ $catalog_url = aramis_get_option('b2b_catalog_url');
                 </h3>
                 <p style="font-size:0.86rem; color:var(--muted); margin-bottom:14px;"><?php echo esc_html($ap->post_excerpt); ?></p>
               </div>
-              <a href="<?php echo esc_url(get_permalink($ap)); ?>" class="service-req">مشاهده جزئیات منطقه ←</a>
+              <a href="<?php echo esc_url(get_permalink($ap)); ?>" class="service-req"><?php echo aramis_text_e('areas_cta'); ?></a>
             </article>
           <?php endforeach; ?>
         </div>
@@ -182,8 +167,8 @@ $catalog_url = aramis_get_option('b2b_catalog_url');
       $first_v = $videos[0]; ?>
     <section class="section" id="videos">
       <div class="container">
-        <span class="eyebrow">ویدئوهای آرامیس • پخش از آپارات</span>
-        <h2 class="section-title">ویدئوهای معرفی خدمات و آموزش مراقبت در منزل</h2>
+        <span class="eyebrow"><?php echo aramis_text_e('videos_eyebrow'); ?></span>
+        <h2 class="section-title"><?php echo aramis_text_e('videos_title'); ?></h2>
         <div class="video-grid" style="margin-top:20px;">
           <div class="aparat-frame" id="aparatPlayerBox">
             <?php if (!empty($first_v['url'])) : ?>
@@ -191,7 +176,7 @@ $catalog_url = aramis_get_option('b2b_catalog_url');
             <?php else : ?>
               <div class="aparat-inner">
                 <h3 style="font-size:1.1rem; margin-bottom:6px;"><?php echo esc_html($first_v['title']); ?></h3>
-                <p style="font-size:0.84rem; color:#cbe4e6;">لینک Embed آپارات را از پیشخوان وردپرس ← تنظیمات آرامیس وارد کنید.</p>
+                <p style="font-size:0.84rem; color:rgba(255,255,255,0.75);"><?php echo aramis_text_e('videos_empty_note'); ?></p>
               </div>
             <?php endif; ?>
           </div>
@@ -215,10 +200,10 @@ $catalog_url = aramis_get_option('b2b_catalog_url');
   <?php if (aramis_get_option('show_testimonials')) : ?>
   <section class="section alt">
     <div class="container">
-      <span class="eyebrow">انتخاب آرامیس</span>
-      <h2 class="section-title">چرا آرامیس را برای خدمات پزشکی و پرستاری در منزل انتخاب کنیم؟</h2>
+      <span class="eyebrow"><?php echo aramis_text_e('testimonials_eyebrow'); ?></span>
+      <h2 class="section-title"><?php echo aramis_text_e('testimonials_title'); ?></h2>
       <p class="section-sub" style="max-width:960px;">
-        آرامیس با تمرکز بر کیفیت، اعتماد و تجربه، تلاش می‌کند مراقبتی ایمن، استاندارد و متناسب با شرایط هر بیمار را در محیط آرام منزل فراهم کند.
+        <?php echo aramis_text_e('testimonials_sub'); ?>
       </p>
       <div class="t-grid">
         <?php foreach (aramis_parse_pairs('testimonials_list') as $t) : ?>
@@ -237,8 +222,8 @@ $catalog_url = aramis_get_option('b2b_catalog_url');
   <section class="section" id="faq">
     <div class="container">
       <div class="text-center">
-        <span class="eyebrow">سوالات متداول</span>
-        <h2 class="section-title">سوالات متداول خدمات پزشکی و پرستاری در منزل</h2>
+        <span class="eyebrow"><?php echo aramis_text_e('faq_eyebrow'); ?></span>
+        <h2 class="section-title"><?php echo aramis_text_e('faq_title'); ?></h2>
       </div>
       <div class="faq-list" style="margin-top:22px;">
         <?php foreach (aramis_parse_pairs('faq_list') as $i => $f) : ?>
@@ -264,12 +249,12 @@ $catalog_url = aramis_get_option('b2b_catalog_url');
       'order'          => 'DESC',
   ]);
   if (!empty($latest_posts)) : ?>
-  <section class="section" id="blog" style="background:var(--bg-soft);">
+  <section class="section" id="blog" style="background:var(--bg-alt);">
     <div class="container">
       <div class="section-head">
-        <span class="eyebrow">مجله سلامت آرامیس</span>
-        <h2>آخرین مقالات و راهنماهای پزشکی در منزل</h2>
-        <p>مطالب آموزشی و کاربردی درباره مراقبت از بیمار، سالمند و خدمات درمانی استاندارد در منزل تهران</p>
+        <span class="eyebrow"><?php echo aramis_text_e('blog_eyebrow'); ?></span>
+        <h2><?php echo aramis_text_e('blog_title'); ?></h2>
+        <p><?php echo aramis_text_e('blog_sub'); ?></p>
       </div>
       <div class="services-grid">
         <?php foreach ($latest_posts as $bp) :
@@ -289,7 +274,7 @@ $catalog_url = aramis_get_option('b2b_catalog_url');
               <h3 style="margin-top:8px;"><a href="<?php echo esc_url(get_permalink($bp->ID)); ?>" style="color:var(--primary-dark);"><?php echo esc_html(get_the_title($bp->ID)); ?></a></h3>
               <p style="font-size:0.84rem;color:var(--muted);margin-top:6px;"><?php echo esc_html($bexc); ?></p>
             </div>
-            <a href="<?php echo esc_url(get_permalink($bp->ID)); ?>" class="service-link" style="margin-top:12px;">مطالعه کامل مقاله ←</a>
+            <a href="<?php echo esc_url(get_permalink($bp->ID)); ?>" class="service-link" style="margin-top:12px;"><?php echo aramis_text_e('blog_cta'); ?></a>
           </article>
         <?php endforeach; ?>
       </div>
@@ -301,11 +286,11 @@ $catalog_url = aramis_get_option('b2b_catalog_url');
   <section class="section" id="contact" style="padding-top:10px;">
     <div class="container">
       <div class="cta-box">
-        <h2 style="font-size:1.6rem; margin-bottom:8px;">برای دریافت خدمات پزشکی و پرستاری در منزل با آرامیس تماس بگیرید</h2>
-        <p style="color:#d6f2f2; margin-bottom:20px;">شرایط بیمار بررسی و خدمت متناسب با نیاز شما هماهنگ می‌شود.</p>
+        <h2 style="font-size:1.6rem; margin-bottom:8px;"><?php echo aramis_text_e('cta_title'); ?></h2>
+        <p style="color:rgba(255,255,255,0.86); margin-bottom:20px;"><?php echo aramis_text_e('cta_sub'); ?></p>
         <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap;">
-          <a href="tel:<?php echo esc_attr($phone1_t); ?>" class="btn" style="background:#fff; color:var(--primary-dark);">☎ <?php echo esc_html($phone1); ?></a>
-          <a href="tel:<?php echo esc_attr($phone2_t); ?>" class="btn" style="background:#fff; color:var(--primary-dark);">📱 <?php echo esc_html($phone2); ?></a>
+          <a href="tel:<?php echo esc_attr($phone1_t); ?>" class="btn" style="background:var(--bg); color:var(--primary-dark);">☎ <?php echo esc_html($phone1); ?></a>
+          <a href="tel:<?php echo esc_attr($phone2_t); ?>" class="btn" style="background:var(--bg); color:var(--primary-dark);">📱 <?php echo esc_html($phone2); ?></a>
         </div>
       </div>
     </div>

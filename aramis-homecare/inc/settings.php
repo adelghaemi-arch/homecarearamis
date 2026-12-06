@@ -16,10 +16,16 @@ function aramis_default_options(): array {
         'address'          => 'تهران، خیابان شریعتی، پایین‌تر از پل صدر، انتهای بن‌بست الهیه',
         'sla_text'         => 'حدود ۱ ساعت',
         'logo_url'         => 'https://homecarearamis.ir/wp-content/uploads/2025/12/aramis-1.png',
+        'footer_logo_url'  => '',
+        'site_icon_url'    => '',
+        'apple_icon_url'   => '',
+        'og_image_url'     => '',
         'hero_image_url'   => 'https://homecarearamis.ir/wp-content/uploads/2026/01/%D8%AE%D8%AF%D9%85%D8%A7%D8%AA-%D8%AF%D8%B1%D9%85%D8%A7%D9%86%DB%8C-%D8%AF%D8%B1-%D9%85%D9%86%D8%B2%D9%84-%D8%A2%D8%B1%D8%A7%D9%85%DB%8C%D8%B3.webp',
         'b2b_catalog_url'  => '',
+        'color_theme'      => 'aramis_teal',
         'primary_color'    => '#0b6e75',
         'primary_dark'     => '#074e53',
+        'texts'            => [],
 
         // 2. Typography
         'font_family'      => 'Vazirmatn',
@@ -96,6 +102,18 @@ add_action('admin_enqueue_scripts', function ($hook) {
     wp_enqueue_media();
     wp_enqueue_style('aramis-admin-css', get_template_directory_uri() . '/assets/css/admin-settings.css', [], ARAMIS_THEME_VERSION);
     wp_enqueue_script('aramis-admin-js', get_template_directory_uri() . '/assets/js/admin-settings.js', ['jquery'], ARAMIS_THEME_VERSION, true);
+
+    // Palette tokens for the live preview inside the settings screen
+    $palettes = [];
+    foreach (aramis_color_themes() as $pkey => $ptheme) {
+        if ($pkey !== 'custom') {
+            $palettes[$pkey] = $ptheme['tokens'];
+        }
+    }
+    wp_localize_script('aramis-admin-js', 'AramisPalettes', [
+        'themes' => $palettes,
+        'custom' => aramis_active_palette()['tokens'],
+    ]);
 });
 
 add_action('admin_init', function () {
@@ -121,6 +139,13 @@ function aramis_sanitize_options($input): array {
     $clean['custom_login_slug'] = sanitize_title($clean['custom_login_slug'] ?? '');
     if (in_array($clean['custom_login_slug'], ['wp-admin', 'wp-login', 'admin', 'login'], true)) {
         $clean['custom_login_slug'] = '';
+    }
+
+    // Brand colors must be valid hex values (used by the "تم سفارشی" palette)
+    foreach (['primary_color', 'primary_dark'] as $ck) {
+        if (!function_exists('aramis_is_hex_color') || !aramis_is_hex_color((string) ($clean[$ck] ?? ''))) {
+            $clean[$ck] = $defaults[$ck];
+        }
     }
 
     $clean['base_font_size']         = max(13, min(20, (int) ($input['base_font_size'] ?? 16)));
@@ -154,8 +179,31 @@ function aramis_sanitize_options($input): array {
         }
     }
 
-    foreach (['logo_url', 'hero_image_url', 'b2b_catalog_url'] as $k) {
-        $clean[$k] = isset($input[$k]) ? esc_url_raw($input[$k]) : $defaults[$k];
+    foreach (['logo_url', 'footer_logo_url', 'site_icon_url', 'apple_icon_url', 'og_image_url', 'hero_image_url', 'b2b_catalog_url'] as $k) {
+        $clean[$k] = isset($input[$k]) ? esc_url_raw(trim((string) $input[$k])) : ($defaults[$k] ?? '');
+    }
+
+    // Active color theme (a preset palette or the fully custom one)
+    $theme_keys = function_exists('aramis_color_themes') ? array_keys(aramis_color_themes()) : ['aramis_teal', 'custom'];
+    $theme      = sanitize_key((string) ($input['color_theme'] ?? 'aramis_teal'));
+    $clean['color_theme'] = in_array($theme, $theme_keys, true) ? $theme : 'aramis_teal';
+
+    // Editable theme strings (only keys that exist in the registry)
+    $clean['texts'] = [];
+    $defs = function_exists('aramis_text_defs') ? aramis_text_defs() : [];
+    $incoming = (isset($input['texts']) && is_array($input['texts'])) ? $input['texts'] : [];
+    foreach ($incoming as $key => $value) {
+        $key = sanitize_key((string) $key);
+        if (!isset($defs[$key]) || !is_string($value)) {
+            continue;
+        }
+        $type  = $defs[$key]['type'] ?? 'text';
+        $clean_value = ($type === 'textarea')
+            ? sanitize_textarea_field(wp_unslash($value))
+            : sanitize_text_field(wp_unslash($value));
+        if (trim($clean_value) !== '') {
+            $clean['texts'][$key] = $clean_value;
+        }
     }
 
     $toggles = [
@@ -209,6 +257,9 @@ function aramis_render_settings_page(): void {
         <div class="aramis-admin-shell">
           <aside class="aramis-admin-tabs">
             <button type="button" class="aramis-tab-btn active" data-tab="general">🏥 عمومی و برند</button>
+            <button type="button" class="aramis-tab-btn" data-tab="palette">🎨 تم رنگی</button>
+            <button type="button" class="aramis-tab-btn" data-tab="media">🖼 لوگو، آیکون و تصاویر</button>
+            <button type="button" class="aramis-tab-btn" data-tab="texts">✍️ متن‌های سایت</button>
             <button type="button" class="aramis-tab-btn" data-tab="typography">🔤 فونت و تایپوگرافی</button>
             <button type="button" class="aramis-tab-btn" data-tab="sections">🧩 بخش‌ها و محتوا</button>
             <button type="button" class="aramis-tab-btn" data-tab="form-map">📍 فرم پذیرش و نقشه</button>
@@ -221,8 +272,9 @@ function aramis_render_settings_page(): void {
 
           <div class="aramis-admin-panels">
             <!-- Tab 1: General -->
+            <?php $saved_texts = (isset($opt['texts']) && is_array($opt['texts'])) ? $opt['texts'] : []; ?>
             <div class="aramis-panel active" id="panel-general">
-              <h2>اطلاعات برند، تماس و رسانه</h2>
+              <h2>اطلاعات برند، تماس و زمان پاسخگویی</h2>
               <div class="aramis-grid-2">
                 <div class="aramis-field-row"><label>نام برند</label><input type="text" name="aramis_theme_options[brand_name]" value="<?php echo esc_attr($opt['brand_name']); ?>" /></div>
                 <div class="aramis-field-row"><label>زیرعنوان هدر</label><input type="text" name="aramis_theme_options[brand_subtitle]" value="<?php echo esc_attr($opt['brand_subtitle']); ?>" /></div>
@@ -234,32 +286,187 @@ function aramis_render_settings_page(): void {
                 <div class="aramis-field-row"><label>تلفن ۲ (لینک tel)</label><input type="text" dir="ltr" name="aramis_theme_options[phone_2_tel]" value="<?php echo esc_attr($opt['phone_2_tel']); ?>" /></div>
               </div>
               <div class="aramis-field-row"><label>آدرس مرکز</label><input type="text" name="aramis_theme_options[address]" value="<?php echo esc_attr($opt['address']); ?>" /></div>
+              <p class="aramis-hint-line">💡 لوگو، تصویر هیرو و رنگ‌های برند به تب‌های «🎨 تم رنگی» و «🖼 لوگو، آیکون و تصاویر» منتقل شده‌اند.</p>
+            </div>
 
-              <div class="aramis-field-row">
-                <label>لوگوی سایت</label>
-                <div class="aramis-media-group">
-                  <input id="opt_logo_url" type="url" dir="ltr" name="aramis_theme_options[logo_url]" value="<?php echo esc_attr($opt['logo_url']); ?>" />
-                  <button type="button" class="button aramis-upload-btn" data-target="opt_logo_url">انتخاب از رسانه</button>
+            <!-- Tab 2: Color Theme / Palette -->
+            <div class="aramis-panel" id="panel-palette">
+              <h2>🎨 تم رنگی پوسته</h2>
+              <p class="aramis-hint-line">تم رنگی روی تمام پوسته (هدر، دکمه‌ها، کارت‌ها، فوتر، نوار موبایل و کارت‌های شبکه‌های اجتماعی) اعمال می‌شود. «آرامیس فیروزه‌ای» همان هویت فعلی سایت است.</p>
+
+              <div class="aramis-palette-grid" id="aramisPaletteGrid">
+                <?php
+                $themes       = aramis_color_themes();
+                $active_theme = isset($opt['color_theme']) && isset($themes[$opt['color_theme']]) ? $opt['color_theme'] : 'aramis_teal';
+                $live_tokens  = aramis_active_palette()['tokens'];
+                foreach ($themes as $tkey => $theme) :
+                    $tk = ($tkey === 'custom') ? $live_tokens : $theme['tokens'];
+                    ?>
+                  <label class="aramis-palette-card<?php echo $active_theme === $tkey ? ' selected' : ''; ?>" data-palette="<?php echo esc_attr($tkey); ?>">
+                    <input type="radio" name="aramis_theme_options[color_theme]" value="<?php echo esc_attr($tkey); ?>" <?php checked($active_theme, $tkey); ?> />
+                    <span class="aramis-swatch-row">
+                      <i style="background:<?php echo esc_attr($tk['primary']); ?>"></i>
+                      <i style="background:<?php echo esc_attr($tk['primary_dark']); ?>"></i>
+                      <i style="background:<?php echo esc_attr($tk['accent']); ?>"></i>
+                      <i style="background:<?php echo esc_attr($tk['primary_light']); ?>"></i>
+                      <i style="background:<?php echo esc_attr($tk['footer_bg']); ?>"></i>
+                    </span>
+                    <strong><?php echo esc_html($theme['label']); ?></strong>
+                    <small><?php echo esc_html($theme['desc']); ?></small>
+                    <span class="aramis-palette-check">✓</span>
+                  </label>
+                <?php endforeach; ?>
+              </div>
+
+              <div class="aramis-palette-custom">
+                <div class="aramis-grid-2">
+                  <div class="aramis-field-row"><label>رنگ اصلی برند (فقط برای «تم سفارشی»)</label><input type="color" id="aramisPrimaryColor" name="aramis_theme_options[primary_color]" value="<?php echo esc_attr($opt['primary_color']); ?>" /></div>
+                  <div class="aramis-field-row"><label>رنگ تیره برند (فقط برای «تم سفارشی»)</label><input type="color" id="aramisPrimaryDark" name="aramis_theme_options[primary_dark]" value="<?php echo esc_attr($opt['primary_dark']); ?>" /></div>
                 </div>
               </div>
-              <div class="aramis-field-row">
-                <label>تصویر بخش هیرو</label>
-                <div class="aramis-media-group">
-                  <input id="opt_hero_url" type="url" dir="ltr" name="aramis_theme_options[hero_image_url]" value="<?php echo esc_attr($opt['hero_image_url']); ?>" />
-                  <button type="button" class="button aramis-upload-btn" data-target="opt_hero_url">انتخاب از رسانه</button>
+
+              <h3 class="aramis-sub-title">پیش‌نمایش زندهٔ تم</h3>
+              <div class="aramis-preview" id="aramisPalettePreview" style="--aramis-pv-primary:<?php echo esc_attr($live_tokens['primary']); ?>;--aramis-pv-dark:<?php echo esc_attr($live_tokens['primary_dark']); ?>;--aramis-pv-light:<?php echo esc_attr($live_tokens['primary_light']); ?>;--aramis-pv-soft:<?php echo esc_attr($live_tokens['primary_soft']); ?>;--aramis-pv-text:<?php echo esc_attr($live_tokens['text']); ?>;--aramis-pv-muted:<?php echo esc_attr($live_tokens['muted']); ?>;--aramis-pv-border:<?php echo esc_attr($live_tokens['border']); ?>;--aramis-pv-footer:<?php echo esc_attr($live_tokens['footer_bg']); ?>;--aramis-pv-footer-text:<?php echo esc_attr($live_tokens['footer_text']); ?>;">
+                <div class="aramis-preview-top">
+                  <span class="aramis-preview-logo" data-role="logo">آرامیس</span>
+                  <span class="aramis-preview-btn" data-role="btn">ثبت درخواست</span>
+                </div>
+                <div class="aramis-preview-body" data-role="body">
+                  <strong data-role="title">خدمات پزشکی و پرستاری در منزل</strong>
+                  <span class="aramis-preview-pill" data-role="pill">کیفیت، اعتماد و تجربه</span>
+                  <span class="aramis-preview-line" data-role="line"></span>
+                  <span class="aramis-preview-line short" data-role="line2"></span>
+                </div>
+                <div class="aramis-preview-footer" data-role="footer">فوتر سایت با تم رنگی انتخابی</div>
+              </div>
+            </div>
+
+            <!-- Tab 3: Logo, Icons & Images -->
+            <div class="aramis-panel" id="panel-media">
+              <h2>🖼 لوگو، آیکون سایت (فاوآیکون) و تصاویر</h2>
+              <p class="aramis-hint-line">اگر هیچ آیکونی آپلود نشود، آیکون رسمی آرامیس (فیروزه‌ای با صلیب سفید) به‌صورت خودکار در تب مرورگر، موبایل، اپلیکیشن و همه صفحات نمایش داده می‌شود. آیکون سایت وردپرس (Customizer ← Site Icon) هم به‌عنوان گزینه دوم شناسایی می‌شود.</p>
+
+              <div class="aramis-media-card">
+                <div class="aramis-media-thumb">
+                  <img src="<?php echo esc_url(aramis_site_icon_url()); ?>" alt="آیکون سایت" />
+                </div>
+                <div class="aramis-media-body">
+                  <strong>آیکون سایت / فاوآیکون (۵۱۲×۵۱۲ PNG)</strong>
+                  <div class="aramis-media-group">
+                    <input id="opt_site_icon" type="url" dir="ltr" name="aramis_theme_options[site_icon_url]" value="<?php echo esc_attr($opt['site_icon_url']); ?>" placeholder="خالی = آیکون پیش‌فرض آرامیس" />
+                    <button type="button" class="button aramis-upload-btn" data-target="opt_site_icon">انتخاب از رسانه</button>
+                  </div>
+                  <small>در تب مرورگر، بوکمارک، آیکون اپلیکیشن موبایل و PWA استفاده می‌شود.</small>
                 </div>
               </div>
-              <div class="aramis-field-row">
-                <label>فایل PDF کاتالوگ سازمانی (B2B)</label>
-                <div class="aramis-media-group">
-                  <input id="opt_b2b_url" type="url" dir="ltr" name="aramis_theme_options[b2b_catalog_url]" value="<?php echo esc_attr($opt['b2b_catalog_url']); ?>" />
-                  <button type="button" class="button aramis-upload-btn" data-target="opt_b2b_url">انتخاب PDF</button>
+
+              <div class="aramis-media-card">
+                <div class="aramis-media-thumb">
+                  <img src="<?php echo esc_url(aramis_apple_icon_url()); ?>" alt="Apple Touch Icon" />
+                </div>
+                <div class="aramis-media-body">
+                  <strong>آیکون اپل / Apple Touch Icon (۱۸۰×۱۸۰ PNG)</strong>
+                  <div class="aramis-media-group">
+                    <input id="opt_apple_icon" type="url" dir="ltr" name="aramis_theme_options[apple_icon_url]" value="<?php echo esc_attr($opt['apple_icon_url']); ?>" placeholder="خالی = همان آیکون سایت" />
+                    <button type="button" class="button aramis-upload-btn" data-target="opt_apple_icon">انتخاب از رسانه</button>
+                  </div>
                 </div>
               </div>
-              <div class="aramis-grid-2">
-                <div class="aramis-field-row"><label>رنگ اصلی برند</label><input type="color" name="aramis_theme_options[primary_color]" value="<?php echo esc_attr($opt['primary_color']); ?>" /></div>
-                <div class="aramis-field-row"><label>رنگ تیره برند</label><input type="color" name="aramis_theme_options[primary_dark]" value="<?php echo esc_attr($opt['primary_dark']); ?>" /></div>
+
+              <div class="aramis-media-card">
+                <div class="aramis-media-thumb">
+                  <?php if (!empty($opt['logo_url'])) : ?><img src="<?php echo esc_url($opt['logo_url']); ?>" alt="لوگو" /><?php else : ?><span>—</span><?php endif; ?>
+                </div>
+                <div class="aramis-media-body">
+                  <strong>لوگوی اصلی (هدر و آیکون پشتیبان)</strong>
+                  <div class="aramis-media-group">
+                    <input id="opt_logo_url" type="url" dir="ltr" name="aramis_theme_options[logo_url]" value="<?php echo esc_attr($opt['logo_url']); ?>" />
+                    <button type="button" class="button aramis-upload-btn" data-target="opt_logo_url">انتخاب از رسانه</button>
+                  </div>
+                </div>
               </div>
+
+              <div class="aramis-media-card">
+                <div class="aramis-media-thumb">
+                  <?php if (!empty($opt['footer_logo_url'])) : ?><img src="<?php echo esc_url($opt['footer_logo_url']); ?>" alt="لوگوی فوتر" /><?php else : ?><span>—</span><?php endif; ?>
+                </div>
+                <div class="aramis-media-body">
+                  <strong>لوگوی فوتر (نسخه روشن/سفید — خالی = همان لوگوی اصلی)</strong>
+                  <div class="aramis-media-group">
+                    <input id="opt_footer_logo" type="url" dir="ltr" name="aramis_theme_options[footer_logo_url]" value="<?php echo esc_attr($opt['footer_logo_url']); ?>" />
+                    <button type="button" class="button aramis-upload-btn" data-target="opt_footer_logo">انتخاب از رسانه</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="aramis-media-card">
+                <div class="aramis-media-thumb">
+                  <?php if (!empty($opt['hero_image_url'])) : ?><img src="<?php echo esc_url($opt['hero_image_url']); ?>" alt="تصویر هیرو" /><?php else : ?><span>—</span><?php endif; ?>
+                </div>
+                <div class="aramis-media-body">
+                  <strong>تصویر بخش هیرو (صفحه اصلی)</strong>
+                  <div class="aramis-media-group">
+                    <input id="opt_hero_url" type="url" dir="ltr" name="aramis_theme_options[hero_image_url]" value="<?php echo esc_attr($opt['hero_image_url']); ?>" />
+                    <button type="button" class="button aramis-upload-btn" data-target="opt_hero_url">انتخاب از رسانه</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="aramis-media-card">
+                <div class="aramis-media-thumb">
+                  <?php if (!empty($opt['og_image_url'])) : ?><img src="<?php echo esc_url($opt['og_image_url']); ?>" alt="تصویر اشتراک‌گذاری" /><?php else : ?><span>—</span><?php endif; ?>
+                </div>
+                <div class="aramis-media-body">
+                  <strong>تصویر پیش‌فرض اشتراک‌گذاری (OG — ۱۲۰۰×۶۷۵)</strong>
+                  <div class="aramis-media-group">
+                    <input id="opt_og_image" type="url" dir="ltr" name="aramis_theme_options[og_image_url]" value="<?php echo esc_attr($opt['og_image_url']); ?>" placeholder="برای صفحات و مقالات بدون تصویر شاخص" />
+                    <button type="button" class="button aramis-upload-btn" data-target="opt_og_image">انتخاب از رسانه</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="aramis-media-card">
+                <div class="aramis-media-thumb">
+                  <?php if (!empty($opt['b2b_catalog_url'])) : ?><span>PDF</span><?php else : ?><span>—</span><?php endif; ?>
+                </div>
+                <div class="aramis-media-body">
+                  <strong>فایل PDF کاتالوگ سازمانی (B2B)</strong>
+                  <div class="aramis-media-group">
+                    <input id="opt_b2b_url" type="url" dir="ltr" name="aramis_theme_options[b2b_catalog_url]" value="<?php echo esc_attr($opt['b2b_catalog_url']); ?>" />
+                    <button type="button" class="button aramis-upload-btn" data-target="opt_b2b_url">انتخاب PDF</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tab 4: Editable site texts -->
+            <div class="aramis-panel" id="panel-texts">
+              <h2>✍️ متن‌های سایت</h2>
+              <p class="aramis-hint-line">تمام متن‌هایی که داخل کد پوسته هستند و از طریق «برگه‌ها» یا «نوشته‌ها» قابل ویرایش نیستند، از این تب قابل تغییرند. هر فیلد را خالی بگذارید تا متن پیش‌فرض برگردد. متن مقالات، برگه‌ها و مناطق همچنان از پیشخوان وردپرس ویرایش می‌شود.</p>
+              <?php foreach (aramis_text_groups() as $gkey => $glabel) : ?>
+                <details class="aramis-text-group" <?php echo $gkey === 'hero' ? 'open' : ''; ?>>
+                  <summary><?php echo esc_html($glabel); ?></summary>
+                  <?php foreach (aramis_text_defs() as $tkey => $tdef) :
+                      if (($tdef['group'] ?? '') !== $gkey) {
+                          continue;
+                      }
+                      $saved_val = isset($saved_texts[$tkey]) ? (string) $saved_texts[$tkey] : '';
+                      $field_id  = 'txt_' . $tkey;
+                      ?>
+                    <div class="aramis-field-row">
+                      <label for="<?php echo esc_attr($field_id); ?>"><?php echo esc_html($tdef['label']); ?></label>
+                      <?php if (($tdef['type'] ?? 'text') === 'textarea') : ?>
+                        <textarea id="<?php echo esc_attr($field_id); ?>" rows="4" name="aramis_theme_options[texts][<?php echo esc_attr($tkey); ?>]" placeholder="<?php echo esc_attr($tdef['default']); ?>"><?php echo esc_textarea($saved_val); ?></textarea>
+                      <?php else : ?>
+                        <input id="<?php echo esc_attr($field_id); ?>" type="text" name="aramis_theme_options[texts][<?php echo esc_attr($tkey); ?>]" value="<?php echo esc_attr($saved_val); ?>" placeholder="<?php echo esc_attr($tdef['default']); ?>" />
+                      <?php endif; ?>
+                      <?php if (!empty($tdef['hint'])) : ?>
+                        <small class="aramis-field-hint"><?php echo esc_html($tdef['hint']); ?></small>
+                      <?php endif; ?>
+                    </div>
+                  <?php endforeach; ?>
+                </details>
+              <?php endforeach; ?>
             </div>
 
             <!-- Tab 2: Typography -->

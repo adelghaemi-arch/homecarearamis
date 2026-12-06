@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>پیش‌نمایش تم‌های رنگی پوسته آرامیس</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; padding:28px 18px 60px; background:#eef4f5; color:#102a43;
+         font-family: Vazirmatn, Tahoma, system-ui, sans-serif; line-height:1.8; }
+  h1 { font-size:1.35rem; margin:0 0 6px; }
+  .lead { color:#52667a; font-size:.92rem; margin:0 0 26px; max-width:860px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(330px,1fr)); gap:20px; max-width:1180px; }
+  .theme-card { background:#fff; border:1px solid #dbe7e9; border-radius:16px; overflow:hidden;
+                box-shadow:0 10px 26px rgba(7,78,83,.07); }
+  .tc-head { display:flex; align-items:center; justify-content:space-between; gap:10px;
+             padding:12px 14px; border-bottom:1px solid #eef4f5; }
+  .tc-head strong { display:block; font-size:.95rem; }
+  .tc-head span { font-size:.74rem; color:#64748b; }
+  .swatches { display:flex; gap:4px; }
+  .swatches i { width:18px; height:18px; border-radius:5px; border:1px solid rgba(0,0,0,.06); }
+  .mock { background:var(--bg); }
+  .m-top { display:flex; align-items:center; justify-content:space-between; padding:10px 14px;
+           background:var(--bg); border-bottom:1px solid var(--border); }
+  .m-brand { font-weight:900; color:var(--primary-dark); font-size:.9rem; }
+  .m-cta { background:var(--primary); color:#fff; font-size:.72rem; font-weight:700;
+           padding:6px 12px; border-radius:9px; }
+  .m-hero { padding:20px 16px; background:linear-gradient(180deg,var(--primary-soft),var(--bg)); }
+  .m-pill { display:inline-block; background:var(--primary-light); color:var(--primary-dark);
+            font-size:.68rem; font-weight:800; padding:3px 10px; border-radius:999px; margin-bottom:8px; }
+  .m-hero h3 { font-size:1.02rem; margin:0 0 6px; color:var(--text); line-height:1.55; }
+  .m-hero h3 em { font-style:normal; color:var(--primary); }
+  .m-hero p { margin:0 0 12px; font-size:.78rem; color:var(--muted); }
+  .m-actions { display:flex; gap:8px; flex-wrap:wrap; }
+  .m-btn { background:var(--primary); color:#fff; font-size:.74rem; font-weight:700;
+           padding:7px 14px; border-radius:9px; }
+  .m-btn.ghost { background:var(--bg); color:var(--primary-dark); border:1.5px solid var(--primary); }
+  .m-cards { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; padding:14px; background:var(--bg-alt); }
+  .m-card { background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:9px; }
+  .m-card b { display:block; color:var(--primary); font-size:.72rem; margin-bottom:2px; }
+  .m-card span { font-size:.7rem; color:var(--text); }
+  .m-footer { background:var(--footer-bg); color:var(--footer-text); font-size:.74rem; padding:12px 14px; }
+  .m-footer span { color:var(--footer-accent); font-weight:700; }
+  .note { margin-top:26px; font-size:.85rem; color:#52667a; background:#fff; border:1px solid #dbe7e9;
+          border-radius:12px; padding:14px 16px; max-width:1180px; }
+  code { background:#eef4f5; padding:1px 6px; border-radius:6px; font-size:.82em; }
+</style>
+</head>
+<body>
+  <h1>🎨 پیشنمایش تم‌های رنگی پوسته آرامیس</h1>
+  <p class="lead">در «تنظیمات آرامیس ← 🎨 تم رنگی» ۷ گزینه وجود دارد: ۶ تم آماده (زیر) و یک <strong>تم سفارشی</strong> با انتخاب آزاد دو رنگ برند.
+  «آرامیس فیروزه‌ای» همان تم فعال و پیش‌فرض فعلی سایت است. با انتخاب هر تم، تمام پوسته (هدر، دکمه‌ها، کارت‌ها، فوتر، نوار پایین موبایل، پرتال لیدها و داشبورد معاونت درمان) با همان پالت رنگ‌آمیزی می‌شود.</p>
+  <div class="grid">
+    <section class="theme-card" dir="rtl">
+      <header class="tc-head">
+        <div><strong>آرامیس فیروزه‌ای — تم فعلی</strong>
+        <span>تم فعال و پیش‌فرض فعلی سایت</span></div>
+        <div class="swatches"><i style="background:#0b6e75"></i><i style="background:#074e53"></i><i style="background:#14919b"></i><i style="background:#e6f4f4"></i><i style="background:#0d2329"></i></div>
+      </header>
+      <div class="mock" style="--primary:#0b6e75;--primary-dark:#074e53;--accent:#14919b;--primary-light:#e6f4f4;--primary-soft:#f2fafa;--bg:#ffffff;--bg-alt:#f7fafb;--text:#102a43;--muted:#52667a;--border:#e2ecee;--footer-bg:#0d2329;--footer-text:#cbd5e1;--footer-accent:#5eead4">
+        <div class="m-top"><span class="m-brand">آرامیس</span><span class="m-cta">ثبت درخواست</span></div>
+        <div class="m-hero">
+          <span class="m-pill">همه از درمان می‌گویند، ما از زندگی</span>
+          <h3>خدمات <em>پزشکی و پرستاری در منزل</em> در تهران</h3>
+          <p>مراقبت ایمن، استاندارد و باکیفیت در محیط آرام منزل.</p>
+          <div class="m-actions"><span class="m-btn">ثبت درخواست خدمات</span><span class="m-btn ghost">تماس با ما</span></div>
+        </div>
+        <div class="m-cards">
+          <div class="m-card"><b>01</b><span>ویزیت پزشک در منزل</span></div>
+          <div class="m-card"><b>02</b><span>ICU در منزل</span></div>
+          <div class="m-card"><b>03</b><span>تزریقات و سرم</span></div>
+        </div>
+        <div class="m-footer">فوتر سایت — <span>تماس با آرامیس</span></div>
+      </div>
+    </section>
+    <section class="theme-card" dir="rtl">
+      <header class="tc-head">
+        <div><strong>آبی درمانی</strong>
+        <span>تم آماده</span></div>
+        <div class="swatches"><i style="background:#1565c0"></i><i style="background:#0b3d75"></i><i style="background:#2f80ed"></i><i style="background:#e8f1fd"></i><i style="background:#0a2340"></i></div>
+      </header>
+      <div class="mock" style="--primary:#1565c0;--primary-dark:#0b3d75;--accent:#2f80ed;--primary-light:#e8f1fd;--primary-soft:#f4f8fe;--bg:#ffffff;--bg-alt:#f6f9fd;--text:#0f2744;--muted:#4f6b8a;--border:#dbe7f5;--footer-bg:#0a2340;--footer-text:#c7d7ea;--footer-accent:#93c5fd">
+        <div class="m-top"><span class="m-brand">آرامیس</span><span class="m-cta">ثبت درخواست</span></div>
+        <div class="m-hero">
+          <span class="m-pill">همه از درمان می‌گویند، ما از زندگی</span>
+          <h3>خدمات <em>پزشکی و پرستاری در منزل</em> در تهران</h3>
+          <p>مراقبت ایمن، استاندارد و باکیفیت در محیط آرام منزل.</p>
+          <div class="m-actions"><span class="m-btn">ثبت درخواست خدمات</span><span class="m-btn ghost">تماس با ما</span></div>
+        </div>
+        <div class="m-cards">
+          <div class="m-card"><b>01</b><span>ویزیت پزشک در منزل</span></div>
+          <div class="m-card"><b>02</b><span>ICU در منزل</span></div>
+          <div class="m-card"><b>03</b><span>تزریقات و سرم</span></div>
+        </div>
+        <div class="m-footer">فوتر سایت — <span>تماس با آرامیس</span></div>
+      </div>
+    </section>
+    <section class="theme-card" dir="rtl">
+      <header class="tc-head">
+        <div><strong>سبز سلامت</strong>
+        <span>تم آماده</span></div>
+        <div class="swatches"><i style="background:#0f7a4f"></i><i style="background:#0a5537"></i><i style="background:#16a34a"></i><i style="background:#e6f7ee"></i><i style="background:#08251a"></i></div>
+      </header>
+      <div class="mock" style="--primary:#0f7a4f;--primary-dark:#0a5537;--accent:#16a34a;--primary-light:#e6f7ee;--primary-soft:#f1fbf6;--bg:#ffffff;--bg-alt:#f5fbf8;--text:#10291f;--muted:#4f6b5d;--border:#d9ebe1;--footer-bg:#08251a;--footer-text:#c2d9cc;--footer-accent:#86efac">
+        <div class="m-top"><span class="m-brand">آرامیس</span><span class="m-cta">ثبت درخواست</span></div>
+        <div class="m-hero">
+          <span class="m-pill">همه از درمان می‌گویند، ما از زندگی</span>
+          <h3>خدمات <em>پزشکی و پرستاری در منزل</em> در تهران</h3>
+          <p>مراقبت ایمن، استاندارد و باکیفیت در محیط آرام منزل.</p>
+          <div class="m-actions"><span class="m-btn">ثبت درخواست خدمات</span><span class="m-btn ghost">تماس با ما</span></div>
+        </div>
+        <div class="m-cards">
+          <div class="m-card"><b>01</b><span>ویزیت پزشک در منزل</span></div>
+          <div class="m-card"><b>02</b><span>ICU در منزل</span></div>
+          <div class="m-card"><b>03</b><span>تزریقات و سرم</span></div>
+        </div>
+        <div class="m-footer">فوتر سایت — <span>تماس با آرامیس</span></div>
+      </div>
+    </section>
+    <section class="theme-card" dir="rtl">
+      <header class="tc-head">
+        <div><strong>بنفش آرامش</strong>
+        <span>تم آماده</span></div>
+        <div class="swatches"><i style="background:#6d3fbf"></i><i style="background:#4a2887"></i><i style="background:#8b5cf6"></i><i style="background:#f0e9fd"></i><i style="background:#1c1130"></i></div>
+      </header>
+      <div class="mock" style="--primary:#6d3fbf;--primary-dark:#4a2887;--accent:#8b5cf6;--primary-light:#f0e9fd;--primary-soft:#f8f4ff;--bg:#ffffff;--bg-alt:#f9f6ff;--text:#221436;--muted:#5f5273;--border:#e6ddf5;--footer-bg:#1c1130;--footer-text:#cfc4e0;--footer-accent:#c4b5fd">
+        <div class="m-top"><span class="m-brand">آرامیس</span><span class="m-cta">ثبت درخواست</span></div>
+        <div class="m-hero">
+          <span class="m-pill">همه از درمان می‌گویند، ما از زندگی</span>
+          <h3>خدمات <em>پزشکی و پرستاری در منزل</em> در تهران</h3>
+          <p>مراقبت ایمن، استاندارد و باکیفیت در محیط آرام منزل.</p>
+          <div class="m-actions"><span class="m-btn">ثبت درخواست خدمات</span><span class="m-btn ghost">تماس با ما</span></div>
+        </div>
+        <div class="m-cards">
+          <div class="m-card"><b>01</b><span>ویزیت پزشک در منزل</span></div>
+          <div class="m-card"><b>02</b><span>ICU در منزل</span></div>
+          <div class="m-card"><b>03</b><span>تزریقات و سرم</span></div>
+        </div>
+        <div class="m-footer">فوتر سایت — <span>تماس با آرامیس</span></div>
+      </div>
+    </section>
+    <section class="theme-card" dir="rtl">
+      <header class="tc-head">
+        <div><strong>طلایی لوکس</strong>
+        <span>تم آماده</span></div>
+        <div class="swatches"><i style="background:#9a6b1f"></i><i style="background:#6f4b12"></i><i style="background:#c08a33"></i><i style="background:#faf1df"></i><i style="background:#221a10"></i></div>
+      </header>
+      <div class="mock" style="--primary:#9a6b1f;--primary-dark:#6f4b12;--accent:#c08a33;--primary-light:#faf1df;--primary-soft:#fdf9f1;--bg:#ffffff;--bg-alt:#fbf8f2;--text:#2b2317;--muted:#6b6052;--border:#ece1cc;--footer-bg:#221a10;--footer-text:#d8ccba;--footer-accent:#f0d9a8">
+        <div class="m-top"><span class="m-brand">آرامیس</span><span class="m-cta">ثبت درخواست</span></div>
+        <div class="m-hero">
+          <span class="m-pill">همه از درمان می‌گویند، ما از زندگی</span>
+          <h3>خدمات <em>پزشکی و پرستاری در منزل</em> در تهران</h3>
+          <p>مراقبت ایمن، استاندارد و باکیفیت در محیط آرام منزل.</p>
+          <div class="m-actions"><span class="m-btn">ثبت درخواست خدمات</span><span class="m-btn ghost">تماس با ما</span></div>
+        </div>
+        <div class="m-cards">
+          <div class="m-card"><b>01</b><span>ویزیت پزشک در منزل</span></div>
+          <div class="m-card"><b>02</b><span>ICU در منزل</span></div>
+          <div class="m-card"><b>03</b><span>تزریقات و سرم</span></div>
+        </div>
+        <div class="m-footer">فوتر سایت — <span>تماس با آرامیس</span></div>
+      </div>
+    </section>
+    <section class="theme-card" dir="rtl">
+      <header class="tc-head">
+        <div><strong>صورتی مراقبت</strong>
+        <span>تم آماده</span></div>
+        <div class="swatches"><i style="background:#b23a68"></i><i style="background:#86264b"></i><i style="background:#e0568a"></i><i style="background:#fde8ef"></i><i style="background:#260f18"></i></div>
+      </header>
+      <div class="mock" style="--primary:#b23a68;--primary-dark:#86264b;--accent:#e0568a;--primary-light:#fde8ef;--primary-soft:#fdf3f7;--bg:#ffffff;--bg-alt:#fdf6f9;--text:#2d121c;--muted:#6d5560;--border:#f2dde6;--footer-bg:#260f18;--footer-text:#e2c9d3;--footer-accent:#fbcfe8">
+        <div class="m-top"><span class="m-brand">آرامیس</span><span class="m-cta">ثبت درخواست</span></div>
+        <div class="m-hero">
+          <span class="m-pill">همه از درمان می‌گویند، ما از زندگی</span>
+          <h3>خدمات <em>پزشکی و پرستاری در منزل</em> در تهران</h3>
+          <p>مراقبت ایمن، استاندارد و باکیفیت در محیط آرام منزل.</p>
+          <div class="m-actions"><span class="m-btn">ثبت درخواست خدمات</span><span class="m-btn ghost">تماس با ما</span></div>
+        </div>
+        <div class="m-cards">
+          <div class="m-card"><b>01</b><span>ویزیت پزشک در منزل</span></div>
+          <div class="m-card"><b>02</b><span>ICU در منزل</span></div>
+          <div class="m-card"><b>03</b><span>تزریقات و سرم</span></div>
+        </div>
+        <div class="m-footer">فوتر سایت — <span>تماس با آرامیس</span></div>
+      </div>
+    </section></div>
+  <p class="note">💡 برای اعمال: پیشخوان وردپرس ← <strong>تنظیمات آرامیس</strong> ← تب <strong>🎨 تم رنگی</strong> ← انتخاب کارت تم ← «ذخیره تمام تنظیمات».
+  رنگ نوار مرورگر موبایل (<code>theme-color</code>) و فایل نصب اپلیکیشن (<code>/aramis-site.webmanifest</code>) هم خودکار هماهنگ می‌شوند.</p>
+</body>
+</html>

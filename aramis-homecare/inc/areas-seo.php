@@ -618,7 +618,8 @@ function aramis_get_post_image_url(int $post_id, string $size = 'aramis-discover
     if (preg_match('/<img[^>]+src=["\']([^"\']+)["\']/i', $content, $m) && !empty($m[1])) {
         return aramis_encode_image_url((string) $m[1]);
     }
-    return aramis_encode_image_url((string) (aramis_get_option('hero_image_url') ?: aramis_get_option('logo_url')));
+    $fallback = aramis_get_option('hero_image_url') ?: aramis_get_option('og_image_url') ?: aramis_get_option('logo_url');
+    return aramis_encode_image_url((string) $fallback);
 }
 
 add_action('wp_head', function () {

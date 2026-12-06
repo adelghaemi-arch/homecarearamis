@@ -130,7 +130,7 @@ add_action('manage_aramis_lead_posts_custom_column', function ($col, $post_id) {
             break;
         case 'lead_stat':
             $st = get_post_meta($post_id, '_aramis_status', true) ?: 'new';
-            $color = $st === 'new' ? '#d97706' : ($st === 'followed_up' || $st === 'completed' ? '#059669' : '#0b6e75');
+            $color = $st === 'new' ? '#d97706' : ($st === 'followed_up' || $st === 'completed' ? '#059669' : 'var(--primary)');
             echo '<span style="display:inline-block;padding:3px 10px;border-radius:999px;background:' . esc_attr($color) . ';color:#fff;font-size:12px;font-weight:700;">' . esc_html($statuses[$st] ?? $st) . '</span>';
             break;
     }
@@ -393,21 +393,22 @@ add_action('template_redirect', function () {
       <meta name="robots" content="noindex, nofollow" />
       <title>جزئیات لید #<?php echo esc_html($lead_id); ?> | آرامیس</title>
       <link rel="stylesheet" href="<?php echo esc_url(get_template_directory_uri() . '/assets/fonts/vazirmatn.css'); ?>" />
+      <?php echo aramis_palette_head_style(); ?>
       <style>
         *,*::before,*::after{box-sizing:border-box;}
-        body{font-family:Vazirmatn,Tahoma,sans-serif;background:#f2f7f8;color:#102a43;margin:0;padding:14px;}
+        body{font-family:Vazirmatn,Tahoma,sans-serif;background:var(--bg-alt);color:#102a43;margin:0;padding:14px;}
         .card{max-width:560px;margin:0 auto;background:#fff;border-radius:18px;padding:18px;box-shadow:0 10px 30px rgba(7,78,83,.08);border:1px solid #e2ecee;}
         .topbar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid #eef4f5;}
-        .back-link{display:inline-flex;align-items:center;gap:5px;color:#074e53;font-weight:700;font-size:.84rem;text-decoration:none;background:#e6f4f4;padding:6px 12px;border-radius:9px;}
-        .badge{display:inline-block;padding:4px 12px;border-radius:999px;background:#0b6e75;color:#fff;font-size:.8rem;font-weight:700;}
+        .back-link{display:inline-flex;align-items:center;gap:5px;color:var(--primary-dark);font-weight:700;font-size:.84rem;text-decoration:none;background:var(--primary-light);padding:6px 12px;border-radius:9px;}
+        .badge{display:inline-block;padding:4px 12px;border-radius:999px;background:var(--primary);color:#fff;font-size:.8rem;font-weight:700;}
         .row{padding:10px 0;border-bottom:1px solid #f0f5f6;font-size:.92rem;line-height:1.7;}
-        .row strong{color:#074e53;display:inline-block;min-width:90px;}
+        .row strong{color:var(--primary-dark);display:inline-block;min-width:90px;}
         .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:11px 14px;border-radius:10px;border:none;font-family:inherit;font-weight:700;cursor:pointer;text-decoration:none;font-size:.88rem;max-width:100%;}
         .btn-done{background:#059669;color:#fff;width:100%;margin-top:10px;}
-        .btn-call{background:#0b6e75;color:#fff;width:100%;margin-top:12px;}
+        .btn-call{background:var(--primary);color:#fff;width:100%;margin-top:12px;}
         .btn-nav{background:#0284c7;color:#fff;width:100%;margin-top:8px;}
         .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;}
-        .btn-soft{background:#e6f4f4;color:#074e53;}
+        .btn-soft{background:var(--primary-light);color:var(--primary-dark);}
         .btn-cancel{background:#fee2e2;color:#b91c1c;width:100%;margin-top:8px;border:1px solid #fecaca;}
         textarea{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:10px;font-family:inherit;margin-top:10px;}
         .ok{background:#ecfdf5;color:#065f46;padding:10px 14px;border-radius:10px;font-weight:700;margin-bottom:12px;font-size:.88rem;}
@@ -419,10 +420,10 @@ add_action('template_redirect', function () {
           <a href="<?php echo esc_url(home_url('/?aramis_leads_list=1')); ?>" class="back-link">→ بازگشت به فهرست لیدها</a>
           <span class="badge"><?php echo esc_html($statuses[$status] ?? $status); ?></span>
         </div>
-        <h1 style="margin:0 0 12px;font-size:1.12rem;color:#074e53;">جزئیات لید #<?php echo esc_html($lead_id); ?></h1>
+        <h1 style="margin:0 0 12px;font-size:1.12rem;color:var(--primary-dark);">جزئیات لید #<?php echo esc_html($lead_id); ?></h1>
         <?php if ($updated_msg) : ?><div class="ok">✓ <?php echo esc_html($updated_msg); ?></div><?php endif; ?>
         <div class="row"><strong>نام:</strong> <?php echo esc_html($name); ?></div>
-        <div class="row"><strong>شماره تماس:</strong> <a href="tel:<?php echo esc_attr($phone); ?>" dir="ltr" style="color:#0b6e75;font-weight:800;"><?php echo esc_html($phone); ?></a></div>
+        <div class="row"><strong>شماره تماس:</strong> <a href="tel:<?php echo esc_attr($phone); ?>" dir="ltr" style="color:var(--primary);font-weight:800;"><?php echo esc_html($phone); ?></a></div>
         <div class="row"><strong>خدمت:</strong> <?php echo esc_html($service); ?></div>
         <div class="row"><strong>منطقه:</strong> <?php echo esc_html($area ?: 'تهران'); ?></div>
         <?php if ($notes) : ?><div class="row"><strong>توضیحات:</strong> <?php echo nl2br(esc_html($notes)); ?></div><?php endif; ?>
@@ -447,7 +448,7 @@ add_action('template_redirect', function () {
         </form>
 
         <div style="margin-top:18px;padding-top:14px;border-top:1px dashed #d6e4e6;">
-          <div style="font-size:.86rem;font-weight:800;color:#074e53;margin-bottom:8px;">تاریخچه مشاهده این لید</div>
+          <div style="font-size:.86rem;font-weight:800;color:var(--primary-dark);margin-bottom:8px;">تاریخچه مشاهده این لید</div>
           <?php if (!empty($view_log)) : ?>
             <ul style="list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:.8rem;color:#52667a;">
               <?php foreach ($view_log as $entry) : ?>
@@ -558,29 +559,30 @@ add_action('template_redirect', function () {
       <meta name="robots" content="noindex, nofollow" />
       <title>فهرست لیدهای آرامیس</title>
       <link rel="stylesheet" href="<?php echo esc_url(get_template_directory_uri() . '/assets/fonts/vazirmatn.css'); ?>" />
+      <?php echo aramis_palette_head_style(); ?>
       <style>
         *,*::before,*::after{box-sizing:border-box;}
-        body{font-family:Vazirmatn,Tahoma,sans-serif;background:#f2f7f8;color:#102a43;margin:0;padding:14px;}
+        body{font-family:Vazirmatn,Tahoma,sans-serif;background:var(--bg-alt);color:#102a43;margin:0;padding:14px;}
         .wrap{max-width:760px;margin:0 auto;}
-        .hdr{background:#074e53;color:#fff;padding:16px 18px;border-radius:16px;display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;}
+        .hdr{background:var(--primary-dark);color:#fff;padding:16px 18px;border-radius:16px;display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;}
         .hdr h1{margin:0;font-size:1.1rem;}
-        .hdr a{color:#d6f2f2;font-size:.82rem;text-decoration:none;background:rgba(255,255,255,.12);padding:6px 10px;border-radius:8px;}
+        .hdr a{color:var(--footer-text);font-size:.82rem;text-decoration:none;background:rgba(255,255,255,.12);padding:6px 10px;border-radius:8px;}
         .search-box{display:flex;gap:8px;margin-bottom:10px;}
         .search-box input{flex:1;padding:10px 12px;border:1.5px solid #d6e4e6;border-radius:10px;font-family:inherit;font-size:.88rem;background:#fff;}
-        .search-box button{padding:10px 16px;border:none;border-radius:10px;background:#0b6e75;color:#fff;font-family:inherit;font-weight:700;cursor:pointer;}
+        .search-box button{padding:10px 16px;border:none;border-radius:10px;background:var(--primary);color:#fff;font-family:inherit;font-weight:700;cursor:pointer;}
         .tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px;}
         .tab{white-space:nowrap;padding:6px 12px;border-radius:999px;background:#fff;border:1px solid #d6e4e6;color:#52667a;text-decoration:none;font-size:.8rem;font-weight:700;}
-        .tab.active{background:#0b6e75;color:#fff;border-color:#0b6e75;}
+        .tab.active{background:var(--primary);color:#fff;border-color:var(--primary);}
         .lead-card{display:block;background:#fff;border-radius:14px;padding:14px 16px;margin-bottom:10px;border:1px solid #e2ecee;text-decoration:none;color:inherit;box-shadow:0 4px 14px rgba(7,78,83,.05);}
         .lead-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;}
-        .lead-name{font-weight:800;color:#074e53;font-size:.95rem;}
-        .badge{padding:3px 10px;border-radius:999px;font-size:.74rem;font-weight:700;background:#e6f4f4;color:#074e53;}
+        .lead-name{font-weight:800;color:var(--primary-dark);font-size:.95rem;}
+        .badge{padding:3px 10px;border-radius:999px;font-size:.74rem;font-weight:700;background:var(--primary-light);color:var(--primary-dark);}
         .badge-new{background:#fef3c7;color:#92400e;}
         .badge-done{background:#dcfce7;color:#166534;}
         .lead-meta{font-size:.82rem;color:#52667a;display:flex;flex-wrap:wrap;gap:10px;line-height:1.6;}
         .pager{display:flex;justify-content:center;align-items:center;gap:6px;margin-top:16px;flex-wrap:wrap;}
-        .pager a,.pager span{padding:7px 12px;border-radius:8px;background:#fff;border:1px solid #d6e4e6;text-decoration:none;color:#074e53;font-size:.84rem;font-weight:700;}
-        .pager .cur{background:#0b6e75;color:#fff;border-color:#0b6e75;}
+        .pager a,.pager span{padding:7px 12px;border-radius:8px;background:#fff;border:1px solid #d6e4e6;text-decoration:none;color:var(--primary-dark);font-size:.84rem;font-weight:700;}
+        .pager .cur{background:var(--primary);color:#fff;border-color:var(--primary);}
       </style>
     </head>
     <body>
@@ -626,7 +628,7 @@ add_action('template_redirect', function () {
               <span class="<?php echo esc_attr($bcls); ?>"><?php echo esc_html($statuses[$lst] ?? $lst); ?></span>
             </div>
             <div class="lead-meta">
-              <span dir="ltr" style="font-weight:700;color:#0b6e75;"><?php echo esc_html($lph); ?></span>
+              <span dir="ltr" style="font-weight:700;color:var(--primary);"><?php echo esc_html($lph); ?></span>
               <span>• <?php echo esc_html($lsrv); ?></span>
               <span>• <?php echo esc_html($larea); ?></span>
               <span>• <?php echo esc_html($ldate); ?></span>

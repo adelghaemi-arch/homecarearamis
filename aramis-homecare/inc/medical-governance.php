@@ -245,20 +245,21 @@ add_action('template_redirect', function () {
       <meta name="robots" content="noindex, nofollow">
       <title>داشبورد معاونت درمان آرامیس — <?php echo esc_html($deputy_name); ?></title>
       <link rel="stylesheet" href="<?php echo esc_url(get_template_directory_uri() . '/assets/fonts/vazirmatn.css'); ?>">
+      <?php echo aramis_palette_head_style(); ?>
       <style>
         *,*::before,*::after{box-sizing:border-box}
-        html,body{margin:0;padding:0;overflow-x:hidden;font-family:'Vazirmatn',Tahoma,sans-serif;background:#f3f7f8;color:#142329;line-height:1.85}
+        html,body{margin:0;padding:0;overflow-x:hidden;font-family:'Vazirmatn',Tahoma,sans-serif;background:var(--bg-alt);color:#142329;line-height:1.85}
         .layout{display:grid;grid-template-columns:270px 1fr;min-height:100vh}
-        .sidebar{background:#0b3a40;color:#fff;padding:20px 16px;display:flex;flex-direction:column;gap:10px}
+        .sidebar{background:var(--footer-bg);color:#fff;padding:20px 16px;display:flex;flex-direction:column;gap:10px}
         .brand{border-bottom:1px solid rgba(255,255,255,.15);padding-bottom:12px}
         .brand h1{margin:0 0 4px;font-size:1.02rem;color:#fff}
         .brand p{margin:0;font-size:.8rem;color:#bfe7e7}
-        .nav-link{display:flex;align-items:center;justify-content:space-between;padding:11px 13px;border-radius:12px;color:#e6f4f4;text-decoration:none;font-size:.88rem;font-weight:600;transition:.15s}
+        .nav-link{display:flex;align-items:center;justify-content:space-between;padding:11px 13px;border-radius:12px;color:var(--primary-light);text-decoration:none;font-size:.88rem;font-weight:600;transition:.15s}
         .nav-link:hover,.nav-link.active{background:rgba(255,255,255,.15);color:#fff}
-        .nav-link.leads-btn{background:#0b6e75;border:1px solid rgba(255,255,255,.25);margin-top:6px}
+        .nav-link.leads-btn{background:var(--primary);border:1px solid rgba(255,255,255,.25);margin-top:6px}
         .badge{background:#e67e22;color:#fff;padding:2px 8px;border-radius:999px;font-size:.76rem;font-weight:700}
         .badge.ok{background:#1e8449}
-        .mob-header{display:none;position:sticky;top:0;z-index:50;background:#0b3a40;color:#fff;padding:12px 14px;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+        .mob-header{display:none;position:sticky;top:0;z-index:50;background:var(--footer-bg);color:#fff;padding:12px 14px;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 4px 14px rgba(0,0,0,.12)}
         .mob-header h2{margin:0;font-size:.95rem;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
         .mob-menu-btn{background:rgba(255,255,255,.15);border:none;color:#fff;border-radius:10px;padding:7px 11px;font-family:inherit;font-weight:700;font-size:.86rem;cursor:pointer}
         .mob-drawer-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:90}
@@ -267,29 +268,29 @@ add_action('template_redirect', function () {
         .card{background:#fff;border:1px solid #d9e6ea;border-radius:16px;padding:16px;box-shadow:0 6px 20px rgba(11,58,64,.05);min-width:0;max-width:100%;overflow:hidden}
         .flash{grid-column:1/-1;background:#e8f8f0;border:1px solid #8ad4ad;color:#145a32;padding:12px 14px;border-radius:12px;font-weight:700;font-size:.9rem}
         .list-item{display:block;padding:12px;border:1px solid #e4eef1;border-radius:12px;margin-bottom:10px;text-decoration:none;color:inherit;transition:.15s}
-        .list-item:hover,.list-item.selected{border-color:#0b6e75;background:#f0f9f9}
-        .list-item h3{margin:0 0 4px;font-size:.93rem;color:#0b3a40;line-height:1.55}
+        .list-item:hover,.list-item.selected{border-color:var(--primary);background:var(--primary-soft)}
+        .list-item h3{margin:0 0 4px;font-size:.93rem;color:var(--footer-bg);line-height:1.55}
         .meta{font-size:.78rem;color:#5a6b73;word-break:break-word}
         .reader-toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #e4eef1}
         .zoom-group{display:inline-flex;align-items:center;gap:6px;background:#f0f6f7;padding:4px 8px;border-radius:10px}
-        .zoom-btn{border:1px solid #cbd9de;background:#fff;color:#0b3a40;border-radius:8px;padding:4px 10px;font-family:inherit;font-weight:800;font-size:.82rem;cursor:pointer}
-        .back-list-btn{display:none;background:#e6f4f4;color:#074e53;text-decoration:none;padding:6px 12px;border-radius:9px;font-size:.82rem;font-weight:700}
+        .zoom-btn{border:1px solid #cbd9de;background:#fff;color:var(--footer-bg);border-radius:8px;padding:4px 10px;font-family:inherit;font-weight:800;font-size:.82rem;cursor:pointer}
+        .back-list-btn{display:none;background:var(--primary-light);color:var(--primary-dark);text-decoration:none;padding:6px 12px;border-radius:9px;font-size:.82rem;font-weight:700}
         .slug-warn{background:#fff3cd;border:1px solid #f0c36d;color:#7a4f01;padding:8px 12px;border-radius:10px;font-size:.82rem;margin:10px 0;word-break:break-word}
         .reject-box{background:#fdecea;border:1px solid #f5b7b1;color:#78281f;padding:10px 14px;border-radius:10px;font-size:.86rem;margin:10px 0}
         .preview-body{border-top:1px solid #e4eef1;margin-top:12px;padding-top:12px;font-size:1rem;line-height:2;overflow-wrap:break-word;word-wrap:break-word;max-width:100%}
         .preview-body img,.preview-body figure,.preview-body video,.preview-body iframe{max-width:100% !important;width:auto !important;height:auto !important;border-radius:10px;display:block;margin:10px auto}
         .preview-body table{display:block;max-width:100%;overflow-x:auto;border-collapse:collapse}
-        .preview-body a{color:#0b6e75;font-weight:700;word-break:break-word}
+        .preview-body a{color:var(--primary);font-weight:700;word-break:break-word}
         .actions{margin-top:18px;border-top:2px solid #e4eef1;padding-top:16px;display:flex;flex-direction:column;gap:12px}
         textarea{width:100%;padding:10px 12px;border:1px solid #cbd9de;border-radius:10px;font-family:inherit;font-size:.9rem;min-height:76px}
         .btn-row{display:flex;gap:10px;flex-wrap:wrap}
         .btn{border:none;border-radius:11px;padding:12px 16px;font-family:inherit;font-weight:700;cursor:pointer;font-size:.92rem;text-align:center}
         .btn-approve{background:#1e8449;color:#fff;flex:1 1 180px}
         .btn-reject{background:#c0392b;color:#fff;flex:1 1 180px}
-        .btn-outline{background:#fff;border:1px solid #0b6e75;color:#0b6e75;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;flex:1 1 140px}
+        .btn-outline{background:#fff;border:1px solid var(--primary);color:var(--primary);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;flex:1 1 140px}
         .mob-bottom-nav{display:none;position:fixed;bottom:0;left:0;right:0;z-index:60;background:#fff;border-top:1px solid #d9e6ea;padding:6px 4px;justify-content:space-around;box-shadow:0 -4px 14px rgba(0,0,0,.06)}
         .mob-bottom-nav a{display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;color:#5a6b73;font-size:.72rem;font-weight:700;padding:4px 6px;border-radius:8px}
-        .mob-bottom-nav a.active{color:#0b6e75;background:#eef8f8}
+        .mob-bottom-nav a.active{color:var(--primary);background:var(--primary-soft)}
         @media(max-width:980px){
           body{padding-bottom:68px}
           .layout{grid-template-columns:1fr}
@@ -377,7 +378,7 @@ add_action('template_redirect', function () {
                 </div>
               </div>
 
-              <h2 style="margin:0 0 6px;font-size:1.15rem;color:#0b3a40;line-height:1.55"><?php echo esc_html($current_post->post_title); ?></h2>
+              <h2 style="margin:0 0 6px;font-size:1.15rem;color:var(--footer-bg);line-height:1.55"><?php echo esc_html($current_post->post_title); ?></h2>
               <div class="meta">
                 نوع: <strong><?php echo esc_html($current_post->post_type); ?></strong> •
                 اسلاگ: <code dir="ltr"><?php echo esc_html($slug_decoded); ?></code>
@@ -447,11 +448,11 @@ function aramis_render_medical_review_badge($post_id) {
     $ts = strtotime($reviewed_at) ?: time();
     $display_date = function_exists('aramis_jalali_datetime') ? aramis_jalali_datetime($ts) : date_i18n('Y/m/d', $ts);
     $name_html = $deputy_url
-        ? '<a href="' . esc_url($deputy_url) . '" target="_blank" rel="noopener" style="color:#074e53;font-weight:800;border-bottom:1px dashed #0b6e75;">' . esc_html($deputy_name) . '</a>'
+        ? '<a href="' . esc_url($deputy_url) . '" target="_blank" rel="noopener" style="color:var(--primary-dark);font-weight:800;border-bottom:1px dashed var(--primary);">' . esc_html($deputy_name) . '</a>'
         : '<strong>' . esc_html($deputy_name) . '</strong>';
     ?>
-    <aside class="aramis-med-review-box" style="margin:24px 0;padding:18px 20px;background:#f0f9f9;border:1px solid #bce0e2;border-right:4px solid #0b6e75;border-radius:14px">
-      <div style="font-weight:800;color:#074e53;font-size:.98rem;margin-bottom:6px">🩺 تایید و بازبینی علمی (استاندارد بالینی آرامیس)</div>
+    <aside class="aramis-med-review-box" style="margin:24px 0;padding:18px 20px;background:var(--primary-soft);border:1px solid #bce0e2;border-right:4px solid var(--primary);border-radius:14px">
+      <div style="font-weight:800;color:var(--primary-dark);font-size:.98rem;margin-bottom:6px">🩺 تایید و بازبینی علمی (استاندارد بالینی آرامیس)</div>
       <div style="font-size:.9rem;color:#2c3e45;line-height:1.85">
         این مطلب از نظر علمی و بالینی توسط <?php echo $name_html; ?> (معاون درمان مرکز خدمات پزشکی و پرستاری در منزل آرامیس) زیر نظر <strong><?php echo esc_html($director_name); ?></strong> (صاحب امتیاز و مسئول فنی مجموعه) بازبینی و تایید شده است.
         <span style="display:inline-block;margin-right:8px;color:#5a6b73;font-size:.82rem">آخرین بازبینی: <?php echo esc_html($display_date); ?></span>

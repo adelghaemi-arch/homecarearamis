@@ -3,29 +3,39 @@ Theme Name: Aramis Homecare
 Theme URI: https://homecarearamis.ir
 Author: Aramis Homecare Team
 Description: پوسته اختصاصی و بهینه‌شده برای سئو، GEO و LLM مرکز خدمات پزشکی و پرستاری در منزل آرامیس تهران (همراه با سیستم مدیریت لید، پیامک کاوه‌نگار و صفحات اختصاصی مناطق تهران).
-Version: 2.9.0
+Version: 3.0.0
 Requires at least: 6.0
 Tested up to: 6.7
 Requires PHP: 7.4
 Text Domain: aramis-homecare
 */
 
+/* Fallback tokens — the active color theme (Settings → تم رنگی) overrides
+   every value below through inline CSS custom properties in <head>. */
 :root {
   --primary: #0b6e75;
+  --primary-rgb: 11, 110, 117;
   --primary-dark: #074e53;
+  --primary-dark-rgb: 7, 78, 83;
   --primary-light: #e6f4f4;
   --primary-soft: #f2fafa;
   --accent: #14919b;
   --bg: #ffffff;
   --bg-alt: #f7fafb;
+  --bg-soft: #f7fafb;
   --text: #102a43;
   --muted: #52667a;
   --border: #e2ecee;
+  --footer-bg: #0d2329;
+  --footer-text: #cbd5e1;
+  --footer-accent: #5eead4;
+  --stage-bg: #0d2b30;
   --radius-sm: 10px;
   --radius-md: 16px;
   --radius-lg: 22px;
-  --shadow-sm: 0 2px 10px rgba(7, 78, 83, 0.06);
-  --shadow-md: 0 12px 32px rgba(7, 78, 83, 0.1);
+  --shadow: 0 12px 32px rgba(var(--primary-dark-rgb), 0.1);
+  --shadow-sm: 0 2px 10px rgba(var(--primary-dark-rgb), 0.06);
+  --shadow-md: 0 12px 32px rgba(var(--primary-dark-rgb), 0.1);
   --container: 1200px;
 }
 
@@ -86,7 +96,7 @@ section, main, header, footer { max-width: 100%; }
 .btn-primary {
   background: var(--primary);
   color: #fff;
-  box-shadow: 0 6px 18px rgba(11, 110, 117, 0.22);
+  box-shadow: 0 6px 18px rgba(var(--primary-rgb), 0.22);
 }
 .btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); }
 .btn-outline {
@@ -102,7 +112,7 @@ section, main, header, footer { max-width: 100%; }
 .topbar {
   display: none;
   background: var(--primary-dark);
-  color: #dcf2f2;
+  color: rgba(255, 255, 255, 0.85);
   font-size: 0.82rem;
   padding: 7px 0;
 }
@@ -124,7 +134,7 @@ section, main, header, footer { max-width: 100%; }
   background: rgba(255, 255, 255, 0.96);
   backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--border);
-  box-shadow: 0 2px 14px rgba(7, 78, 83, 0.04);
+  box-shadow: 0 2px 14px rgba(var(--primary-dark-rgb), 0.04);
 }
 .header-inner {
   display: flex;
@@ -167,7 +177,7 @@ section, main, header, footer { max-width: 100%; }
 .dropdown {
   position: absolute; top: calc(100% + 8px); right: 0; min-width: 260px;
   background: #fff; border: 1px solid var(--border); border-radius: 16px;
-  padding: 10px; box-shadow: 0 18px 42px rgba(7, 78, 83, 0.14);
+  padding: 10px; box-shadow: 0 18px 42px rgba(var(--primary-dark-rgb), 0.14);
   opacity: 0; visibility: hidden; transform: translateY(8px);
   transition: all 0.2s ease; z-index: 150;
 }
@@ -183,7 +193,7 @@ section, main, header, footer { max-width: 100%; }
 .header-actions { display: flex; align-items: center; gap: 10px; }
 .phone-pill {
   display: none; align-items: center; gap: 6px; background: var(--primary-soft);
-  color: var(--primary-dark); border: 1px solid rgba(11, 110, 117, 0.18);
+  color: var(--primary-dark); border: 1px solid rgba(var(--primary-rgb), 0.18);
   padding: 8px 14px; border-radius: 10px; font-size: 0.86rem; font-weight: 800;
 }
 @media (min-width: 640px) { .phone-pill { display: inline-flex; } }
@@ -213,7 +223,7 @@ section, main, header, footer { max-width: 100%; }
 
 /* Hero */
 .hero {
-  background: linear-gradient(180deg, var(--primary-soft) 0%, #ffffff 100%);
+  background: linear-gradient(180deg, var(--primary-soft) 0%, var(--bg) 100%);
   padding: 28px 0 38px;
   border-bottom: 1px solid var(--border);
 }
@@ -306,7 +316,7 @@ section, main, header, footer { max-width: 100%; }
   background: var(--bg-alt); border: 1px solid var(--border); padding: 4px 10px;
   border-radius: 8px; font-size: 0.8rem; font-weight: 600; color: var(--muted);
 }
-.geo-box { background: var(--primary-soft); border: 1px solid rgba(11, 110, 117, 0.15); border-radius: var(--radius-md); padding: 18px; font-size: 0.88rem; }
+.geo-box { background: var(--primary-soft); border: 1px solid rgba(var(--primary-rgb), 0.15); border-radius: var(--radius-md); padding: 18px; font-size: 0.88rem; }
 .areas-cards { display: grid; grid-template-columns: 1fr; gap: 16px; }
 @media (min-width: 640px) { .areas-cards { grid-template-columns: repeat(2, 1fr); } }
 @media (min-width: 1024px) { .areas-cards { grid-template-columns: repeat(3, 1fr); } }
@@ -322,7 +332,7 @@ section, main, header, footer { max-width: 100%; }
 @media (min-width: 920px) { .video-grid { grid-template-columns: 1.35fr 0.65fr; } }
 .aparat-frame {
   position: relative; padding-top: 56.25%; border-radius: var(--radius-md);
-  overflow: hidden; background: #0d2b30; border: 1px solid var(--border);
+  overflow: hidden; background: var(--stage-bg); border: 1px solid var(--border);
 }
 .aparat-frame iframe, .aparat-inner {
   position: absolute; inset: 0; width: 100%; height: 100%; border: 0;
@@ -354,10 +364,12 @@ section, main, header, footer { max-width: 100%; }
 
 /* CTA & Footer */
 .cta-box { background: linear-gradient(135deg, var(--primary-dark), var(--primary)); color: #fff; border-radius: var(--radius-lg); padding: 36px 24px; text-align: center; }
-.footer { background: #0d2329; color: #cbd5e1; padding: 44px 0 24px; margin-top: 32px; }
+.footer { background: var(--footer-bg); color: var(--footer-text); padding: 44px 0 24px; margin-top: 32px; }
 .footer-grid { display: grid; grid-template-columns: 1fr; gap: 24px; margin-bottom: 24px; }
 @media (min-width: 768px) { .footer-grid { grid-template-columns: 1.4fr 1fr 1fr; } }
 .footer h3 { color: #fff; font-size: 1rem; margin-bottom: 10px; }
+.footer-logo-link { display: inline-block; margin-bottom: 12px; }
+.footer-logo-link img { max-height: 54px; width: auto; max-width: 190px; object-fit: contain; }
 .footer ul { list-style: none; font-size: 0.86rem; }
 .footer li { margin-bottom: 7px; }
 
@@ -393,7 +405,7 @@ section, main, header, footer { max-width: 100%; }
 .mobile-sticky {
   position: fixed; bottom: 0; left: 0; right: 0; z-index: 200; background: rgba(255,255,255,0.98);
   backdrop-filter: blur(10px);
-  border-top: 1px solid var(--border); box-shadow: 0 -6px 22px rgba(7, 78, 83, 0.09);
+  border-top: 1px solid var(--border); box-shadow: 0 -6px 22px rgba(var(--primary-dark-rgb), 0.09);
   display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px;
   padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
 }
@@ -406,7 +418,7 @@ section, main, header, footer { max-width: 100%; }
 .mobile-sticky a svg { width: 20px; height: 20px; stroke-width: 1.9; }
 .mobile-sticky a.ms-center {
   background: var(--primary); color: #fff; border-radius: 12px;
-  box-shadow: 0 4px 12px rgba(11, 110, 117, 0.28);
+  box-shadow: 0 4px 12px rgba(var(--primary-rgb), 0.28);
 }
 
 /* Keep Leaflet map strictly below sticky header & mobile drawer */
@@ -452,15 +464,15 @@ article img {
 
 /* Make internal links inside articles & pages clearly visible and clickable */
 .aramis-article-content a {
-  color: #0b6e75;
+  color: var(--primary);
   font-weight: 700;
-  border-bottom: 1.5px solid rgba(11, 110, 117, 0.38);
+  border-bottom: 1.5px solid rgba(var(--primary-rgb), 0.38);
   padding: 0 2px 1px;
   transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
 }
 .aramis-article-content a:hover {
-  background: #e6f4f4;
-  color: #074e53;
-  border-bottom-color: #074e53;
+  background: var(--primary-light);
+  color: var(--primary-dark);
+  border-bottom-color: var(--primary-dark);
   border-radius: 4px;
 }

@@ -7,75 +7,65 @@ $sla_text     = aramis_get_option('sla_text') ?: 'حدود ۱ ساعت';
 ?>
 <section class="section" id="admission">
   <div class="container">
-    <span class="eyebrow">پذیرش آنلاین</span>
-    <h2 class="section-title">فرم پذیرش و ثبت درخواست خدمات در منزل</h2>
+    <span class="eyebrow"><?php echo aramis_text_e('admission_eyebrow'); ?></span>
+    <h2 class="section-title"><?php echo aramis_text_e('admission_title'); ?></h2>
     <p class="section-sub">
-      پس از ثبت درخواست، کارشناسان آرامیس شرایط بیمار را بررسی کرده و در اولین فرصت جهت هماهنگی با شما تماس می‌گیرند.
+      <?php echo aramis_text_e('admission_sub'); ?>
     </p>
 
     <div class="form-card">
       <form id="admissionForm">
         <div class="form-grid">
           <div class="field">
-            <label for="fName">نام و نام خانوادگی *</label>
-            <input id="fName" class="control" required placeholder="نام و نام خانوادگی" />
+            <label for="fName"><?php echo aramis_text_e('form_name_label'); ?></label>
+            <input id="fName" class="control" required placeholder="<?php echo esc_attr(aramis_text('form_name_placeholder')); ?>" />
           </div>
           <div class="field">
-            <label for="fPhone">شماره تماس *</label>
-            <input id="fPhone" type="tel" class="control" required placeholder="۰۹۱۲۳۴۵۶۷۸۹" />
+            <label for="fPhone"><?php echo aramis_text_e('form_phone_label'); ?></label>
+            <input id="fPhone" type="tel" class="control" required placeholder="<?php echo esc_attr(aramis_text('form_phone_placeholder')); ?>" />
           </div>
           <div class="field">
-            <label for="fService">نوع خدمت یا بسته مورد نیاز *</label>
+            <label for="fService"><?php echo aramis_text_e('form_service_label'); ?></label>
             <select id="fService" class="control" required>
               <option value="">--- انتخاب گزینه ---</option>
-              <option value="ویزیت پزشک در منزل">ویزیت پزشک در منزل</option>
-              <option value="اعزام پرستار سالمند و بیمار">پرستار سالمند و بیمار</option>
-              <option value="تزریقات، سرم‌تراپی و پانسمان">تزریقات، سرم‌تراپی و پانسمان</option>
-              <option value="نمونه‌گیری آزمایش در منزل">آزمایش در منزل</option>
-              <option value="راه‌اندازی ICU در منزل">ICU در منزل</option>
-              <option value="سونوگرافی و اکوکاردیوگرافی در منزل">سونوگرافی و اکوکاردیوگرافی در منزل</option>
-              <option value="بسته ویزیت و چکاپ در منزل">بسته ویزیت و چکاپ در منزل</option>
-              <option value="بسته مراقبت از سالمند و بیمار">بسته مراقبت از سالمند و بیمار</option>
-              <option value="بسته تزریقات، سرم و پانسمان">بسته تزریقات، سرم و پانسمان</option>
-              <option value="بسته ICU در منزل">بسته ICU در منزل</option>
-              <option value="خدمات سازمانی و قرارداد B2B">خدمات سازمانی و قرارداد B2B</option>
-              <option value="دریافت کاتالوگ خدمات سازمانی (B2B)">دریافت کاتالوگ خدمات سازمانی (B2B)</option>
-              <option value="سایر خدمات">سایر خدمات</option>
+              <?php foreach (aramis_text_lines('form_service_choices') as $service_choice) : ?>
+                <option value="<?php echo esc_attr($service_choice); ?>"><?php echo esc_html($service_choice); ?></option>
+              <?php endforeach; ?>
             </select>
           </div>
           <div class="field">
-            <label for="fArea">منطقه تهران *</label>
+            <label for="fArea"><?php echo aramis_text_e('form_area_label'); ?></label>
             <select id="fArea" class="control">
               <?php
-              $area_choices = ['سعادت‌آباد', 'الهیه و فرشته', 'نیاوران و فرمانیه', 'شهرک غرب', 'قیطریه و شریعتی', 'پاسداران و دروس', 'سایر مناطق تهران'];
+              $area_choices = aramis_text_lines('form_area_choices');
               foreach ($area_choices as $ac) : ?>
                 <option value="<?php echo esc_attr($ac); ?>" <?php selected($default_area, $ac); ?>><?php echo esc_html($ac); ?></option>
               <?php endforeach; ?>
             </select>
           </div>
           <div class="field full">
-            <label for="fNotes">آدرس کوتاه و توضیحات شرایط بیمار</label>
-            <textarea id="fNotes" rows="3" class="control" placeholder="آدرس کوتاه و توضیح نیاز درمانی بیمار..."></textarea>
+            <label for="fNotes"><?php echo aramis_text_e('form_notes_label'); ?></label>
+            <textarea id="fNotes" rows="3" class="control" placeholder="<?php echo esc_attr(aramis_text('form_notes_placeholder')); ?>"></textarea>
           </div>
 
           <?php if (aramis_get_option('enable_map_picker')) : ?>
           <div class="field full">
             <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:8px;">
-              <label style="margin-bottom:0;">ثبت موقعیت روی نقشه (اختیاری)</label>
+              <label style="margin-bottom:0;"><?php echo esc_html(str_replace('📍', '', aramis_text('form_map_toggle'))); ?> (اختیاری)</label>
               <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                <button type="button" class="btn btn-outline btn-sm" id="toggleMapBtn">📍 ثبت موقعیت روی نقشه</button>
+                <button type="button" class="btn btn-outline btn-sm" id="toggleMapBtn"><?php echo aramis_text_e('form_map_toggle'); ?></button>
                 <button type="button" class="btn btn-outline btn-sm" id="clearLocBtn" style="display:none;">✕ حذف موقعیت</button>
               </div>
             </div>
             <input type="hidden" id="fLat" name="lat" />
             <input type="hidden" id="fLng" name="lng" />
             <div id="locStatus" style="font-size:0.83rem; color:var(--muted); margin-bottom:8px;">
-              در صورت تمایل می‌توانید نقطه دقیق منزل را روی نقشه انتخاب کنید (سایت به‌صورت خودکار دسترسی موقعیت نمی‌خواهد).
+              <?php echo aramis_text_e('form_map_hint'); ?>
             </div>
             <div id="mapWrap" style="display:none; border:1.5px solid var(--border); border-radius:14px; overflow:hidden; background:#f8fafc;">
               <div style="padding:10px 12px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; border-bottom:1px solid var(--border); font-size:0.82rem; color:var(--muted);">
-                <span>روی نقشه کلیک کنید یا نشانگر را جابه‌جا نمایید</span>
-                <button type="button" class="btn btn-outline btn-sm" id="myLocBtn" style="padding:5px 10px; font-size:0.78rem;">🎯 یافتن موقعیت من (با اجازه شما)</button>
+                <span><?php echo aramis_text_e('form_map_click_hint'); ?></span>
+                <button type="button" class="btn btn-outline btn-sm" id="myLocBtn" style="padding:5px 10px; font-size:0.78rem;"><?php echo aramis_text_e('form_locate_btn'); ?></button>
               </div>
               <div id="aramisMap" style="width:100%; height:280px;"></div>
             </div>
@@ -84,14 +74,14 @@ $sla_text     = aramis_get_option('sla_text') ?: 'حدود ۱ ساعت';
           <!-- Conditional Captcha (shown after 3 attempts in 30 minutes) -->
           <div class="field full" id="captchaBox" style="display:none; background:var(--primary-soft); border:1.5px solid var(--primary); border-radius:12px; padding:14px;">
             <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-              <label for="fCaptcha" id="captchaLabel" style="margin-bottom:0; color:var(--primary-dark);">سوال امنیتی:</label>
-              <button type="button" class="btn btn-outline btn-sm" id="refreshCaptchaBtn" style="padding:4px 10px; font-size:0.78rem;">↻ سوال جدید</button>
+              <label for="fCaptcha" id="captchaLabel" style="margin-bottom:0; color:var(--primary-dark);"><?php echo aramis_text_e('form_captcha_label'); ?></label>
+              <button type="button" class="btn btn-outline btn-sm" id="refreshCaptchaBtn" style="padding:4px 10px; font-size:0.78rem;"><?php echo aramis_text_e('form_captcha_new'); ?></button>
             </div>
             <input type="hidden" id="fCaptchaToken" />
             <input id="fCaptcha" type="text" inputmode="numeric" class="control" placeholder="پاسخ عددی را وارد کنید" />
           </div>
         </div>
-        <button type="submit" class="btn btn-primary" style="margin-top:14px; min-width:220px;">ثبت نهایی درخواست</button>
+        <button type="submit" class="btn btn-primary" style="margin-top:14px; min-width:220px;"><?php echo aramis_text_e('form_submit'); ?></button>
         <div id="formOk" style="display:none; margin-top:14px; padding:14px; border-radius:12px; font-weight:700;"></div>
       </form>
     </div>

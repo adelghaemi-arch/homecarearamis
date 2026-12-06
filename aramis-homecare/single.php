@@ -25,7 +25,7 @@ get_header();
         <?php if (!empty($cats)) : ?>
           <div style="margin-bottom:10px;display:flex;flex-wrap:wrap;gap:6px;">
             <?php foreach ($cats as $cat) : ?>
-              <a href="<?php echo esc_url(get_category_link($cat->term_id)); ?>" style="background:#e6f4f4;color:#074e53;padding:4px 12px;border-radius:999px;font-size:0.78rem;font-weight:700;"><?php echo esc_html($cat->name); ?></a>
+              <a href="<?php echo esc_url(get_category_link($cat->term_id)); ?>" style="background:var(--primary-light);color:var(--primary-dark);padding:4px 12px;border-radius:999px;font-size:0.78rem;font-weight:700;"><?php echo esc_html($cat->name); ?></a>
             <?php endforeach; ?>
           </div>
         <?php endif; ?>
@@ -33,7 +33,7 @@ get_header();
         <h1 style="font-size:clamp(1.45rem,2.6vw,2rem);color:var(--primary-dark);line-height:1.5;margin-bottom:12px;"><?php the_title(); ?></h1>
 
         <div style="font-size:0.82rem;color:var(--muted);margin-bottom:20px;padding-bottom:14px;border-bottom:1px solid #eef4f5;display:flex;flex-wrap:wrap;gap:14px;">
-          <span>نویسنده: تیم تخصصی آرامیس</span>
+          <span><?php echo aramis_text_e('article_author_prefix'); ?></span>
           <span>• تاریخ انتشار: <?php echo esc_html(function_exists('aramis_jalali_datetime') ? aramis_jalali_datetime(get_post_timestamp()) : get_the_date()); ?></span>
         </div>
 
@@ -43,7 +43,7 @@ get_header();
           </div>
         <?php endif; ?>
 
-        <div class="aramis-article-content" style="font-size:0.98rem;line-height:2.05;color:#1e293b;">
+        <div class="aramis-article-content" style="font-size:0.98rem;line-height:2.05;color:var(--text);">
           <?php the_content(); ?>
         </div>
 
@@ -52,16 +52,16 @@ get_header();
         <!-- Hashtag Tags (#) -->
         <?php if (!empty($tags) && !is_wp_error($tags)) : ?>
           <div style="margin-top:26px;padding-top:16px;border-top:1px solid #eef4f5;display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
-            <strong style="font-size:0.86rem;color:var(--primary-dark);margin-left:4px;">برچسب‌ها:</strong>
+            <strong style="font-size:0.86rem;color:var(--primary-dark);margin-left:4px;"><?php echo aramis_text_e('article_tags_label'); ?></strong>
             <?php foreach ($tags as $tag) : ?>
-              <a href="<?php echo esc_url(get_tag_link($tag->term_id)); ?>" style="background:#f2f8f9;border:1px solid #d6e6e8;color:#0b6e75;padding:4px 11px;border-radius:8px;font-size:0.82rem;font-weight:700;">#<?php echo esc_html(str_replace(' ', '_', $tag->name)); ?></a>
+              <a href="<?php echo esc_url(get_tag_link($tag->term_id)); ?>" style="background:var(--primary-soft);border:1px solid var(--border);color:var(--primary);padding:4px 11px;border-radius:8px;font-size:0.82rem;font-weight:700;">#<?php echo esc_html(str_replace(' ', '_', $tag->name)); ?></a>
             <?php endforeach; ?>
           </div>
         <?php endif; ?>
 
         <!-- Share Box -->
-        <div style="margin-top:20px;padding:14px 16px;background:#f8fbfc;border:1px solid #e2ecee;border-radius:14px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
-          <strong style="font-size:0.88rem;color:var(--primary-dark);">اشتراک‌گذاری این مطلب:</strong>
+        <div style="margin-top:20px;padding:14px 16px;background:var(--primary-soft);border:1px solid var(--border);border-radius:14px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+          <strong style="font-size:0.88rem;color:var(--primary-dark);"><?php echo aramis_text_e('article_share_label'); ?></strong>
           <div style="display:flex;flex-wrap:wrap;gap:9px;align-items:center;">
             <a href="https://wa.me/?text=<?php echo $share_txt . '%20' . $share_url; ?>" target="_blank" rel="noopener" title="اشتراک در واتساپ" aria-label="اشتراک در واتساپ" style="background:#25D366;color:#fff;width:38px;height:38px;border-radius:11px;display:inline-flex;align-items:center;justify-content:center;">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38c1.45.79 3.08 1.21 4.79 1.21 5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2zm5.78 14.08c-.24.68-1.41 1.3-1.95 1.38-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.94-4.37-.14-.2-1.18-1.57-1.18-3 0-1.42.75-2.12 1.01-2.41.27-.29.58-.36.78-.36h.56c.18 0 .42-.07.66.5.24.58.83 2.01.9 2.16.07.15.12.32.02.51-.1.2-.15.32-.29.49-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.29.76 1.25 1.63 2.03 1.12 1 2.07 1.31 2.36 1.46.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.7.8 1.99.95.29.15.49.22.56.34.07.12.07.7-.17 1.38z"/></svg>
@@ -75,33 +75,33 @@ get_header();
             <a href="https://eitaa.com/share/url?url=<?php echo $share_url; ?>&text=<?php echo $share_txt; ?>" target="_blank" rel="noopener" title="اشتراک در ایتا" aria-label="اشتراک در ایتا" style="background:#EE7223;color:#fff;width:38px;height:38px;border-radius:11px;display:inline-flex;align-items:center;justify-content:center;">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.6 7.4l-5.2 6.8a1 1 0 0 1-1.56.06l-2.6-2.9a1 1 0 1 1 1.49-1.33l1.79 2 4.46-5.84a1 1 0 1 1 1.62 1.21z"/></svg>
             </a>
-            <button type="button" title="کپی لینک مطلب" aria-label="کپی لینک مطلب" onclick="navigator.clipboard.writeText('<?php echo esc_js($permalink); ?>');var b=this,o=b.innerHTML;b.innerHTML='<svg width=&quot;19&quot; height=&quot;19&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2.5&quot;><polyline points=&quot;20 6 9 17 4 12&quot;/></svg>';setTimeout(function(){b.innerHTML=o;},1800);" style="background:#0b6e75;color:#fff;border:none;width:38px;height:38px;border-radius:11px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;">
+            <button type="button" title="کپی لینک مطلب" aria-label="کپی لینک مطلب" onclick="navigator.clipboard.writeText('<?php echo esc_js($permalink); ?>');var b=this,o=b.innerHTML;b.innerHTML='<svg width=&quot;19&quot; height=&quot;19&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2.5&quot;><polyline points=&quot;20 6 9 17 4 12&quot;/></svg>';setTimeout(function(){b.innerHTML=o;},1800);" style="background:var(--primary);color:#fff;border:none;width:38px;height:38px;border-radius:11px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
             </button>
           </div>
         </div>
 
         <!-- CTA to Admission -->
-        <div style="margin-top:22px;padding:18px;background:linear-gradient(135deg,#074e53,#0b6e75);border-radius:14px;color:#fff;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
+        <div style="margin-top:22px;padding:18px;background:linear-gradient(135deg,var(--primary-dark),var(--primary));border-radius:14px;color:#fff;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
           <div>
-            <strong style="display:block;font-size:1rem;">نیاز به مشاوره یا اعزام تیم درمانی آرامیس دارید؟</strong>
-            <span style="font-size:0.84rem;color:#d6f2f2;">کارشناسان ما در اولین فرصت جهت هماهنگی با شما تماس می‌گیرند.</span>
+            <strong style="display:block;font-size:1rem;"><?php echo aramis_text_e('article_cta_title'); ?></strong>
+            <span style="font-size:0.84rem;color:rgba(255,255,255,0.85);"><?php echo aramis_text_e('article_cta_sub'); ?></span>
           </div>
-          <a href="<?php echo esc_url(home_url('/#admission')); ?>" class="btn" style="background:#fff;color:#074e53;">ثبت درخواست آنلاین</a>
+          <a href="<?php echo esc_url(home_url('/#admission')); ?>" class="btn" style="background:var(--bg);color:var(--primary-dark);"><?php echo aramis_text_e('article_cta_btn'); ?></a>
         </div>
       </article>
 
       <!-- Comments with Simple 2-Digit + 1-Digit Math CAPTCHA -->
       <section id="comments" style="margin-top:28px;background:#fff;border:1px solid var(--border);border-radius:20px;padding:24px;box-shadow:var(--shadow);">
-        <h2 style="font-size:1.15rem;color:var(--primary-dark);margin-bottom:16px;">دیدگاه‌ها و پرسش‌های کاربران (<?php echo esc_html((string) get_comments_number()); ?>)</h2>
+        <h2 style="font-size:1.15rem;color:var(--primary-dark);margin-bottom:16px;"><?php echo esc_html(str_replace('{count}', (string) get_comments_number(), aramis_text('comments_title'))); ?></h2>
         <?php
         $approved_comments = get_comments(['post_id' => get_the_ID(), 'status' => 'approve', 'order' => 'DESC']);
         if (!empty($approved_comments)) : ?>
           <ul style="list-style:none;margin:0 0 22px;padding:0;display:grid;gap:12px;">
             <?php foreach ($approved_comments as $cm) : ?>
-              <li style="background:#f8fbfc;border:1px solid #e6f0f2;border-radius:12px;padding:14px;">
+              <li style="background:var(--primary-soft);border:1px solid var(--border);border-radius:12px;padding:14px;">
                 <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:0.82rem;">
-                  <strong style="color:#074e53;"><?php echo esc_html($cm->comment_author); ?></strong>
+                  <strong style="color:var(--primary-dark);"><?php echo esc_html($cm->comment_author); ?></strong>
                   <span style="color:var(--muted);"><?php echo esc_html(get_comment_date('', $cm)); ?></span>
                 </div>
                 <div style="font-size:0.9rem;line-height:1.8;color:#334155;"><?php echo wpautop(esc_html($cm->comment_content)); ?></div>
@@ -109,7 +109,7 @@ get_header();
             <?php endforeach; ?>
           </ul>
         <?php else : ?>
-          <p style="font-size:0.88rem;color:var(--muted);margin-bottom:18px;">هنوز دیدگاهی ثبت نشده است. اولین نفری باشید که سوال یا نظر خود را می‌نویسید.</p>
+          <p style="font-size:0.88rem;color:var(--muted);margin-bottom:18px;"><?php echo aramis_text_e('comments_empty'); ?></p>
         <?php endif; ?>
 
         <?php
@@ -122,24 +122,24 @@ get_header();
             'title_reply'          => 'ثبت دیدگاه یا پرسش جدید',
             'title_reply_before'   => '<h3 id="reply-title" style="font-size:1.05rem;color:var(--primary-dark);margin:0 0 12px;">',
             'title_reply_after'    => '</h3>',
-            'label_submit'         => 'ارسال دیدگاه',
+            'label_submit'         => aramis_text('comments_submit'),
             'class_submit'         => 'btn btn-primary',
-            'comment_notes_before' => '<p style="font-size:0.82rem;color:var(--muted);margin:0 0 14px;">شماره موبایل شما صرفاً برای پاسخگویی کارشناسان است و هرگز منتشر نمی‌شود.</p>',
+            'comment_notes_before' => '<p style="font-size:0.82rem;color:var(--muted);margin:0 0 14px;">' . esc_html(aramis_text('comments_note')) . '</p>',
             'fields'               => [
               'author' => '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:12px;">'
-                . '<div><label for="author" style="display:block;font-weight:700;font-size:0.84rem;color:#074e53;margin-bottom:5px;">نام و نام خانوادگی *</label>'
+                . '<div><label for="author" style="display:block;font-weight:700;font-size:0.84rem;color:var(--primary-dark);margin-bottom:5px;">' . esc_html(aramis_text('comments_name_label')) . '</label>'
                 . '<input id="author" name="author" type="text" required placeholder="نام شما" style="width:100%;padding:10px 12px;border:1.5px solid var(--border);border-radius:10px;font-family:inherit;font-size:0.9rem;background:#fbfdfe;" /></div>',
-              'phone'  => '<div><label for="aramis_cm_phone" style="display:block;font-weight:700;font-size:0.84rem;color:#074e53;margin-bottom:5px;">شماره موبایل (اختیاری)</label>'
+              'phone'  => '<div><label for="aramis_cm_phone" style="display:block;font-weight:700;font-size:0.84rem;color:var(--primary-dark);margin-bottom:5px;">' . esc_html(aramis_text('comments_phone_label')) . '</label>'
                 . '<input id="aramis_cm_phone" name="aramis_cm_phone" type="tel" dir="ltr" placeholder="0912xxxxxxx" style="width:100%;padding:10px 12px;border:1.5px solid var(--border);border-radius:10px;font-family:inherit;font-size:0.9rem;background:#fbfdfe;text-align:right;" /></div>'
                 . '</div>',
               'cookies' => '',
             ],
-            'comment_field'        => '<div style="margin-bottom:12px;"><label for="comment" style="display:block;font-weight:700;font-size:0.84rem;color:#074e53;margin-bottom:5px;">متن دیدگاه یا سوال شما *</label>'
+            'comment_field'        => '<div style="margin-bottom:12px;"><label for="comment" style="display:block;font-weight:700;font-size:0.84rem;color:var(--primary-dark);margin-bottom:5px;">' . esc_html(aramis_text('comments_comment_label')) . '</label>'
               . '<textarea id="comment" name="comment" rows="4" required placeholder="دیدگاه یا سوال خود را بنویسید..." style="width:100%;padding:10px 12px;border:1.5px solid var(--border);border-radius:10px;font-family:inherit;font-size:0.9rem;background:#fbfdfe;"></textarea></div>'
-              . '<div style="margin-bottom:16px;padding:12px 14px;background:#f2fafa;border:1px solid #cce6e8;border-radius:12px;display:flex;flex-wrap:wrap;align-items:center;gap:12px;">'
-              . '<label for="aramis_cm_answer" style="font-weight:800;font-size:0.86rem;color:#074e53;margin:0;">سوال امنیتی: حاصل جمع ' . esc_html((string) $n1) . ' + ' . esc_html((string) $n2) . ' چند می‌شود؟ *</label>'
+              . '<div style="margin-bottom:16px;padding:12px 14px;background:var(--primary-soft);border:1px solid var(--border);border-radius:12px;display:flex;flex-wrap:wrap;align-items:center;gap:12px;">'
+              . '<label for="aramis_cm_answer" style="font-weight:800;font-size:0.86rem;color:var(--primary-dark);margin:0;">سوال امنیتی: حاصل جمع ' . esc_html((string) $n1) . ' + ' . esc_html((string) $n2) . ' چند می‌شود؟ *</label>'
               . '<input type="hidden" name="aramis_cm_token" value="' . esc_attr($tok) . '" />'
-              . '<input id="aramis_cm_answer" type="number" name="aramis_cm_answer" required placeholder="پاسخ" style="width:120px;padding:8px 10px;border:1.5px solid #0b6e75;border-radius:8px;font-family:inherit;font-size:0.9rem;background:#fff;" />'
+              . '<input id="aramis_cm_answer" type="number" name="aramis_cm_answer" required placeholder="پاسخ" style="width:120px;padding:8px 10px;border:1.5px solid var(--primary);border-radius:8px;font-family:inherit;font-size:0.9rem;background:#fff;" />'
               . '</div>',
           ]);
         endif;

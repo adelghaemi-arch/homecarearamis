@@ -3,9 +3,10 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('ARAMIS_THEME_VERSION', '2.9.0');
+define('ARAMIS_THEME_VERSION', '3.0.0');
 
 require_once get_template_directory() . '/inc/settings.php';
+require_once get_template_directory() . '/inc/appearance.php';
 require_once get_template_directory() . '/inc/leads.php';
 require_once get_template_directory() . '/inc/areas-seo.php';
 require_once get_template_directory() . '/inc/seo-analytics.php';
@@ -66,16 +67,9 @@ add_action('wp_enqueue_scripts', function () {
     }
 }, 999);
 
-// Output dynamic typography, colors, Custom CSS & Head/Body/Footer codes
+// Palette + typography CSS now lives in inc/appearance.php (aramis_print_dynamic_css).
+// Only the raw <head> code field is printed here.
 add_action('wp_head', function () {
-    $p   = esc_attr(aramis_get_option('primary_color') ?: '#0b6e75');
-    $pd  = esc_attr(aramis_get_option('primary_dark') ?: '#074e53');
-    $ff  = esc_attr(aramis_get_option('font_family') ?: 'Vazirmatn');
-    $fs  = (int) (aramis_get_option('base_font_size') ?: 16);
-    $lh  = esc_attr(aramis_get_option('line_height') ?: '1.85');
-    $css = (string) aramis_get_option('custom_css');
-
-    echo "<style id='aramis-dynamic-vars'>:root{--primary:{$p};--primary-dark:{$pd};}html{font-size:{$fs}px;}body{font-family:\"{$ff}\",system-ui,sans-serif;line-height:{$lh};}{$css}</style>\n";
     echo aramis_get_option('code_head');
 }, 20);
 
@@ -263,25 +257,5 @@ function aramis_regenerate_discover_thumbnails(): int {
     return $count;
 }
 
-/**
- * Automatic Site Favicon & Apple Touch Icon from Aramis Logo (eliminates /favicon.ico 404)
- */
-add_action('wp_head', function () {
-    $logo = aramis_get_option('logo_url');
-    if ($logo) {
-        echo '<link rel="icon" href="' . esc_url($logo) . '" sizes="32x32" />' . "\n";
-        echo '<link rel="shortcut icon" href="' . esc_url($logo) . '" />' . "\n";
-        echo '<link rel="apple-touch-icon" href="' . esc_url($logo) . '" />' . "\n";
-    }
-}, 2);
-
-add_action('template_redirect', function () {
-    $req_path = trim((string) wp_parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH), '/');
-    if ($req_path === 'favicon.ico') {
-        $logo = aramis_get_option('logo_url');
-        if ($logo) {
-            wp_redirect($logo, 301);
-            exit;
-        }
-    }
-}, 1);
+// Favicon / Apple Touch Icon / PWA manifest now live in inc/appearance.php
+// (aramis_site_icon_url() chain: custom icon → WordPress Site Icon → logo → bundled Aramis mark).
