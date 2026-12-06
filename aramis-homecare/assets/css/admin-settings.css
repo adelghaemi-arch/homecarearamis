@@ -431,3 +431,18 @@
   margin: 0 0 6px;
   color: #102a43;
 }
+
+/* ---------- v3.4.0: per-section homepage counts ---------- */
+.aramis-section-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 150px 200px;
+  gap: 14px;
+  align-items: center;
+}
+.aramis-section-row .aramis-toggle-card { margin: 0; }
+.aramis-section-row .aramis-count-field { display: flex; flex-direction: column; gap: 4px; }
+.aramis-section-row .aramis-count-field label { font-size: 11px; color: #52667a; margin: 0; }
+.aramis-section-row .aramis-count-field input { max-width: 110px; }
+@media (max-width: 900px) {
+  .aramis-section-row { grid-template-columns: 1fr; }
+}

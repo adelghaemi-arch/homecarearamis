@@ -3,7 +3,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('ARAMIS_THEME_VERSION', '3.3.1');
+define('ARAMIS_THEME_VERSION', '3.4.0');
 
 require_once get_template_directory() . '/inc/settings.php';
 require_once get_template_directory() . '/inc/appearance.php';
@@ -11,6 +11,7 @@ require_once get_template_directory() . '/inc/leads.php';
 require_once get_template_directory() . '/inc/areas-seo.php';
 require_once get_template_directory() . '/inc/seo-analytics.php';
 require_once get_template_directory() . '/inc/medical-governance.php';
+require_once get_template_directory() . '/inc/sections.php';
 require_once get_template_directory() . '/inc/rest-api.php';
 require_once get_template_directory() . '/inc/backup-import.php';
 

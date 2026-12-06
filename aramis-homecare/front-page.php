@@ -50,7 +50,8 @@ $catalog_url = aramis_get_option('b2b_catalog_url');
       <p class="section-sub"><?php echo aramis_text_e('services_sub'); ?></p>
       <div class="services-grid">
         <?php
-        $services = aramis_parse_lines('services_list');
+        $services_all = aramis_parse_lines('services_list');
+        $services     = aramis_section_limit($services_all, 'services');
         foreach ($services as $idx => $title) :
           $num = str_pad((string) ($idx + 1), 2, '0', STR_PAD_LEFT); ?>
           <article class="service-card">
@@ -62,13 +63,17 @@ $catalog_url = aramis_get_option('b2b_catalog_url');
           </article>
         <?php endforeach; ?>
       </div>
+      <?php if (aramis_section_has_more('services', count($services_all))) : ?>
+        <div class="text-center" style="margin-top:26px;"><?php echo aramis_section_view_all_link('services'); ?></div>
+      <?php endif; ?>
     </div>
   </section>
   <?php endif; ?>
 
   <!-- Packages -->
   <?php
-  $packages = aramis_get_packages();
+  $packages_all = aramis_get_packages();
+  $packages     = aramis_section_limit($packages_all, 'packages');
   if (aramis_get_option('show_packages') && !empty($packages)) : ?>
   <section class="section alt" id="packages">
     <div class="container">
@@ -92,6 +97,9 @@ $catalog_url = aramis_get_option('b2b_catalog_url');
           </div>
         <?php endforeach; ?>
       </div>
+      <?php if (aramis_section_has_more('packages', count($packages_all))) : ?>
+        <div class="text-center" style="margin-top:26px;"><?php echo aramis_section_view_all_link('packages'); ?></div>
+      <?php endif; ?>
     </div>
   </section>
   <?php endif; ?>
@@ -136,7 +144,12 @@ $catalog_url = aramis_get_option('b2b_catalog_url');
 
   <!-- Tehran Areas (Dedicated SEO/GEO Pages) -->
   <?php if (aramis_get_option('show_areas')) :
-    $area_posts = get_posts(['post_type' => 'aramis_area', 'posts_per_page' => 6, 'post_status' => 'publish']);
+    $area_limit = aramis_section_count('areas');
+    $area_posts = get_posts([
+        'post_type'      => 'aramis_area',
+        'posts_per_page' => $area_limit > 0 ? $area_limit : -1,
+        'post_status'    => 'publish',
+    ]);
     if (!empty($area_posts)) : ?>
     <section class="section alt" id="areas">
       <div class="container">
@@ -156,13 +169,17 @@ $catalog_url = aramis_get_option('b2b_catalog_url');
             </article>
           <?php endforeach; ?>
         </div>
+        <?php if (aramis_section_has_more('areas', aramis_published_areas_count())) : ?>
+          <div class="text-center" style="margin-top:26px;"><?php echo aramis_section_view_all_link('areas'); ?></div>
+        <?php endif; ?>
       </div>
     </section>
   <?php endif; endif; ?>
 
   <!-- Aparat Videos (Toggleable ON/OFF) -->
   <?php if (aramis_get_option('show_videos')) :
-    $videos = aramis_get_videos();
+    $videos_all = aramis_get_videos();
+    $videos     = aramis_section_limit($videos_all, 'videos');
     if (!empty($videos)) :
       $first_v = $videos[0]; ?>
     <section class="section" id="videos">
@@ -189,6 +206,9 @@ $catalog_url = aramis_get_option('b2b_catalog_url');
             <?php endforeach; ?>
           </div>
         </div>
+        <?php if (aramis_section_has_more('videos', count($videos_all))) : ?>
+          <div class="text-center" style="margin-top:26px;"><?php echo aramis_section_view_all_link('videos'); ?></div>
+        <?php endif; ?>
       </div>
     </section>
   <?php endif; endif; ?>
@@ -206,13 +226,18 @@ $catalog_url = aramis_get_option('b2b_catalog_url');
         <?php echo aramis_text_e('testimonials_sub'); ?>
       </p>
       <div class="t-grid">
-        <?php foreach (aramis_parse_pairs('testimonials_list') as $t) : ?>
+        <?php
+        $testimonials_all = aramis_parse_pairs('testimonials_list');
+        foreach (aramis_section_limit($testimonials_all, 'testimonials') as $t) : ?>
           <div class="t-card">
             <p>«<?php echo esc_html($t['b']); ?>»</p>
             <strong style="display:block; margin-top:12px; color:var(--primary-dark);"><?php echo esc_html($t['a']); ?></strong>
           </div>
         <?php endforeach; ?>
       </div>
+      <?php if (aramis_section_has_more('testimonials', count($testimonials_all))) : ?>
+        <div class="text-center" style="margin-top:26px;"><?php echo aramis_section_view_all_link('testimonials'); ?></div>
+      <?php endif; ?>
     </div>
   </section>
   <?php endif; ?>
@@ -226,7 +251,9 @@ $catalog_url = aramis_get_option('b2b_catalog_url');
         <h2 class="section-title"><?php echo aramis_text_e('faq_title'); ?></h2>
       </div>
       <div class="faq-list" style="margin-top:22px;">
-        <?php foreach (aramis_parse_pairs('faq_list') as $i => $f) : ?>
+        <?php
+        $faq_all = aramis_parse_pairs('faq_list');
+        foreach (aramis_section_limit($faq_all, 'faq') as $i => $f) : ?>
           <div class="faq-item <?php echo $i === 0 ? 'open' : ''; ?>">
             <button class="faq-q" onclick="this.parentElement.classList.toggle('open')">
               <span><?php echo esc_html($f['a']); ?></span><span>+</span>
@@ -235,19 +262,23 @@ $catalog_url = aramis_get_option('b2b_catalog_url');
           </div>
         <?php endforeach; ?>
       </div>
+      <?php if (aramis_section_has_more('faq', count($faq_all))) : ?>
+        <div class="text-center" style="margin-top:26px;"><?php echo aramis_section_view_all_link('faq'); ?></div>
+      <?php endif; ?>
     </div>
   </section>
   <?php endif; ?>
 
   <!-- Latest SEO & Health Articles -->
   <?php
-  $latest_posts = get_posts([
+  $blog_limit   = aramis_section_count('articles');
+  $latest_posts = aramis_get_option('show_blog') ? get_posts([
       'post_type'      => 'post',
       'post_status'    => 'publish',
-      'posts_per_page' => 3,
+      'posts_per_page' => $blog_limit > 0 ? $blog_limit : -1,
       'orderby'        => 'date',
       'order'          => 'DESC',
-  ]);
+  ]) : [];
   if (!empty($latest_posts)) : ?>
   <section class="section" id="blog" style="background:var(--bg-alt);">
     <div class="container">
@@ -277,6 +308,13 @@ $catalog_url = aramis_get_option('b2b_catalog_url');
             <a href="<?php echo esc_url(get_permalink($bp->ID)); ?>" class="service-link" style="margin-top:12px;"><?php echo aramis_text_e('blog_cta'); ?></a>
           </article>
         <?php endforeach; ?>
+      </div>
+      <div class="text-center" style="margin-top:26px;">
+        <?php if (aramis_section_has_more('articles', aramis_published_articles_count())) : ?>
+          <?php echo aramis_section_view_all_link('articles'); ?>
+        <?php else : ?>
+          <a class="btn btn-outline" href="<?php echo esc_url(aramis_section_url('articles')); ?>"><?php echo aramis_text_e('blog_view_all'); ?></a>
+        <?php endif; ?>
       </div>
     </div>
   </section>

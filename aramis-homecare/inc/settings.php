@@ -40,6 +40,16 @@ function aramis_default_options(): array {
         'show_videos'       => 1,
         'show_testimonials' => 1,
         'show_faq'          => 1,
+        'show_blog'         => 1,
+
+        // 3.b How many items of each section appear on the homepage (0 = show all)
+        'count_services'     => 0,
+        'count_packages'     => 0,
+        'count_areas'        => 6,
+        'count_videos'       => 0,
+        'count_testimonials' => 0,
+        'count_faq'          => 0,
+        'count_articles'     => 3,
 
         'hero_intro'        => 'آرامیس به‌عنوان مرکز تخصصی خدمات پزشکی و پرستاری در منزل تهران، با بهره‌گیری از پزشکان، پرستاران و کادر درمان مجرب، خدمات درمانی ایمن، استاندارد و باکیفیت را در منزل شما ارائه می‌دهد.',
         'services_list'     => "کنترل و مدیریت دردهای حاد و مزمن\nطب تسکینی و مراقبت از بیماران پایان حیات (End of Life Care)\nراه‌اندازی و مدیریت ICU در منزل\nمراقبت تخصصی از بیماران مبتلا به بیماری‌های مغز و اعصاب و بیماری‌های ناتوان‌کننده\nمراقبت و درمان بیماران دارای مشکلات تنفسی حاد و مزمن\nمشاوره تخصصی اختلالات خواب توسط پزشک فلوشیپ خواب\nمشاوره تغذیه، رژیم‌درمانی و مدیریت تغذیه بیماران بدحال و افراد مبتلا به چاقی\nغربالگری‌های بالینی، غربالگری سرطان و مشاوره ژنتیک\nبرنامه‌ریزی و مدیریت درمان چاقی از رژیم درمانی تا جراحی و خدمات زیبایی\nانجام سونوگرافی و اکوکاردیوگرافی در منزل",
@@ -209,6 +219,11 @@ function aramis_sanitize_options($input): array {
     $clean['captcha_threshold']      = max(1, min(10, (int) ($input['captcha_threshold'] ?? 3)));
     $clean['medical_deputy_user_id'] = max(0, (int) ($input['medical_deputy_user_id'] ?? 0));
 
+    // Homepage item counts per section (0 = نمایش همه)
+    foreach (['count_services', 'count_packages', 'count_areas', 'count_videos', 'count_testimonials', 'count_faq', 'count_articles'] as $count_key) {
+        $clean[$count_key] = max(0, min(60, (int) ($input[$count_key] ?? ($defaults[$count_key] ?? 0))));
+    }
+
     // Track Medical Deputy tenure history whenever active deputy user changes
     $prev_opt = (array) get_option('aramis_theme_options', []);
     $prev_uid = (int) ($prev_opt['medical_deputy_user_id'] ?? 0);
@@ -265,7 +280,7 @@ function aramis_sanitize_options($input): array {
 
     $toggles = [
         'show_services', 'show_packages', 'show_b2b', 'show_areas',
-        'show_videos', 'show_testimonials', 'show_faq',
+        'show_videos', 'show_testimonials', 'show_faq', 'show_blog',
         'enable_map_picker', 'kavenegar_enabled', 'aramis_api_enabled',
         'referral_enabled', 'referral_new_tab',
     ];
@@ -567,26 +582,55 @@ function aramis_render_settings_page(): void {
 
             <!-- Section visibility -->
             <div class="aramis-panel" id="panel-sections">
-              <h2>نمایش یا پنهان کردن بخش‌های صفحه اصلی</h2>
-              <p class="aramis-panel-sub">با خاموش کردن هر بخش، هم کارت آن از صفحه اصلی و هم لینک آن از منوی هدر و نوار موبایل حذف می‌شود. متن و محتوای هر بخش را از تب «✍️ متن‌ها و محتوا» ویرایش کنید.</p>
-              <div class="aramis-grid-2" style="margin-bottom:20px;">
-                <?php
-                $toggles = [
-                    'show_services'     => 'بخش خدمات تخصصی',
-                    'show_packages'     => 'بخش بسته‌های خدمات',
-                    'show_b2b'          => 'بخش کاتالوگ سازمانی (B2B)',
-                    'show_areas'        => 'بخش مناطق تحت پوشش',
-                    'show_videos'       => 'بخش ویدئوهای آپارات',
-                    'show_testimonials' => 'بخش نظرات مراجعین',
-                    'show_faq'          => 'بخش سوالات متداول',
-                ];
-                foreach ($toggles as $k => $lbl) : ?>
+              <h2>نمایش بخش‌ها و تعداد نمایش هر بخش در صفحه اصلی</h2>
+              <p class="aramis-panel-sub">
+                هر بخش را روشن یا خاموش کنید و مشخص کنید چند مورد از آن در صفحه اصلی نمایش داده شود. عدد <strong>۰ = نمایش همه</strong>.
+                هر بخش یک <strong>صفحه کامل مستقل</strong> دارد (مثل «مشاهده همه خدمات» یا «مشاهده همه مقالات») که همهٔ موارد را با آدرس مخصوص خودش نشان می‌دهد؛ وقتی تعداد صفحه اصلی کمتر از کل موارد باشد، دکمهٔ «مشاهده همه» به‌صورت خودکار زیر همان بخش در سایت ظاهر می‌شود.
+              </p>
+              <?php
+              $section_rows = [
+                  'show_services'     => ['label' => 'بخش خدمات تخصصی',        'count' => 'count_services',     'section' => 'services',     'total' => count(aramis_parse_lines('services_list'))],
+                  'show_packages'     => ['label' => 'بخش بسته‌های خدمات',      'count' => 'count_packages',     'section' => 'packages',     'total' => count(aramis_get_packages())],
+                  'show_b2b'          => ['label' => 'بخش کاتالوگ سازمانی (B2B)', 'count' => '',                 'section' => '',             'total' => 0],
+                  'show_areas'        => ['label' => 'بخش مناطق تحت پوشش',      'count' => 'count_areas',        'section' => 'areas',        'total' => aramis_published_areas_count()],
+                  'show_videos'       => ['label' => 'بخش ویدئوهای آپارات',     'count' => 'count_videos',       'section' => 'videos',       'total' => count(aramis_get_videos())],
+                  'show_testimonials' => ['label' => 'بخش نظرات مراجعین',       'count' => 'count_testimonials', 'section' => 'testimonials', 'total' => count(aramis_parse_pairs('testimonials_list'))],
+                  'show_faq'          => ['label' => 'بخش سوالات متداول',       'count' => 'count_faq',          'section' => 'faq',          'total' => count(aramis_parse_pairs('faq_list'))],
+                  'show_blog'         => ['label' => 'بخش مقالات و مجله سلامت', 'count' => 'count_articles',     'section' => 'articles',     'total' => aramis_published_articles_count()],
+              ];
+              foreach ($section_rows as $toggle_key => $row) :
+                  $count_key = $row['count'];
+                  $limit_now = $count_key ? (int) ($opt[$count_key] ?? 0) : 0;
+                  ?>
+                <div class="aramis-field-row aramis-section-row">
                   <label class="aramis-toggle-card">
-                    <span><?php echo esc_html($lbl); ?></span>
-                    <input type="checkbox" name="aramis_theme_options[<?php echo esc_attr($k); ?>]" value="1" <?php checked(1, (int) $opt[$k]); ?> />
+                    <span><?php echo esc_html($row['label']); ?></span>
+                    <input type="checkbox" name="aramis_theme_options[<?php echo esc_attr($toggle_key); ?>]" value="1" <?php checked(1, (int) ($opt[$toggle_key] ?? 0)); ?> />
                   </label>
-                <?php endforeach; ?>
-              </div>
+                  <div class="aramis-count-field">
+                    <?php if ($count_key) : ?>
+                      <label>تعداد در صفحه اصلی</label>
+                      <input type="number" min="0" max="60" name="aramis_theme_options[<?php echo esc_attr($count_key); ?>]" value="<?php echo esc_attr((string) $limit_now); ?>" />
+                    <?php else : ?>
+                      <label>تعداد ثابت (بخش معرفی)</label>
+                      <input type="text" value="—" disabled />
+                    <?php endif; ?>
+                  </div>
+                  <div style="font-size:11.5px;color:#52667a;line-height:1.8;">
+                    <?php if (!empty($row['section'])) : ?>
+                      مجموع موارد: <strong><?php echo esc_html(aramis_fa_num($row['total'])); ?></strong><br />
+                      <a class="button button-small" href="<?php echo esc_url(aramis_section_url($row['section'])); ?>" target="_blank" rel="noopener">پیش‌نمایش صفحه کامل</a>
+                    <?php else : ?>
+                      کارت معرفی B2B بدون فهرست است.
+                    <?php endif; ?>
+                  </div>
+                </div>
+              <?php endforeach; ?>
+              <p style="font-size:12px;color:#52667a;margin:10px 0 0;line-height:1.9;">
+                آدرس صفحات کامل: <code dir="ltr"><?php echo esc_html(home_url('/?aramis_section=services')); ?></code>
+                (<code>services</code>، <code>packages</code>، <code>areas</code>، <code>videos</code>، <code>testimonials</code>، <code>faq</code>، <code>articles</code>).
+                اگر در وردپرس صفحه‌ای به‌عنوان «صفحه نوشته‌ها» تعیین شده باشد، دکمهٔ «مشاهده همه مقالات» به همان آدرس می‌رود.
+              </p>
             </div>
 
             <div class="aramis-panel" id="panel-form-map">

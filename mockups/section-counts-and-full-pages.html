@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>آرامیس — تعداد نمایش بخش‌ها و صفحهٔ کامل هر بخش</title>
+<style>
+  :root{--primary:#0b6e75;--primary-dark:#074e53;--primary-light:#e6f4f4;--accent:#14919b;--text:#102a43;--muted:#52667a;--border:#e2ecee;--soft:#f2fafa}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--soft);color:var(--text);font-family:"Vazirmatn",Tahoma,sans-serif;padding:24px 16px 60px}
+  .wrap{max-width:1080px;margin:0 auto}
+  h1{font-size:1.15rem;color:var(--primary-dark);margin:0 0 6px}
+  .lead{color:var(--muted);font-size:.9rem;line-height:1.95;margin:0 0 22px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:20px}
+  .panel{background:#fff;border:1px solid var(--border);border-radius:16px;padding:18px;box-shadow:0 10px 26px rgba(7,78,83,.06)}
+  .panel h2{font-size:.95rem;color:var(--primary-dark);margin:0 0 14px}
+  .row{display:grid;grid-template-columns:minmax(0,1fr) 110px 150px;gap:10px;align-items:center;border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin-bottom:8px;background:#fff}
+  .row.hi{background:#f2fafa;border-color:#cce6e8}
+  .sw{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.78rem;font-weight:700}
+  .knob{width:34px;height:18px;border-radius:999px;background:var(--primary);position:relative;flex:0 0 auto}
+  .knob::after{content:"";position:absolute;top:2px;inset-inline-end:2px;width:14px;height:14px;border-radius:50%;background:#fff}
+  .knob.off{background:#cbd5e1}
+  .knob.off::after{inset-inline-end:18px}
+  .num{font-size:.7rem;color:var(--muted);margin-bottom:2px;display:block}
+  .num input{width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:6px 8px;font-family:inherit;font-size:.8rem;text-align:center}
+  .meta{font-size:.68rem;color:var(--muted);line-height:1.7}
+  .meta a{display:inline-block;margin-top:4px;background:#f4f8fa;border:1px solid var(--border);border-radius:7px;padding:3px 7px;color:var(--primary-dark);text-decoration:none;font-size:.68rem;font-weight:700}
+  .note{font-size:.72rem;color:var(--muted);line-height:1.9;margin:10px 0 0}
+  .btn{display:inline-block;border:1px solid var(--primary);border-radius:10px;padding:8px 14px;font-size:.8rem;font-weight:800;color:var(--primary);background:#fff;text-decoration:none}
+  .btn.solid{background:var(--primary);color:#fff;border-color:var(--primary)}
+  .sec-head{text-align:center;margin:6px 0 14px}
+  .sec-head .eyebrow{font-size:.72rem;color:var(--accent);font-weight:800}
+  .sec-head h3{margin:4px 0 6px;font-size:1rem;color:var(--primary-dark)}
+  .cards{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .card{border:1px solid var(--border);border-radius:10px;padding:9px 10px;font-size:.78rem;font-weight:700;background:#fff}
+  .card small{display:block;font-weight:600;color:var(--muted);font-size:.68rem;margin-top:4px}
+  .center{text-align:center;margin-top:12px}
+  .crumb{font-size:.72rem;color:var(--muted);margin-bottom:10px}
+  .crumb a{color:var(--primary);text-decoration:none;font-weight:700}
+  .pager{display:flex;gap:6px;justify-content:center;margin-top:14px;font-size:.75rem;font-weight:800}
+  .pager span{min-width:30px;text-align:center;padding:5px 8px;border:1px solid var(--border);border-radius:8px;background:#fff;color:var(--primary-dark)}
+  .pager .cur{background:var(--primary);color:#fff;border-color:var(--primary)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>تعداد نمایش هر بخش + صفحهٔ کامل هر بخش <span style="font-size:.7rem;background:var(--primary-light);color:var(--primary-dark);border-radius:999px;padding:2px 9px;">نسخه ۳.۴.۰</span></h1>
+  <p class="lead">در تنظیمات برای هر بخش یک عدد تعیین می‌کنید (۰ = همه). هر بخش صفحهٔ کامل مستقل دارد و اگر تعدادی پنهان بماند، دکمهٔ «مشاهده همه …» خودکار زیر همان بخش در صفحه اصلی ظاهر می‌شود.</p>
+
+  <div class="grid">
+    <div class="panel">
+      <h2>تنظیمات ← تب «نمایش بخش‌ها»</h2>
+
+      <div class="row hi">
+        <div class="sw"><span>بخش خدمات تخصصی</span><span class="knob"></span></div>
+        <div><span class="num">تعداد در صفحه اصلی</span><input type="number" value="6" /></div>
+        <div class="meta">مجموع موارد: <b>۱۰</b><br /><a href="#">پیش‌نمایش صفحه کامل</a></div>
+      </div>
+
+      <div class="row">
+        <div class="sw"><span>بخش بسته‌های خدمات</span><span class="knob"></span></div>
+        <div><span class="num">تعداد در صفحه اصلی</span><input type="number" value="3" /></div>
+        <div class="meta">مجموع موارد: <b>۳</b><br /><a href="#">پیش‌نمایش صفحه کامل</a></div>
+      </div>
+
+      <div class="row">
+        <div class="sw"><span>بخش مناطق تحت پوشش</span><span class="knob"></span></div>
+        <div><span class="num">تعداد در صفحه اصلی</span><input type="number" value="6" /></div>
+        <div class="meta">مجموع موارد: <b>۶</b><br /><a href="#">پیش‌نمایش صفحه کامل</a></div>
+      </div>
+
+      <div class="row">
+        <div class="sw"><span>بخش ویدئوهای آپارات</span><span class="knob"></span></div>
+        <div><span class="num">تعداد در صفحه اصلی</span><input type="number" value="2" /></div>
+        <div class="meta">مجموع موارد: <b>۴</b><br /><a href="#">پیش‌نمایش صفحه کامل</a></div>
+      </div>
+
+      <div class="row">
+        <div class="sw"><span>بخش نظرات مراجعین</span><span class="knob off"></span></div>
+        <div><span class="num">تعداد در صفحه اصلی</span><input type="number" value="0" /></div>
+        <div class="meta">مجموع موارد: <b>۳</b><br /><a href="#">پیش‌نمایش صفحه کامل</a></div>
+      </div>
+
+      <div class="row">
+        <div class="sw"><span>بخش سوالات متداول</span><span class="knob"></span></div>
+        <div><span class="num">تعداد در صفحه اصلی</span><input type="number" value="2" /></div>
+        <div class="meta">مجموع موارد: <b>۴</b><br /><a href="#">پیش‌نمایش صفحه کامل</a></div>
+      </div>
+
+      <div class="row hi">
+        <div class="sw"><span>بخش مقالات و مجله سلامت</span><span class="knob"></span></div>
+        <div><span class="num">تعداد در صفحه اصلی</span><input type="number" value="3" /></div>
+        <div class="meta">مجموع موارد: <b>۲۴</b><br /><a href="#">پیش‌نمایش صفحه کامل</a></div>
+      </div>
+
+      <p class="note">عدد ۰ = نمایش همه. حداکثر ۶۰. آدرس صفحات کامل: <code dir="ltr">/?aramis_section=services</code> و …</p>
+    </div>
+
+    <div class="panel">
+      <h2>صفحه اصلی — بخش خدمات با ۶ مورد از ۱۰</h2>
+      <div class="sec-head">
+        <span class="eyebrow">خدمات تخصصی</span>
+        <h3>خدمات پزشکی و پرستاری در منزل</h3>
+      </div>
+      <div class="cards">
+        <div class="card">ICU در منزل<small>مشاهده و ثبت درخواست</small></div>
+        <div class="card">مراقبت از سالمند<small>مشاهده و ثبت درخواست</small></div>
+        <div class="card">ویزیت پزشک در منزل<small>مشاهده و ثبت درخواست</small></div>
+        <div class="card">تزریقات و سرم‌تراپی<small>مشاهده و ثبت درخواست</small></div>
+        <div class="card">فیزیوتراپی در منزل<small>مشاهده و ثبت درخواست</small></div>
+        <div class="card">نمونه‌گیری آزمایش<small>مشاهده و ثبت درخواست</small></div>
+      </div>
+      <div class="center"><a class="btn" href="#">مشاهده همه خدمات</a></div>
+      <p class="note" style="text-align:center">چون ۴ مورد پنهان مانده، دکمهٔ «مشاهده همه» خودکار ظاهر شده است.</p>
+
+      <hr style="border:0;border-top:1px dashed var(--border);margin:18px 0" />
+
+      <h2>صفحهٔ کامل: «همه خدمات تخصصی»</h2>
+      <div class="crumb"><a href="#">صفحه اصلی</a> › <span>خدمات تخصصی</span></div>
+      <div class="sec-head" style="text-align:right;margin:0 0 10px">
+        <span class="eyebrow">خدمات تخصصی</span>
+        <h3 style="margin:4px 0 0">همهٔ خدمات پزشکی و پرستاری در منزل</h3>
+      </div>
+      <div class="cards">
+        <div class="card">۰۱ · ICU در منزل<small>ثبت درخواست</small></div>
+        <div class="card">۰۲ · مراقبت از سالمند<small>ثبت درخواست</small></div>
+        <div class="card">۰۳ · ویزیت پزشک<small>ثبت درخواست</small></div>
+        <div class="card">۰۴ · تزریقات<small>ثبت درخواست</small></div>
+        <div class="card">۰۵ · فیزیوتراپی<small>ثبت درخواست</small></div>
+        <div class="card">۰۶ · آزمایش در منزل<small>ثبت درخواست</small></div>
+        <div class="card">۰۷ · سونوگرافی<small>ثبت درخواست</small></div>
+        <div class="card">۰۸ · مشاوره تغذیه<small>ثبت درخواست</small></div>
+        <div class="card">۰۹ · طب تسکینی<small>ثبت درخواست</small></div>
+        <div class="card">۱۰ · مشاوره خواب<small>ثبت درخواست</small></div>
+      </div>
+      <div class="center" style="margin-top:14px"><a class="btn solid" href="#">ثبت درخواست خدمات در منزل</a></div>
+      <p class="note" style="text-align:center">صفحه‌بندی (۱۲ مقاله در هر صفحه) در بخش مقالات فعال است.</p>
+      <div class="pager"><span>→ قبل</span><span>۱</span><span class="cur">۲</span><span>۳</span><span>بعد ←</span></div>
+    </div>
+  </div>
+</div>
+</body>
+</html>
