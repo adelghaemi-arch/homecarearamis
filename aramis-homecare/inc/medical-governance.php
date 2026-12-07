@@ -292,6 +292,7 @@ add_action('template_redirect', function () {
                     update_post_meta($pid, '_aramis_med_reviewed_at', current_time('c'));
                     update_post_meta($pid, '_aramis_med_license_holder', $director_name);
                     delete_post_meta($pid, '_aramis_med_reject_note');
+                    delete_post_meta($pid, '_aramis_med_ai_review_note');
                     $flash_msg = '✅ مطلب با تایید علمی ' . esc_html($deputy_name) . ' منتشر شد و سابقه تایید به‌صورت دائمی ثبت گردید.';
                 } elseif ($action === 'reject_return') {
                     wp_update_post(['ID' => $pid, 'post_status' => 'draft']);
@@ -502,6 +503,9 @@ add_action('template_redirect', function () {
 
               <?php if ($prev_note) : ?>
                 <div class="reject-box"><strong>توضیح اصلاحیه قبلی معاونت درمان:</strong> <?php echo esc_html($prev_note); ?></div>
+              <?php endif; ?>
+              <?php $ai_review_note = get_post_meta($current_post->ID, '_aramis_med_ai_review_note', true); if ($ai_review_note) : ?>
+                <div class="reject-box"><strong>یادداشت بازبینی:</strong> <?php echo esc_html($ai_review_note); ?></div>
               <?php endif; ?>
 
               <div id="aramisMedReaderBody" class="preview-body">

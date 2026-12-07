@@ -629,6 +629,12 @@ add_action('wp_head', function () {
         $post_id = get_the_ID();
         $title   = wp_strip_all_tags(get_the_title($post_id));
         $desc    = wp_trim_words(wp_strip_all_tags(get_the_excerpt($post_id) ?: get_post_field('post_content', $post_id)), 28, '...');
+        if (!defined('WPSEO_VERSION') && !defined('RANK_MATH_VERSION')) {
+            $custom_seo_title = (string) get_post_meta($post_id, '_aramis_seo_title', true);
+            $custom_meta_desc = (string) get_post_meta($post_id, '_aramis_meta_description', true);
+            if ($custom_seo_title !== '') $title = $custom_seo_title;
+            if ($custom_meta_desc !== '') $desc = $custom_meta_desc;
+        }
         $url     = get_permalink($post_id);
         $img     = aramis_get_post_image_url($post_id, 'medium_large');
         $type    = is_singular('post') ? 'article' : 'website';
