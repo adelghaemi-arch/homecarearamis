@@ -205,9 +205,10 @@ add_action('rest_api_init', function () {
         'callback'            => function () {
             return rest_ensure_response([
                 'theme'          => 'aramis-homecare',
-                'version'        => defined('ARAMIS_THEME_VERSION') ? ARAMIS_THEME_VERSION : '3.9.0',
+                'version'        => defined('ARAMIS_THEME_VERSION') ? ARAMIS_THEME_VERSION : '3.10.0',
                 'release_date'   => '2026-11-29',
                 'latest_changes' => [
+                    'افزودن endpoint فقط‌خواندنی /taxonomy/inventory برای دریافت تگ‌ها، دسته‌ها، ارتباط مقاله‌ها و متادیتای SEO آرشیوها؛ بدون متن مقاله یا کلید API.',
                     'افزودن API احرازشده برای فهرست صفحه‌بندی‌شدهٔ همه مقاله‌ها و فراخوانی/ویرایش کامل فیلدهای مقاله با شناسه یا اسلاگ؛ تغییر متن مقاله منتشرشده به بررسی پزشکی ارجاع می‌شود.',
                     'افزودن ورود و خروجی JSON کامل مقاله همراه با ویزارد پیش‌نمایش و انتخاب جداگانه فیلدها در ویرایشگر.',
                     'افزودن فیلدهای مستقیم SEO و GEO به ویرایشگر مقاله و برگه.',
@@ -390,7 +391,124 @@ add_action('rest_api_init', function () {
         },
     ]);
 
-    // 5. GET/PATCH/PUT /content/item/{id-or-slug} — Full article retrieval and selective SEO/GEO update.
+    // 5. GET /taxonomy/inventory — Read-only SEO-safe inventory for taxonomy review/migration.
+    register_rest_route('aramis/v1', '/taxonomy/inventory', [
+        'methods' => 'GET',
+        'permission_callback' => 'aramis_api_permission_check',
+        'callback' => function (WP_REST_Request $request) {
+            $raw_page = $request->get_param('page');
+            $raw_per_page = $request->get_param('per_page');
+            if (($raw_page !== null && !is_scalar($raw_page)) || ($raw_per_page !== null && !is_scalar($raw_per_page))) return new WP_Error('invalid_query', 'page and per_page must be scalar values.', ['status' => 400]);
+            $page = max(1, absint($raw_page ?: 1));
+            $per_page = min(200, max(1, absint($raw_per_page ?: 100)));
+            $term_seo_pattern = '/(seo|meta|canonical|robots|og|title|description|focus|keyword|noindex|schema|aioseo|rank_math|wpseo)/i';
+            $wpseo_taxonomy_meta = get_option('wpseo_taxonomy_meta', []);
+            if (!is_array($wpseo_taxonomy_meta)) $wpseo_taxonomy_meta = [];
+            $terms = [];
+            foreach (['category', 'post_tag'] as $taxonomy) {
+                $taxonomy_terms = get_terms(['taxonomy' => $taxonomy, 'hide_empty' => false]);
+                if (is_wp_error($taxonomy_terms)) continue;
+                foreach ($taxonomy_terms as $term) {
+                    $seo_meta = [];
+                    $term_meta = get_term_meta((int) $term->term_id);
+                    foreach ($term_meta as $meta_key => $values) {
+                        if (!preg_match($term_seo_pattern, (string) $meta_key)) continue;
+                        $seo_meta[(string) $meta_key] = maybe_unserialize($values[0] ?? '');
+                    }
+                    $yoast_meta = $wpseo_taxonomy_meta[$taxonomy][(string) $term->term_id] ?? $wpseo_taxonomy_meta[$taxonomy][(int) $term->term_id] ?? [];
+                    if (is_array($yoast_meta)) foreach ($yoast_meta as $meta_key => $value) if (preg_match($term_seo_pattern, (string) $meta_key)) $seo_meta['yoast_' . sanitize_key((string) $meta_key)] = $value;
+                    $term_url = get_term_link($term);
+                    $terms[] = [
+                        'taxonomy' => $taxonomy,
+                        'id' => (int) $term->term_id,
+                        'name' => (string) $term->name,
+                        'slug' => (string) $term->slug,
+                        'description' => (string) $term->description,
+                        'parent_id' => (int) $term->parent,
+                        'count' => (int) $term->count,
+                        'archive_url' => is_wp_error($term_url) ? '' : (string) $term_url,
+                        'seo_meta' => $seo_meta,
+                    ];
+                }
+            }
+            $known_statuses = ['publish', 'draft', 'pending', 'future', 'private', 'aramis_med_review'];
+            $query = new WP_Query([
+                'post_type' => ['post', 'page'],
+                'post_status' => $known_statuses,
+                'posts_per_page' => $per_page,
+                'paged' => $page,
+                'orderby' => 'modified',
+                'order' => 'DESC',
+                'ignore_sticky_posts' => true,
+                'no_found_rows' => false,
+            ]);
+            $news_ids = array_map('intval', get_posts(['post_type' => 'post', 'post_status' => 'publish', 'posts_per_page' => 50, 'orderby' => 'date', 'order' => 'DESC', 'fields' => 'ids']));
+            $articles = [];
+            foreach ($query->posts as $post) {
+                $categories = wp_get_post_terms($post->ID, 'category', ['fields' => 'ids']);
+                $tags = wp_get_post_terms($post->ID, 'post_tag', ['fields' => 'ids']);
+                if (is_wp_error($categories)) $categories = [];
+                if (is_wp_error($tags)) $tags = [];
+                $seo_title = (string) get_post_meta($post->ID, '_aramis_seo_title', true);
+                if ($seo_title === '') $seo_title = (string) (get_post_meta($post->ID, '_yoast_wpseo_title', true) ?: get_post_meta($post->ID, 'rank_math_title', true));
+                $meta_description = (string) get_post_meta($post->ID, '_aramis_meta_description', true);
+                if ($meta_description === '') $meta_description = (string) (get_post_meta($post->ID, '_yoast_wpseo_metadesc', true) ?: get_post_meta($post->ID, 'rank_math_description', true));
+                $canonical = (string) get_post_meta($post->ID, '_aramis_canonical_url', true);
+                if ($canonical === '') $canonical = (string) (get_post_meta($post->ID, '_yoast_wpseo_canonical', true) ?: get_post_meta($post->ID, 'rank_math_canonical_url', true));
+                $robots = (string) get_post_meta($post->ID, '_aramis_robots_directive', true);
+                if ($robots === '') {
+                    $noindex = get_post_meta($post->ID, '_yoast_wpseo_meta-robots-noindex', true) === '1';
+                    $nofollow = get_post_meta($post->ID, '_yoast_wpseo_meta-robots-nofollow', true) === '1';
+                    $rank_robots = get_post_meta($post->ID, 'rank_math_robots', true);
+                    if (is_array($rank_robots)) { $noindex = in_array('noindex', $rank_robots, true); $nofollow = in_array('nofollow', $rank_robots, true); }
+                    if ($noindex || $nofollow) $robots = ($noindex ? 'noindex' : 'index') . ',' . ($nofollow ? 'nofollow' : 'follow');
+                }
+                $thumbnail_id = (int) get_post_thumbnail_id($post->ID);
+                $articles[] = [
+                    'id' => (int) $post->ID,
+                    'post_type' => (string) $post->post_type,
+                    'status' => (string) $post->post_status,
+                    'title' => (string) $post->post_title,
+                    'slug' => (string) $post->post_name,
+                    'url' => (string) get_permalink($post->ID),
+                    'modified_gmt' => (string) $post->post_modified_gmt,
+                    'categories' => array_values(array_map('intval', $categories)),
+                    'tags' => array_values(array_map('intval', $tags)),
+                    'seo' => [
+                        'seo_title' => $seo_title,
+                        'meta_description' => $meta_description,
+                        'focus_keyword' => (string) (get_post_meta($post->ID, '_aramis_focus_keyword', true) ?: get_post_meta($post->ID, '_yoast_wpseo_focuskw', true) ?: get_post_meta($post->ID, 'rank_math_focus_keyword', true)),
+                        'canonical_url' => $canonical,
+                        'og_title' => (string) (get_post_meta($post->ID, '_aramis_og_title', true) ?: get_post_meta($post->ID, '_yoast_wpseo_opengraph-title', true) ?: get_post_meta($post->ID, 'rank_math_facebook_title', true)),
+                        'og_description' => (string) (get_post_meta($post->ID, '_aramis_og_description', true) ?: get_post_meta($post->ID, '_yoast_wpseo_opengraph-description', true) ?: get_post_meta($post->ID, 'rank_math_facebook_description', true)),
+                        'robots_directive' => $robots,
+                        'geo_primary_service' => (string) get_post_meta($post->ID, '_aramis_geo_primary_service', true),
+                        'geo_target_area' => (string) get_post_meta($post->ID, '_aramis_geo_target_area', true),
+                        'geo_entity_name' => (string) get_post_meta($post->ID, '_aramis_geo_entity_name', true),
+                        'geo_latitude' => (string) get_post_meta($post->ID, '_aramis_geo_latitude', true),
+                        'geo_longitude' => (string) get_post_meta($post->ID, '_aramis_geo_longitude', true),
+                        'featured_image_alt' => $thumbnail_id ? (string) get_post_meta($thumbnail_id, '_wp_attachment_image_alt', true) : '',
+                    ],
+                    'in_news_sitemap' => $post->post_type === 'post' && $post->post_status === 'publish' && in_array((int) $post->ID, $news_ids, true),
+                ];
+            }
+            aramis_api_log_event($request->get_route(), 'GET', '200', 'Exported read-only taxonomy inventory page ' . $page, sanitize_text_field((string) $request->get_header('X-Aramis-Caller')));
+            return rest_ensure_response([
+                'format' => 'aramis-taxonomy-inventory',
+                'version' => 1,
+                'exported_at' => current_time('c'),
+                'terms' => $terms,
+                'articles' => $articles,
+                'article_count' => (int) $query->found_posts,
+                'page' => $page,
+                'per_page' => $per_page,
+                'total_pages' => (int) $query->max_num_pages,
+                'note' => 'Read-only inventory. It contains taxonomy assignments and SEO metadata but never article body content or API credentials.',
+            ]);
+        },
+    ]);
+
+    // 6. GET/PATCH/PUT /content/item/{id-or-slug} — Full article retrieval and selective SEO/GEO update.
     register_rest_route('aramis/v1', '/content/item/(?P<identifier>[^/]+)', [
         [
             'methods' => 'GET',
@@ -433,7 +551,7 @@ add_action('rest_api_init', function () {
         ],
     ]);
 
-    // 6. POST /wp-json/aramis/v1/seo/fix-areas — Remove "ICU هوشمند" across all aramis_area posts
+    // 7. POST /wp-json/aramis/v1/seo/fix-areas — Remove "ICU هوشمند" across all aramis_area posts
     register_rest_route('aramis/v1', '/seo/fix-areas', [
         'methods'             => 'POST',
         'permission_callback' => 'aramis_api_permission_check',

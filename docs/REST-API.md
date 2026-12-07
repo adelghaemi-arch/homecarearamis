@@ -4,6 +4,25 @@
 
 در پیشخوان، API باید فعال باشد و کلید آن تنظیم شده باشد. کلید را فقط در هدر `X-Aramis-Api-Key` بفرستید؛ آن را در URL یا query string قرار ندهید. درخواست‌ها/رویدادها در گزارش ممیزی API ثبت می‌شوند.
 
+## موجودی فقط‌خواندنی تگ‌ها/دسته‌ها برای بازبینی
+
+```http
+GET /wp-json/aramis/v1/taxonomy/inventory?page=1&per_page=100
+X-Aramis-Api-Key: <API_KEY>
+```
+
+این endpoint همهٔ category/tag termها را با `id`, `name`, `slug`, `description`, `parent_id`, `count`, نشانی آرشیو و متادیتای SEO آرشیوها برمی‌گرداند. در بخش `articles` (صفحه‌بندی‌شده) برای هر مقاله/برگه، ID، عنوان، نامک، وضعیت، نشانی، term IDهای دسته/تگ و فیلدهای SEO ثبت شده است. **متن مقاله، کلید API و هیچ تغییری در سایت** در این فراخوانی نیست. فهرست termها در هر صفحه تکرار می‌شود تا هر فایل صفحه مستقل بماند.
+
+برای گرفتن صفحه‌های بعدی فقط `page=2`, `page=3` و… را قرار دهید تا به `total_pages` برسید. نمونهٔ ذخیرهٔ صفحهٔ اول در ترمینال خودتان:
+
+```sh
+export ARAMIS_SITE='https://your-site.example'
+export ARAMIS_API_KEY='کلید را فقط در ترمینال محلی وارد کنید'
+curl -fsS -H "X-Aramis-Api-Key: $ARAMIS_API_KEY" "$ARAMIS_SITE/wp-json/aramis/v1/taxonomy/inventory?page=1&per_page=100" -o taxonomy-inventory-1.json
+```
+
+اگر `total_pages` بیشتر از ۱ است، همین درخواست را با شمارهٔ صفحهٔ بعد تکرار کنید. فایل‌های JSON را می‌توان به‌صورت محلی ذخیره کرد؛ کلید API را در گفتگو یا URL نفرستید.
+
 ## فهرست مقاله‌ها
 
 ```http
