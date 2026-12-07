@@ -196,8 +196,12 @@ get_header();
             <article class="service-card" style="display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;">
               <div>
                 <?php if ($aramis_img) : ?>
-                  <a href="<?php the_permalink(); ?>" style="display:block;margin:-22px -22px 14px -22px;overflow:hidden;">
-                    <img src="<?php echo esc_url($aramis_img); ?>" alt="<?php echo esc_attr(get_the_title()); ?>" loading="lazy" style="width:100%;height:175px;object-fit:cover;display:block;" />
+                  <a class="article-card-media" href="<?php the_permalink(); ?>">
+                    <img src="<?php echo esc_url($aramis_img); ?>" alt="<?php echo esc_attr(get_the_title()); ?>" loading="lazy" />
+                  </a>
+                <?php else : ?>
+                  <a class="article-card-media is-placeholder" href="<?php the_permalink(); ?>" aria-label="<?php echo esc_attr(get_the_title()); ?>">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
                   </a>
                 <?php endif; ?>
                 <span class="service-num" style="width:auto;padding:4px 10px;font-size:0.74rem;"><?php echo esc_html($aramis_cat); ?></span>
