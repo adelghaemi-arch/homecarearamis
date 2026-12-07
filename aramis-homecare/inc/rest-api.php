@@ -205,9 +205,10 @@ add_action('rest_api_init', function () {
         'callback'            => function () {
             return rest_ensure_response([
                 'theme'          => 'aramis-homecare',
-                'version'        => defined('ARAMIS_THEME_VERSION') ? ARAMIS_THEME_VERSION : '3.11.0',
+                'version'        => defined('ARAMIS_THEME_VERSION') ? ARAMIS_THEME_VERSION : '3.11.1',
                 'release_date'   => '2026-11-29',
                 'latest_changes' => [
+                    'رفع خطای Fatal هنگام شکست اعتبارسنجی بازسازی taxonomy؛ خطای پیش‌شرط اکنون در پیشخوان نمایش داده می‌شود و شامل نوع محتوا/شناسهٔ ناسازگار است.',
                     'افزودن ابزار پیش‌نمایش و بازسازی یک‌بارهٔ taxonomy در پیشخوان ابزارها، با اعتبارسنجی موجودی، snapshot خودکار و امکان بازگردانی.',
                     'افزودن endpoint فقط‌خواندنی /taxonomy/inventory برای دریافت تگ‌ها، دسته‌ها، ارتباط مقاله‌ها و متادیتای SEO آرشیوها؛ بدون متن مقاله یا کلید API.',
                     'افزودن API احرازشده برای فهرست صفحه‌بندی‌شدهٔ همه مقاله‌ها و فراخوانی/ویرایش کامل فیلدهای مقاله با شناسه یا اسلاگ؛ تغییر متن مقاله منتشرشده به بررسی پزشکی ارجاع می‌شود.',

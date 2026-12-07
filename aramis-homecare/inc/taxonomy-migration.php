@@ -64,7 +64,7 @@ function aramis_taxonomy_migration_snapshot_statuses(): array {
     return ['publish', 'future', 'draft', 'pending', 'private', 'aramis_med_review', 'trash', 'auto-draft'];
 }
 
-function aramis_taxonomy_migration_snapshot(): array {
+function aramis_taxonomy_migration_snapshot() {
     $snapshot = [
         'format' => 'aramis-taxonomy-backup',
         'version' => 1,
@@ -119,7 +119,7 @@ function aramis_taxonomy_migration_snapshot(): array {
     return $snapshot;
 }
 
-function aramis_taxonomy_migration_validate(): array {
+function aramis_taxonomy_migration_validate() {
     $plan = aramis_taxonomy_migration_plan();
     $expected_ids = array_map('intval', array_keys($plan['posts']));
     sort($expected_ids);
@@ -158,7 +158,7 @@ function aramis_taxonomy_migration_validate(): array {
             foreach ($object_ids as $object_id) {
                 $type = get_post_type((int) $object_id);
                 if ($type && !in_array($type, ['post', 'page'], true)) {
-                    return new WP_Error('unsupported_object_type', 'این taxonomy روی نوع محتوای دیگری هم استفاده شده است (' . esc_html($type) . ')؛ برای جلوگیری از آسیب، مهاجرت لغو شد.');
+                    return new WP_Error('unsupported_object_type', 'این taxonomy (' . $taxonomy . ') روی محتوای ' . sanitize_key($type) . ' با شناسهٔ ' . (int) $object_id . ' و term شناسهٔ ' . (int) $term_id . ' استفاده شده است؛ برای جلوگیری از آسیب، مهاجرت لغو شد.');
                 }
             }
         }
@@ -430,6 +430,7 @@ function aramis_render_taxonomy_migration_page() {
     $plan = aramis_taxonomy_migration_plan();
     $applied = get_option('aramis_taxonomy_migration_applied');
     $snapshot = get_option('aramis_taxonomy_migration_snapshot');
+    $preflight = (!$applied && !$snapshot) ? aramis_taxonomy_migration_validate() : null;
     $notice = sanitize_text_field(wp_unslash($_GET['aramis_taxonomy_notice'] ?? ''));
     $error = sanitize_text_field(wp_unslash($_GET['aramis_taxonomy_error'] ?? ''));
     echo '<div class="wrap"><h1>بازسازی دسته‌ها و تگ‌های آرامیس</h1>';
@@ -465,6 +466,9 @@ function aramis_render_taxonomy_migration_page() {
         echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '" onsubmit="return confirm(\'taxonomy با نسخهٔ پشتیبان جایگزین می‌شود. ادامه می‌دهید؟\');">';
         wp_nonce_field('aramis_taxonomy_restore');
         echo '<input type="hidden" name="action" value="aramis_taxonomy_restore"><label>برای بازگردانی عبارت RESTORE را وارد کنید: <input type="text" name="confirmation" required></label> <button class="button button-secondary">بازگردانی نسخهٔ پشتیبان</button></form>';
+    } elseif (is_wp_error($preflight)) {
+        echo '<div class="notice notice-error"><p>اعتبارسنجی متوقف شد؛ هیچ تغییری اعمال نشده است. جزئیات: ' . esc_html($preflight->get_error_message()) . '</p></div>';
+        echo '<p>این ابزار فعلاً غیرفعال است تا تخصیص taxonomy روی نوع محتوای مشخص‌شده بررسی شود. همین پیام را برای پشتیبانی ارسال کنید.</p>';
     } else {
         echo '<div class="notice notice-warning"><p>قبل از اعمال، نسخهٔ پشتیبان تنظیمات/محتوای سایت را هم از مسیر پشتیبان‌گیری وردپرس نگه دارید. اگر موجودی پس از ایجاد/حذف نوشته‌ها گرفته شده، این مهاجرت به‌صورت ایمن متوقف می‌شود.</p></div>';
         echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '" onsubmit="return confirm(\'تمام termهای خارج از برنامه حذف می‌شوند. از نسخهٔ پشتیبان اطمینان دارید؟\');">';
