@@ -50,6 +50,148 @@ function aramis_api_permission_check(WP_REST_Request $request) {
     return true;
 }
 
+function aramis_api_resolve_article(string $identifier, string $requested_type = 'post', string $identifier_type = 'auto') {
+    $allowed_types = ['post', 'page'];
+    if (!in_array($requested_type, array_merge($allowed_types, ['any']), true)) {
+        return new WP_Error('invalid_post_type', 'post_type must be post, page, or any.', ['status' => 400]);
+    }
+    if (!in_array($identifier_type, ['auto', 'id', 'slug'], true)) return new WP_Error('invalid_identifier_type', 'key_type must be id, slug, or auto.', ['status' => 400]);
+    if ($identifier_type === 'id' && !ctype_digit($identifier)) return new WP_Error('invalid_identifier', 'A numeric post ID is required when key_type is id.', ['status' => 400]);
+    if ($identifier_type === 'id' || ($identifier_type === 'auto' && ctype_digit($identifier))) {
+        $post = get_post((int) $identifier);
+        if (!$post || (!in_array($post->post_type, $allowed_types, true)) || ($requested_type !== 'any' && $post->post_type !== $requested_type)) {
+            return new WP_Error('article_not_found', 'Article not found.', ['status' => 404]);
+        }
+        return $post;
+    }
+    $slug = sanitize_title(rawurldecode($identifier));
+    if ($slug === '') return new WP_Error('invalid_identifier', 'A numeric post ID or non-empty slug is required.', ['status' => 400]);
+    $types = $requested_type === 'any' ? $allowed_types : [$requested_type];
+    $posts = get_posts([
+        'name' => $slug,
+        'post_type' => $types,
+        'post_status' => ['publish', 'draft', 'pending', 'future', 'private', 'aramis_med_review'],
+        'posts_per_page' => 3,
+        'orderby' => 'ID',
+        'order' => 'ASC',
+    ]);
+    if (!$posts) return new WP_Error('article_not_found', 'Article not found for the supplied slug.', ['status' => 404]);
+    if (count($posts) > 1) return new WP_Error('ambiguous_slug', 'This slug matches more than one post type; request by numeric ID or specify post_type.', ['status' => 409]);
+    return $posts[0];
+}
+
+function aramis_api_article_response(WP_Post $post): array {
+    $payload = function_exists('aramis_article_transfer_fields') ? aramis_article_transfer_fields((int) $post->ID) : [];
+    return [
+        'id' => (int) $post->ID,
+        'post_type' => (string) $post->post_type,
+        'status' => (string) $post->post_status,
+        'modified_gmt' => (string) $post->post_modified_gmt,
+        'url' => (string) get_permalink($post->ID),
+        'format' => 'aramis-article',
+        'version' => 1,
+        'fields' => $payload['fields'] ?? [],
+    ];
+}
+
+function aramis_api_update_article(WP_REST_Request $request, WP_Post $post) {
+    $body = $request->get_json_params();
+    if (!is_array($body)) $body = $request->get_params();
+    if (is_array($body) && isset($body['fields'])) $fields = $body['fields'];
+    else {
+        $fields = $body;
+        if (is_array($fields)) foreach (['format', 'version', 'post_type', 'post_id', 'exported_at', 'id', 'identifier', 'key_type', 'status', 'modified_gmt', 'url', 'page', 'per_page'] as $envelope_key) unset($fields[$envelope_key]);
+    }
+    if (!is_array($fields)) return new WP_Error('invalid_fields', 'Request body must contain an object named fields.', ['status' => 400]);
+    $allowed = ['title', 'slug', 'excerpt', 'content', 'seo_title', 'meta_description', 'focus_keyword', 'canonical_url', 'robots_directive', 'og_title', 'og_description', 'geo_primary_service', 'geo_target_area', 'geo_entity_name', 'geo_latitude', 'geo_longitude', 'tags', 'categories', 'featured_image'];
+    $unknown = array_diff(array_keys($fields), $allowed);
+    if ($unknown) return new WP_Error('unknown_fields', 'Unsupported article field(s): ' . implode(', ', array_map('sanitize_key', $unknown)), ['status' => 400]);
+    if (!$fields) return new WP_Error('empty_update', 'At least one article field is required.', ['status' => 400]);
+    if (strtoupper($request->get_method()) === 'PUT') {
+        $missing = array_diff($allowed, array_keys($fields));
+        if ($missing) return new WP_Error('incomplete_replacement', 'PUT requires every article field; use PATCH for partial updates. Missing: ' . implode(', ', $missing), ['status' => 400]);
+    }
+    foreach (['title', 'slug', 'excerpt', 'content', 'seo_title', 'meta_description', 'focus_keyword', 'canonical_url', 'robots_directive', 'og_title', 'og_description', 'geo_primary_service', 'geo_target_area', 'geo_entity_name', 'geo_latitude', 'geo_longitude'] as $key) {
+        if (array_key_exists($key, $fields) && !is_string($fields[$key])) return new WP_Error('invalid_field_type', $key . ' must be a string.', ['status' => 400]);
+    }
+    foreach (['tags', 'categories'] as $key) {
+        if (array_key_exists($key, $fields)) {
+            if (!is_array($fields[$key]) || count($fields[$key]) > 100) return new WP_Error('invalid_taxonomy', $key . ' must be an array of at most 100 names.', ['status' => 400]);
+            foreach ($fields[$key] as $name) if (!is_string($name) || strlen($name) > 200) return new WP_Error('invalid_taxonomy', $key . ' contains an invalid term name.', ['status' => 400]);
+        }
+    }
+    if (array_key_exists('robots_directive', $fields) && !in_array($fields['robots_directive'], ['', 'index,follow', 'noindex,follow', 'index,nofollow', 'noindex,nofollow'], true)) return new WP_Error('invalid_robots', 'robots_directive is not supported.', ['status' => 400]);
+    if (array_key_exists('canonical_url', $fields) && $fields['canonical_url'] !== '' && (!filter_var($fields['canonical_url'], FILTER_VALIDATE_URL) || !preg_match('#^https://#i', $fields['canonical_url']))) return new WP_Error('invalid_canonical', 'canonical_url must be empty or a valid HTTPS URL.', ['status' => 400]);
+    if (array_key_exists('slug', $fields) && ($fields['slug'] === '' || sanitize_title($fields['slug']) !== $fields['slug'] || !preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $fields['slug']))) return new WP_Error('invalid_slug', 'slug must use lowercase English letters, numbers, and hyphens.', ['status' => 400]);
+    if (array_key_exists('featured_image', $fields) && !is_null($fields['featured_image']) && (!is_array($fields['featured_image']) || !isset($fields['featured_image']['id'], $fields['featured_image']['url'], $fields['featured_image']['alt']) || !is_numeric($fields['featured_image']['id']) || !is_string($fields['featured_image']['url']) || !is_string($fields['featured_image']['alt']))) return new WP_Error('invalid_featured_image', 'featured_image must be null or an object with id, url, and alt.', ['status' => 400]);
+
+    $current = aramis_api_article_response($post)['fields'];
+    $latitude = array_key_exists('geo_latitude', $fields) ? ($fields['geo_latitude'] === '' ? null : (is_numeric($fields['geo_latitude']) ? (float) $fields['geo_latitude'] : null)) : (($current['geo_latitude'] ?? '') === '' ? null : (float) $current['geo_latitude']);
+    $longitude = array_key_exists('geo_longitude', $fields) ? ($fields['geo_longitude'] === '' ? null : (is_numeric($fields['geo_longitude']) ? (float) $fields['geo_longitude'] : null)) : (($current['geo_longitude'] ?? '') === '' ? null : (float) $current['geo_longitude']);
+    if ((array_key_exists('geo_latitude', $fields) && $fields['geo_latitude'] !== '' && $latitude === null) || (array_key_exists('geo_longitude', $fields) && $fields['geo_longitude'] !== '' && $longitude === null) || (($latitude !== null || $longitude !== null) && ($latitude === null || $longitude === null || $latitude < -90 || $latitude > 90 || $longitude < -180 || $longitude > 180))) return new WP_Error('invalid_geo_coordinates', 'Latitude and longitude must both be supplied and within valid ranges.', ['status' => 400]);
+    if (array_key_exists('categories', $fields)) {
+        foreach (array_values(array_unique(array_map('sanitize_text_field', $fields['categories']))) as $name) {
+            $term = get_term_by('name', $name, 'category');
+            if (!$term || is_wp_error($term)) return new WP_Error('category_not_found', 'Category does not exist: ' . $name, ['status' => 400]);
+        }
+    }
+    $resolved_image_id = null;
+    if (array_key_exists('featured_image', $fields) && is_array($fields['featured_image'])) {
+        $image_url = esc_url_raw($fields['featured_image']['url']);
+        $candidate_id = absint($fields['featured_image']['id']);
+        if ($image_url && $candidate_id && get_post_type($candidate_id) === 'attachment' && (string) wp_get_attachment_url($candidate_id) === $image_url) $resolved_image_id = $candidate_id;
+        else {
+            $site_host = strtolower((string) wp_parse_url(home_url('/'), PHP_URL_HOST));
+            if (!$image_url || strtolower((string) wp_parse_url($image_url, PHP_URL_HOST)) !== $site_host) return new WP_Error('external_featured_image', 'External images are not fetched by the API; upload the image to this site first.', ['status' => 400]);
+            $resolved_image_id = (int) attachment_url_to_postid($image_url);
+        }
+        if (!$resolved_image_id || get_post_type($resolved_image_id) !== 'attachment') return new WP_Error('featured_image_not_found', 'The featured image is not present in this site media library.', ['status' => 400]);
+    }
+
+    $update = ['ID' => (int) $post->ID];
+    if (array_key_exists('title', $fields)) $update['post_title'] = sanitize_text_field($fields['title']);
+    if (array_key_exists('slug', $fields)) $update['post_name'] = sanitize_title($fields['slug']);
+    if (array_key_exists('excerpt', $fields)) $update['post_excerpt'] = sanitize_textarea_field($fields['excerpt']);
+    if (array_key_exists('content', $fields)) $update['post_content'] = wp_kses_post($fields['content']);
+    $content_changed = isset($update['post_content']) && (string) $update['post_content'] !== (string) $post->post_content;
+    $requires_review = $content_changed && $post->post_status === 'publish';
+    if ($requires_review) $update['post_status'] = 'aramis_med_review';
+    $update['post_modified'] = current_time('mysql');
+    $update['post_modified_gmt'] = current_time('mysql', true);
+    $result = wp_update_post(wp_slash($update), true);
+    if (is_wp_error($result)) return $result;
+
+    $text_fields = ['seo_title', 'meta_description', 'focus_keyword', 'canonical_url', 'robots_directive', 'og_title', 'og_description', 'geo_primary_service', 'geo_target_area', 'geo_entity_name', 'geo_latitude', 'geo_longitude'];
+    foreach (array_intersect(array_keys($fields), $text_fields) as $key) {
+        $value = $fields[$key];
+        if (in_array($key, ['seo_title', 'focus_keyword', 'og_title', 'geo_primary_service', 'geo_target_area', 'geo_entity_name'], true)) $value = sanitize_text_field($value);
+        elseif (in_array($key, ['meta_description', 'og_description'], true)) $value = sanitize_textarea_field($value);
+        elseif ($key === 'canonical_url') $value = $value === '' ? '' : esc_url_raw($value);
+        elseif (in_array($key, ['geo_latitude', 'geo_longitude'], true)) $value = $value === '' ? '' : (string) (float) $value;
+        $meta_key = '_aramis_' . $key;
+        if ($value === '') delete_post_meta($post->ID, $meta_key); else update_post_meta($post->ID, $meta_key, $value);
+    }
+    $plugin_pairs = ['seo_title' => ['_yoast_wpseo_title', 'rank_math_title'], 'meta_description' => ['_yoast_wpseo_metadesc', 'rank_math_description'], 'focus_keyword' => ['_yoast_wpseo_focuskw', 'rank_math_focus_keyword'], 'canonical_url' => ['_yoast_wpseo_canonical', 'rank_math_canonical_url'], 'og_title' => ['_yoast_wpseo_opengraph-title', 'rank_math_facebook_title'], 'og_description' => ['_yoast_wpseo_opengraph-description', 'rank_math_facebook_description']];
+    foreach ($plugin_pairs as $key => $pair) if (array_key_exists($key, $fields)) foreach ([defined('WPSEO_VERSION') ? $pair[0] : '', defined('RANK_MATH_VERSION') ? $pair[1] : ''] as $meta_key) if ($meta_key) { $value = (string) get_post_meta($post->ID, '_aramis_' . $key, true); if ($value === '') delete_post_meta($post->ID, $meta_key); else update_post_meta($post->ID, $meta_key, $value); }
+    if (array_key_exists('robots_directive', $fields)) {
+        $robots = $fields['robots_directive'];
+        if (defined('WPSEO_VERSION')) { if ($robots === '') { delete_post_meta($post->ID, '_yoast_wpseo_meta-robots-noindex'); delete_post_meta($post->ID, '_yoast_wpseo_meta-robots-nofollow'); } else { update_post_meta($post->ID, '_yoast_wpseo_meta-robots-noindex', strpos($robots, 'noindex') === 0 ? '1' : '0'); update_post_meta($post->ID, '_yoast_wpseo_meta-robots-nofollow', strpos($robots, 'nofollow') !== false ? '1' : '0'); } }
+        if (defined('RANK_MATH_VERSION')) { $rank_robots = []; if (strpos($robots, 'noindex') === 0) $rank_robots[] = 'noindex'; if (strpos($robots, 'nofollow') !== false) $rank_robots[] = 'nofollow'; if ($rank_robots) update_post_meta($post->ID, 'rank_math_robots', $rank_robots); else delete_post_meta($post->ID, 'rank_math_robots'); }
+    }
+    foreach (['tags' => 'post_tag', 'categories' => 'category'] as $key => $taxonomy) if (array_key_exists($key, $fields)) {
+        $names = array_values(array_unique(array_map('sanitize_text_field', $fields[$key])));
+        if ($key === 'categories' && $names) { $ids = []; foreach ($names as $name) { $term = get_term_by('name', $name, 'category'); if ($term && !is_wp_error($term)) $ids[] = (int) $term->term_id; } $saved_terms = wp_set_post_terms($post->ID, $ids, 'category', false); }
+        else $saved_terms = wp_set_post_terms($post->ID, $names, $taxonomy, false);
+        if (is_wp_error($saved_terms)) return $saved_terms;
+    }
+    if (array_key_exists('featured_image', $fields)) {
+        if ($resolved_image_id) set_post_thumbnail($post->ID, $resolved_image_id); else delete_post_thumbnail($post->ID);
+        if ($resolved_image_id) { $alt = sanitize_text_field($fields['featured_image']['alt']); if ($alt === '') delete_post_meta($resolved_image_id, '_wp_attachment_image_alt'); else update_post_meta($resolved_image_id, '_wp_attachment_image_alt', $alt); }
+    }
+    if ($requires_review) update_post_meta($post->ID, '_aramis_med_ai_review_note', 'محتوای منتشرشده از طریق REST API ویرایش شد و برای بازبینی پزشکی در کارتابل قرار گرفت.');
+    return ['id' => (int) $post->ID, 'updated' => true, 'modified_gmt' => get_post_field('post_modified_gmt', $post->ID), 'status' => get_post_status($post->ID), 'url' => get_permalink($post->ID), 'review_required' => (bool) $requires_review, 'fields' => array_values(array_keys($fields))];
+}
+
 add_action('rest_api_init', function () {
     // 0. Public GET /wp-json/aramis/v1/version — No API Key required, but respects Master API Kill-Switch
     register_rest_route('aramis/v1', '/version', [
@@ -63,9 +205,12 @@ add_action('rest_api_init', function () {
         'callback'            => function () {
             return rest_ensure_response([
                 'theme'          => 'aramis-homecare',
-                'version'        => defined('ARAMIS_THEME_VERSION') ? ARAMIS_THEME_VERSION : '3.8.0',
+                'version'        => defined('ARAMIS_THEME_VERSION') ? ARAMIS_THEME_VERSION : '3.9.0',
                 'release_date'   => '2026-11-29',
                 'latest_changes' => [
+                    'افزودن API احرازشده برای فهرست صفحه‌بندی‌شدهٔ همه مقاله‌ها و فراخوانی/ویرایش کامل فیلدهای مقاله با شناسه یا اسلاگ؛ تغییر متن مقاله منتشرشده به بررسی پزشکی ارجاع می‌شود.',
+                    'افزودن ورود و خروجی JSON کامل مقاله همراه با ویزارد پیش‌نمایش و انتخاب جداگانه فیلدها در ویرایشگر.',
+                    'افزودن فیلدهای مستقیم SEO و GEO به ویرایشگر مقاله و برگه.',
                     'افزودن دکمه بررسی یک‌کلیکی پیش از انتشار در ویرایشگر مقاله و برگه، همراه با ممیزی ریتم نگارش، خوانایی، نیت جست‌وجو، سئو، GEO، لینک‌های داخلی، دسته‌ها، تگ‌ها، اعتماد پزشکی و داده ساختاریافته.',
                     'نمایش گزارش وضعیت برای همه محورهای بازبینی و پیشنهادهای جداگانه قبل/بعد؛ اصلاحات فقط با انتخاب مدیر اعمال می‌شوند.',
                     'حفظ دسته‌ها و تگ‌های فعلی، قفل نسخه برای جلوگیری از اعمال پیشنهاد کهنه، و ارسال تغییر محتوای منتشرشده به بررسی دوباره معاونت درمان.',
@@ -191,7 +336,104 @@ add_action('rest_api_init', function () {
         },
     ]);
 
-    // 4. POST /wp-json/aramis/v1/seo/fix-areas — Remove "ICU هوشمند" across all aramis_area posts
+    // 4. GET /content — Paginated list of articles; status=all includes editable non-trash statuses.
+    register_rest_route('aramis/v1', '/content', [
+        'methods' => 'GET',
+        'permission_callback' => 'aramis_api_permission_check',
+        'callback' => function (WP_REST_Request $request) {
+            $raw_page = $request->get_param('page');
+            $raw_per_page = $request->get_param('per_page');
+            $raw_status = $request->get_param('status');
+            if (($raw_page !== null && !is_scalar($raw_page)) || ($raw_per_page !== null && !is_scalar($raw_per_page)) || ($raw_status !== null && !is_string($raw_status))) return new WP_Error('invalid_query', 'page and per_page must be scalar values; status must be a string.', ['status' => 400]);
+            $page = max(1, absint($raw_page ?: 1));
+            $per_page = min(100, max(1, absint($raw_per_page ?: 50)));
+            $status = sanitize_key((string) ($raw_status ?: 'publish'));
+            $known_statuses = ['publish', 'draft', 'pending', 'future', 'private', 'aramis_med_review'];
+            if (!in_array($status, array_merge(['all'], $known_statuses), true)) return new WP_Error('invalid_status', 'status must be publish, a supported post status, or all.', ['status' => 400]);
+            $post_status = $status === 'all' ? $known_statuses : $status;
+            $query = new WP_Query([
+                'post_type' => 'post',
+                'post_status' => $post_status,
+                'posts_per_page' => $per_page,
+                'paged' => $page,
+                'orderby' => 'modified',
+                'order' => 'DESC',
+                'ignore_sticky_posts' => true,
+                'no_found_rows' => false,
+            ]);
+            $news_posts = get_posts(['post_type' => 'post', 'post_status' => 'publish', 'posts_per_page' => 50, 'orderby' => 'date', 'order' => 'DESC', 'fields' => 'ids']);
+            $news_ids = array_map('intval', $news_posts);
+            $items = [];
+            foreach ($query->posts as $post) {
+                $items[] = [
+                    'id' => (int) $post->ID,
+                    'title' => (string) $post->post_title,
+                    'slug' => (string) $post->post_name,
+                    'status' => (string) $post->post_status,
+                    'url' => (string) get_permalink($post->ID),
+                    'modified_gmt' => (string) $post->post_modified_gmt,
+                    'in_news_sitemap' => $post->post_status === 'publish' && in_array((int) $post->ID, $news_ids, true),
+                    'item_endpoint' => rest_url('aramis/v1/content/item/' . rawurlencode((string) $post->ID)),
+                ];
+            }
+            aramis_api_log_event($request->get_route(), 'GET', '200', 'Listed ' . count($items) . ' articles (page ' . $page . ')', sanitize_text_field((string) $request->get_header('X-Aramis-Caller')));
+            return rest_ensure_response([
+                'count' => count($items),
+                'total' => (int) $query->found_posts,
+                'page' => $page,
+                'per_page' => $per_page,
+                'total_pages' => (int) $query->max_num_pages,
+                'news_sitemap_url' => home_url('/news-sitemap.xml'),
+                'news_sitemap_note' => 'The Google News sitemap contains up to the 50 newest published posts; this API list is paginated and can include all supported post statuses.',
+                'items' => $items,
+            ]);
+        },
+    ]);
+
+    // 5. GET/PATCH/PUT /content/item/{id-or-slug} — Full article retrieval and selective SEO/GEO update.
+    register_rest_route('aramis/v1', '/content/item/(?P<identifier>[^/]+)', [
+        [
+            'methods' => 'GET',
+            'permission_callback' => 'aramis_api_permission_check',
+            'callback' => function (WP_REST_Request $request) {
+                $identifier = (string) $request['identifier'];
+                $raw_post_type = $request->get_param('post_type');
+                $raw_key_type = $request->get_param('key_type');
+                if (($raw_post_type !== null && !is_string($raw_post_type)) || ($raw_key_type !== null && !is_string($raw_key_type))) return new WP_Error('invalid_lookup', 'post_type and key_type must be strings.', ['status' => 400]);
+                $post_type = sanitize_key((string) ($raw_post_type ?: 'post'));
+                $key_type = sanitize_key((string) ($raw_key_type ?: 'auto'));
+                $post = aramis_api_resolve_article($identifier, $post_type, $key_type);
+                if (is_wp_error($post)) return $post;
+                aramis_api_log_event($request->get_route(), 'GET', '200', 'Retrieved article #' . $post->ID, sanitize_text_field((string) $request->get_header('X-Aramis-Caller')));
+                return rest_ensure_response(aramis_api_article_response($post));
+            },
+        ],
+        [
+            'methods' => ['PATCH', 'PUT'],
+            'permission_callback' => 'aramis_api_permission_check',
+            'callback' => function (WP_REST_Request $request) {
+                $identifier = (string) $request['identifier'];
+                $raw_post_type = $request->get_param('post_type');
+                $raw_key_type = $request->get_param('key_type');
+                if (($raw_post_type !== null && !is_string($raw_post_type)) || ($raw_key_type !== null && !is_string($raw_key_type))) return new WP_Error('invalid_lookup', 'post_type and key_type must be strings.', ['status' => 400]);
+                $post_type = sanitize_key((string) ($raw_post_type ?: 'post'));
+                $key_type = sanitize_key((string) ($raw_key_type ?: 'auto'));
+                $post = aramis_api_resolve_article($identifier, $post_type, $key_type);
+                if (is_wp_error($post)) return $post;
+                $result = aramis_api_update_article($request, $post);
+                if (is_wp_error($result)) return $result;
+                aramis_api_log_event($request->get_route(), $request->get_method(), '200', 'Updated article #' . $post->ID . ' fields: ' . implode(',', $result['fields']), sanitize_text_field((string) $request->get_header('X-Aramis-Caller')));
+                return rest_ensure_response($result);
+            },
+            'args' => [
+                'identifier' => ['required' => true, 'type' => 'string'],
+                'post_type' => ['required' => false, 'type' => 'string', 'enum' => ['post', 'page', 'any'], 'default' => 'post'],
+                'key_type' => ['required' => false, 'type' => 'string', 'enum' => ['auto', 'id', 'slug'], 'default' => 'auto'],
+            ],
+        ],
+    ]);
+
+    // 6. POST /wp-json/aramis/v1/seo/fix-areas — Remove "ICU هوشمند" across all aramis_area posts
     register_rest_route('aramis/v1', '/seo/fix-areas', [
         'methods'             => 'POST',
         'permission_callback' => 'aramis_api_permission_check',
