@@ -64,6 +64,40 @@ function aramis_taxonomy_migration_snapshot_statuses(): array {
     return ['publish', 'future', 'draft', 'pending', 'private', 'aramis_med_review', 'trash', 'auto-draft'];
 }
 
+/** Return terms used by non-post/page types so they can be preserved untouched. */
+function aramis_taxonomy_migration_protected_terms() {
+    $protected = ['category' => [], 'post_tag' => [], 'details' => []];
+    foreach (['category', 'post_tag'] as $taxonomy) {
+        $terms = get_terms(['taxonomy' => $taxonomy, 'hide_empty' => false]);
+        if (is_wp_error($terms)) {
+            return $terms;
+        }
+        foreach ($terms as $term) {
+            $object_ids = get_objects_in_term((int) $term->term_id, $taxonomy);
+            if (is_wp_error($object_ids)) {
+                return $object_ids;
+            }
+            foreach ($object_ids as $object_id) {
+                $post = get_post((int) $object_id);
+                if (!$post || in_array($post->post_type, ['post', 'page'], true)) {
+                    continue;
+                }
+                $protected[$taxonomy][] = (int) $term->term_id;
+                $protected['details'][] = [
+                    'taxonomy' => $taxonomy,
+                    'term_id' => (int) $term->term_id,
+                    'term_name' => (string) $term->name,
+                    'object_id' => (int) $post->ID,
+                    'object_type' => (string) $post->post_type,
+                    'title' => (string) $post->post_title,
+                ];
+            }
+        }
+        $protected[$taxonomy] = array_values(array_unique($protected[$taxonomy]));
+    }
+    return $protected;
+}
+
 function aramis_taxonomy_migration_snapshot() {
     $snapshot = [
         'format' => 'aramis-taxonomy-backup',
@@ -96,7 +130,7 @@ function aramis_taxonomy_migration_snapshot() {
         }
     }
 
-    $ids = get_posts([
+    $object_ids = get_posts([
         'post_type' => ['post', 'page'],
         'post_status' => aramis_taxonomy_migration_snapshot_statuses(),
         'posts_per_page' => -1,
@@ -105,10 +139,28 @@ function aramis_taxonomy_migration_snapshot() {
         'fields' => 'ids',
         'suppress_filters' => true,
     ]);
-    foreach ($ids as $post_id) {
-        $snapshot['objects'][(string) $post_id] = ['category' => [], 'post_tag' => []];
+    $object_ids = array_fill_keys(array_map('intval', $object_ids), true);
+    foreach (['category', 'post_tag'] as $taxonomy) {
+        foreach ($snapshot['terms'][$taxonomy] as $term) {
+            $related_ids = get_objects_in_term((int) $term['term_id'], $taxonomy);
+            if (is_wp_error($related_ids)) {
+                return $related_ids;
+            }
+            foreach ($related_ids as $related_id) {
+                if (get_post((int) $related_id)) {
+                    $object_ids[(int) $related_id] = true;
+                }
+            }
+        }
+    }
+    foreach (array_keys($object_ids) as $post_id) {
+        $post = get_post((int) $post_id);
+        if (!$post) {
+            continue;
+        }
+        $snapshot['objects'][(string) $post_id] = ['post_type' => $post->post_type, 'category' => [], 'post_tag' => []];
         foreach (['category', 'post_tag'] as $taxonomy) {
-            $object_terms = wp_get_object_terms($post_id, $taxonomy, ['fields' => 'slugs']);
+            $object_terms = wp_get_object_terms((int) $post_id, $taxonomy, ['fields' => 'slugs']);
             if (is_wp_error($object_terms)) {
                 return $object_terms;
             }
@@ -145,39 +197,30 @@ function aramis_taxonomy_migration_validate() {
         }
     }
 
-    foreach (['category', 'post_tag'] as $taxonomy) {
-        $terms = get_terms(['taxonomy' => $taxonomy, 'hide_empty' => false, 'fields' => 'ids']);
-        if (is_wp_error($terms)) {
-            return $terms;
-        }
-        foreach ($terms as $term_id) {
-            $object_ids = get_objects_in_term((int) $term_id, $taxonomy);
-            if (is_wp_error($object_ids)) {
-                return $object_ids;
-            }
-            foreach ($object_ids as $object_id) {
-                $type = get_post_type((int) $object_id);
-                if ($type && !in_array($type, ['post', 'page'], true)) {
-                    return new WP_Error('unsupported_object_type', 'این taxonomy (' . $taxonomy . ') روی محتوای ' . sanitize_key($type) . ' با شناسهٔ ' . (int) $object_id . ' و term شناسهٔ ' . (int) $term_id . ' استفاده شده است؛ برای جلوگیری از آسیب، مهاجرت لغو شد.');
-                }
-            }
-        }
+    $protected = aramis_taxonomy_migration_protected_terms();
+    if (is_wp_error($protected)) {
+        return $protected;
     }
     return [];
 }
 
-function aramis_taxonomy_migration_find_or_create_term($taxonomy, $name, $aliases = [], $preferred_slug = '') {
-    $candidate_names = array_values(array_unique(array_merge((array) $aliases, [$name])));
+function aramis_taxonomy_migration_find_or_create_term($taxonomy, $name, $aliases = [], $preferred_slug = '', $protected_ids = []) {
+    $candidate_names = array_values(array_unique(array_merge([$name], (array) $aliases)));
     $term = false;
     foreach ($candidate_names as $candidate) {
-        $term = get_term_by('name', $candidate, $taxonomy);
-        if ($term && !is_wp_error($term)) {
-            break;
+        $candidate_term = get_term_by('name', $candidate, $taxonomy);
+        if (!$candidate_term || is_wp_error($candidate_term)) {
+            continue;
         }
+        if ($candidate !== $name && in_array((int) $candidate_term->term_id, $protected_ids, true)) {
+            continue;
+        }
+        $term = $candidate_term;
+        break;
     }
     if ($term && !is_wp_error($term)) {
         $args = ['name' => $name];
-        if ($preferred_slug) {
+        if ($preferred_slug && !in_array((int) $term->term_id, $protected_ids, true)) {
             $args['slug'] = sanitize_title($preferred_slug);
         }
         $updated = wp_update_term($term->term_id, $taxonomy, $args);
@@ -212,6 +255,10 @@ function aramis_taxonomy_migration_apply() {
     if (get_option('aramis_taxonomy_migration_applied')) {
         return new WP_Error('already_applied', 'این مهاجرت قبلاً اجرا شده است. برای برگرداندن، از نسخهٔ پشتیبان استفاده کنید.');
     }
+    $protected = aramis_taxonomy_migration_protected_terms();
+    if (is_wp_error($protected)) {
+        return $protected;
+    }
 
     $snapshot = aramis_taxonomy_migration_snapshot();
     if (is_wp_error($snapshot)) {
@@ -222,7 +269,7 @@ function aramis_taxonomy_migration_apply() {
     $plan = aramis_taxonomy_migration_plan();
     $category_ids = [];
     foreach ($plan['categories'] as $key => $definition) {
-        $id = aramis_taxonomy_migration_find_or_create_term('category', $definition['name'], $definition['aliases'], $definition['slug']);
+        $id = aramis_taxonomy_migration_find_or_create_term('category', $definition['name'], $definition['aliases'], $definition['slug'], $protected['category']);
         if (is_wp_error($id)) {
             return aramis_taxonomy_migration_abort($snapshot, $id);
         }
@@ -230,7 +277,7 @@ function aramis_taxonomy_migration_apply() {
     }
     $tag_ids = [];
     foreach ($plan['tags'] as $name => $definition) {
-        $id = aramis_taxonomy_migration_find_or_create_term('post_tag', $name, $definition['aliases']);
+        $id = aramis_taxonomy_migration_find_or_create_term('post_tag', $name, $definition['aliases'], '', $protected['post_tag']);
         if (is_wp_error($id)) {
             return aramis_taxonomy_migration_abort($snapshot, $id);
         }
@@ -272,7 +319,7 @@ function aramis_taxonomy_migration_apply() {
 
     // Set the new default before deleting the old default (usually Uncategorized).
     update_option('default_category', $category_ids['health']);
-    foreach (['category' => array_values($category_ids), 'post_tag' => array_values($tag_ids)] as $taxonomy => $keep_ids) {
+    foreach (['category' => array_values(array_unique(array_merge($category_ids, $protected['category']))), 'post_tag' => array_values(array_unique(array_merge($tag_ids, $protected['post_tag'])))] as $taxonomy => $keep_ids) {
         $terms = get_terms(['taxonomy' => $taxonomy, 'hide_empty' => false, 'fields' => 'ids']);
         if (is_wp_error($terms)) {
             return aramis_taxonomy_migration_abort($snapshot, $terms);
@@ -309,6 +356,7 @@ function aramis_taxonomy_migration_apply() {
         'tags' => $tag_ids,
         'post_count' => count($plan['posts']),
         'pages_cleared' => count($page_ids),
+        'protected_assignments' => count($protected['details']),
     ], false);
     return get_option('aramis_taxonomy_migration_applied');
 }
@@ -431,6 +479,7 @@ function aramis_render_taxonomy_migration_page() {
     $applied = get_option('aramis_taxonomy_migration_applied');
     $snapshot = get_option('aramis_taxonomy_migration_snapshot');
     $preflight = (!$applied && !$snapshot) ? aramis_taxonomy_migration_validate() : null;
+    $protected = (!$applied && !$snapshot) ? aramis_taxonomy_migration_protected_terms() : null;
     $notice = sanitize_text_field(wp_unslash($_GET['aramis_taxonomy_notice'] ?? ''));
     $error = sanitize_text_field(wp_unslash($_GET['aramis_taxonomy_error'] ?? ''));
     echo '<div class="wrap"><h1>بازسازی دسته‌ها و تگ‌های آرامیس</h1>';
@@ -441,7 +490,7 @@ function aramis_render_taxonomy_migration_page() {
         echo '<div class="notice notice-error"><p>' . esc_html($error) . '</p></div>';
     }
     echo '<p>این ابزار فقط termها و تخصیص دسته/تگ را تغییر می‌دهد؛ متن مقاله، نامک مقاله و فیلدهای SEO/GEO را ویرایش نمی‌کند. پیش از اعمال، نسخهٔ پشتیبان خودکار می‌سازد. اعمال فقط یک‌بار ممکن است و بازگردانی از همین صفحه در دسترس است. آرشیو termهای حذف‌شده redirect نمی‌گیرند؛ URL دسته‌های هدف موجود تا جای ممکن با حفظ نامک نگه داشته می‌شود.</p>';
-    echo '<h2>پیش‌نمایش برنامه</h2><p><strong>۸ دستهٔ هدف</strong>، <strong>' . esc_html((string) count($plan['tags'])) . ' تگ هدف</strong> و <strong>' . esc_html((string) count($plan['posts'])) . ' نوشتهٔ مشخص‌شده</strong>. دسته و تگ همهٔ برگه‌ها پاک می‌شود. دسته‌ها و تگ‌های قدیمی خارج از این فهرست حذف خواهند شد.</p>';
+    echo '<h2>پیش‌نمایش برنامه</h2><p><strong>۸ دستهٔ هدف</strong>، <strong>' . esc_html((string) count($plan['tags'])) . ' تگ هدف</strong> و <strong>' . esc_html((string) count($plan['posts'])) . ' نوشتهٔ مشخص‌شده</strong>. دسته و تگ همهٔ برگه‌ها پاک می‌شود. دسته‌ها و تگ‌های قدیمی خارج از این فهرست حذف می‌شوند؛ termهای متصل به انواع محتوای دیگر (مثل صفحات منطقه) برای حفظ ارتباط فعلی دست‌نخورده می‌مانند.</p>';
     echo '<h3>دسته‌ها</h3><ul>';
     foreach ($plan['categories'] as $category) {
         echo '<li>' . esc_html($category['name']) . '</li>';
@@ -452,8 +501,15 @@ function aramis_render_taxonomy_migration_page() {
         echo '<li>#' . esc_html((string) $post_id) . ' — ' . esc_html($assignment['title']) . ' → ' . esc_html($category_name) . '</li>';
     }
     echo '</ul>';
+    if (is_array($protected) && !empty($protected['details'])) {
+        echo '<div class="notice notice-info"><p>' . esc_html((string) count($protected['details'])) . ' تخصیص روی انواع محتوای غیرنوشته/برگه شناسایی شد؛ این تخصیص‌ها و termهای مربوط به آن‌ها حذف یا بازنام‌گذاری نمی‌شوند:</p><ul>';
+        foreach ($protected['details'] as $detail) {
+            echo '<li>' . esc_html($detail['taxonomy'] . ': ' . $detail['term_name'] . ' → ' . $detail['object_type'] . ' #' . $detail['object_id'] . ' ' . $detail['title']) . '</li>';
+        }
+        echo '</ul></div>';
+    }
     if ($applied) {
-        echo '<div class="notice notice-success"><p>مهاجرت اجرا شده در ' . esc_html($applied['applied_at'] ?? '') . '؛ ' . esc_html((string) ($applied['post_count'] ?? 0)) . ' نوشته بازدسته‌بندی شد و دسته/تگ ' . esc_html((string) ($applied['pages_cleared'] ?? 0)) . ' برگه پاک شد.</p></div>';
+        echo '<div class="notice notice-success"><p>مهاجرت اجرا شده در ' . esc_html($applied['applied_at'] ?? '') . '؛ ' . esc_html((string) ($applied['post_count'] ?? 0)) . ' نوشته بازدسته‌بندی شد و دسته/تگ ' . esc_html((string) ($applied['pages_cleared'] ?? 0)) . ' برگه پاک شد؛ ' . esc_html((string) ($applied['protected_assignments'] ?? 0)) . ' تخصیص روی انواع دیگر حفظ شد.</p></div>';
         if ($snapshot) {
             echo '<p><a class="button" href="' . esc_url(wp_nonce_url(admin_url('admin-post.php?action=aramis_taxonomy_download_backup'), 'aramis_taxonomy_download_backup')) . '">دانلود نسخهٔ پشتیبان</a></p>';
             echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '" onsubmit="return confirm(\'بازیابی، taxonomy فعلی را با نسخهٔ پشتیبان جایگزین می‌کند. ادامه می‌دهید؟\');">';

@@ -3,7 +3,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('ARAMIS_THEME_VERSION', '3.11.1');
+define('ARAMIS_THEME_VERSION', '3.11.2');
 
 require_once get_template_directory() . '/inc/settings.php';
 require_once get_template_directory() . '/inc/appearance.php';
