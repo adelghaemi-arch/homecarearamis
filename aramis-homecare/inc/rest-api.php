@@ -63,7 +63,7 @@ add_action('rest_api_init', function () {
         'callback'            => function () {
             return rest_ensure_response([
                 'theme'          => 'aramis-homecare',
-                'version'        => defined('ARAMIS_THEME_VERSION') ? ARAMIS_THEME_VERSION : '3.7.0',
+                'version'        => defined('ARAMIS_THEME_VERSION') ? ARAMIS_THEME_VERSION : '3.8.0',
                 'release_date'   => '2026-11-29',
                 'latest_changes' => [
                     'افزودن دکمه بررسی یک‌کلیکی پیش از انتشار در ویرایشگر مقاله و برگه، همراه با ممیزی ریتم نگارش، خوانایی، نیت جست‌وجو، سئو، GEO، لینک‌های داخلی، دسته‌ها، تگ‌ها، اعتماد پزشکی و داده ساختاریافته.',

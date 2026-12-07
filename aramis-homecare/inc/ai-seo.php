@@ -732,9 +732,253 @@ function aramis_ai_seo_editor_fields_metabox($post): void {
     <?php
 }
 
+function aramis_article_transfer_fields(int $post_id): array {
+    $post = get_post($post_id);
+    if (!$post) return [];
+    $tags = wp_get_post_terms($post_id, 'post_tag', ['fields' => 'names']);
+    $categories = wp_get_post_terms($post_id, 'category', ['fields' => 'names']);
+    if (is_wp_error($tags)) $tags = [];
+    if (is_wp_error($categories)) $categories = [];
+    $thumb_id = (int) get_post_thumbnail_id($post_id);
+    $robots = aramis_ai_seo_editor_field($post_id, 'robots_directive');
+    if ($robots === '') {
+        $noindex = get_post_meta($post_id, '_yoast_wpseo_meta-robots-noindex', true) === '1';
+        $nofollow = get_post_meta($post_id, '_yoast_wpseo_meta-robots-nofollow', true) === '1';
+        $rank_robots = get_post_meta($post_id, 'rank_math_robots', true);
+        if (is_array($rank_robots)) { $noindex = in_array('noindex', $rank_robots, true); $nofollow = in_array('nofollow', $rank_robots, true); }
+        if ($noindex || $nofollow) $robots = ($noindex ? 'noindex' : 'index') . ',' . ($nofollow ? 'nofollow' : 'follow');
+    }
+    $fields = [
+        'title' => (string) $post->post_title,
+        'slug' => (string) $post->post_name,
+        'excerpt' => (string) $post->post_excerpt,
+        'content' => (string) $post->post_content,
+        'seo_title' => aramis_ai_seo_editor_field($post_id, 'seo_title', (string) (get_post_meta($post_id, '_yoast_wpseo_title', true) ?: get_post_meta($post_id, 'rank_math_title', true))),
+        'meta_description' => aramis_ai_seo_editor_field($post_id, 'meta_description', (string) (get_post_meta($post_id, '_yoast_wpseo_metadesc', true) ?: get_post_meta($post_id, 'rank_math_description', true))),
+        'focus_keyword' => aramis_ai_seo_editor_field($post_id, 'focus_keyword', (string) (get_post_meta($post_id, '_yoast_wpseo_focuskw', true) ?: get_post_meta($post_id, 'rank_math_focus_keyword', true))),
+        'canonical_url' => aramis_ai_seo_editor_field($post_id, 'canonical_url', (string) (get_post_meta($post_id, '_yoast_wpseo_canonical', true) ?: get_post_meta($post_id, 'rank_math_canonical_url', true))),
+        'robots_directive' => $robots,
+        'og_title' => aramis_ai_seo_editor_field($post_id, 'og_title', (string) (get_post_meta($post_id, '_yoast_wpseo_opengraph-title', true) ?: get_post_meta($post_id, 'rank_math_facebook_title', true))),
+        'og_description' => aramis_ai_seo_editor_field($post_id, 'og_description', (string) (get_post_meta($post_id, '_yoast_wpseo_opengraph-description', true) ?: get_post_meta($post_id, 'rank_math_facebook_description', true))),
+        'geo_primary_service' => aramis_ai_seo_editor_field($post_id, 'geo_primary_service'),
+        'geo_target_area' => aramis_ai_seo_editor_field($post_id, 'geo_target_area'),
+        'geo_entity_name' => aramis_ai_seo_editor_field($post_id, 'geo_entity_name'),
+        'geo_latitude' => aramis_ai_seo_editor_field($post_id, 'geo_latitude'),
+        'geo_longitude' => aramis_ai_seo_editor_field($post_id, 'geo_longitude'),
+        'tags' => array_values(array_map('strval', $tags)),
+        'categories' => array_values(array_map('strval', $categories)),
+        'featured_image' => $thumb_id ? ['id' => $thumb_id, 'url' => (string) wp_get_attachment_url($thumb_id), 'alt' => (string) get_post_meta($thumb_id, '_wp_attachment_image_alt', true)] : null,
+    ];
+    return ['format' => 'aramis-article', 'version' => 1, 'post_type' => (string) $post->post_type, 'exported_at' => current_time('c'), 'fields' => $fields];
+}
+
+function aramis_article_transfer_redirect(int $post_id, string $notice, string $type = 'success'): void {
+    $url = add_query_arg(['post' => $post_id, 'action' => 'edit', 'aramis_transfer_notice' => $notice, 'aramis_transfer_type' => $type], admin_url('post.php'));
+    wp_safe_redirect($url);
+    exit;
+}
+
+add_action('admin_post_aramis_article_export', function () {
+    $post_id = isset($_POST['post_id']) && is_scalar($_POST['post_id']) ? absint($_POST['post_id']) : 0;
+    if (!$post_id || !current_user_can('edit_post', $post_id)) wp_die('دسترسی مجاز نیست.', '', ['response' => 403]);
+    if (!isset($_POST['aramis_article_export_nonce']) || !is_string($_POST['aramis_article_export_nonce']) || !wp_verify_nonce(wp_unslash($_POST['aramis_article_export_nonce']), 'aramis_article_export_' . $post_id)) wp_die('درخواست معتبر نیست.', '', ['response' => 403]);
+    $post = get_post($post_id);
+    $payload = aramis_article_transfer_fields($post_id);
+    if (!$post || !$payload) wp_die('مقاله یا برگه پیدا نشد.', '', ['response' => 404]);
+    $json = wp_json_encode($payload, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    if (!is_string($json)) wp_die('ساخت فایل خروجی ناموفق بود.');
+    nocache_headers();
+    header('Content-Type: application/json; charset=utf-8');
+    header('Content-Disposition: attachment; filename="aramis-article-' . $post_id . '.json"');
+    header('X-Content-Type-Options: nosniff');
+    echo $json;
+    exit;
+});
+
+add_action('admin_post_aramis_article_import', function () {
+    $post_id = isset($_POST['post_id']) && is_scalar($_POST['post_id']) ? absint($_POST['post_id']) : 0;
+    if (!$post_id || !current_user_can('edit_post', $post_id)) wp_die('دسترسی مجاز نیست.', '', ['response' => 403]);
+    if (!isset($_POST['aramis_article_import_nonce']) || !is_string($_POST['aramis_article_import_nonce']) || !wp_verify_nonce(wp_unslash($_POST['aramis_article_import_nonce']), 'aramis_article_import_' . $post_id)) wp_die('درخواست معتبر نیست.', '', ['response' => 403]);
+    $post = get_post($post_id);
+    $raw = isset($_POST['import_json']) ? wp_unslash($_POST['import_json']) : '';
+    if (!$post || !is_string($raw) || strlen($raw) > 3 * 1024 * 1024) aramis_article_transfer_redirect($post_id, 'فایل JSON نامعتبر است یا از حد مجاز بزرگ‌تر است (حداکثر ۳ مگابایت).', 'error');
+    $payload = json_decode($raw, true);
+    if (!is_array($payload) || ($payload['format'] ?? '') !== 'aramis-article' || (int) ($payload['version'] ?? 0) !== 1 || ($payload['post_type'] ?? '') !== $post->post_type || !isset($payload['fields']) || !is_array($payload['fields'])) {
+        aramis_article_transfer_redirect($post_id, 'قالب فایل درست نیست؛ فایل خروجی JSON مقالهٔ آرامیس را انتخاب کنید.', 'error');
+    }
+    $incoming = $payload['fields'];
+    $allowed = ['title', 'slug', 'excerpt', 'content', 'seo_title', 'meta_description', 'focus_keyword', 'canonical_url', 'robots_directive', 'og_title', 'og_description', 'geo_primary_service', 'geo_target_area', 'geo_entity_name', 'geo_latitude', 'geo_longitude', 'tags', 'categories', 'featured_image'];
+    $raw_selected = is_array($_POST['fields'] ?? null) ? $_POST['fields'] : [];
+    $selected = [];
+    foreach ($raw_selected as $candidate) if (is_string($candidate)) $selected[] = sanitize_key($candidate);
+    $selected = array_values(array_unique(array_intersect($selected, $allowed)));
+    if (!$selected) aramis_article_transfer_redirect($post_id, 'هیچ بخشی برای جایگزینی انتخاب نشده است؛ مقاله تغییری نکرد.', 'error');
+    if (array_intersect($selected, ['tags', 'categories']) && !current_user_can('assign_terms')) aramis_article_transfer_redirect($post_id, 'برای جایگزینی تگ‌ها یا دسته‌بندی‌ها دسترسی لازم را ندارید.', 'error');
+    if (in_array('featured_image', $selected, true) && !current_user_can('upload_files')) aramis_article_transfer_redirect($post_id, 'برای جایگزینی تصویر شاخص، دسترسی رسانه لازم است.', 'error');
+    foreach ($allowed as $key) {
+        if (!array_key_exists($key, $incoming)) aramis_article_transfer_redirect($post_id, 'فایل ناقص است؛ همهٔ فیلدهای نسخهٔ کامل باید در خروجی وجود داشته باشند.', 'error');
+    }
+    foreach (['title', 'slug', 'excerpt', 'content', 'seo_title', 'meta_description', 'focus_keyword', 'canonical_url', 'robots_directive', 'og_title', 'og_description', 'geo_primary_service', 'geo_target_area', 'geo_entity_name', 'geo_latitude', 'geo_longitude'] as $key) {
+        if (!is_string($incoming[$key])) aramis_article_transfer_redirect($post_id, 'ساختار یکی از فیلدهای متنی فایل معتبر نیست.', 'error');
+    }
+    foreach (['tags', 'categories'] as $key) {
+        if (!is_array($incoming[$key]) || count($incoming[$key]) > 100) aramis_article_transfer_redirect($post_id, 'ساختار تگ‌ها یا دسته‌بندی‌ها معتبر نیست.', 'error');
+        foreach ($incoming[$key] as $term_name) if (!is_string($term_name) || strlen($term_name) > 200) aramis_article_transfer_redirect($post_id, 'نام یکی از تگ‌ها یا دسته‌بندی‌ها معتبر نیست.', 'error');
+    }
+    $valid_robots = ['', 'index,follow', 'noindex,follow', 'index,nofollow', 'noindex,nofollow'];
+    if (!in_array($incoming['robots_directive'], $valid_robots, true)) aramis_article_transfer_redirect($post_id, 'دستور نمایه‌سازی فایل معتبر نیست.', 'error');
+    if (in_array('slug', $selected, true) && ($incoming['slug'] === '' || sanitize_title($incoming['slug']) !== $incoming['slug'] || !preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $incoming['slug']))) aramis_article_transfer_redirect($post_id, 'نامک انتخاب‌شده باید با حروف کوچک انگلیسی، عدد و خط تیره نوشته شود.', 'error');
+    if ($incoming['canonical_url'] !== '' && (!filter_var($incoming['canonical_url'], FILTER_VALIDATE_URL) || !preg_match('#^https://#i', $incoming['canonical_url']))) aramis_article_transfer_redirect($post_id, 'نشانی canonical باید خالی یا یک نشانی HTTPS معتبر باشد.', 'error');
+    $latitude = $incoming['geo_latitude'] === '' ? null : (is_numeric($incoming['geo_latitude']) ? (float) $incoming['geo_latitude'] : null);
+    $longitude = $incoming['geo_longitude'] === '' ? null : (is_numeric($incoming['geo_longitude']) ? (float) $incoming['geo_longitude'] : null);
+    if (($incoming['geo_latitude'] !== '' && $latitude === null) || ($incoming['geo_longitude'] !== '' && $longitude === null) || (($latitude !== null || $longitude !== null) && ($latitude === null || $longitude === null || $latitude < -90 || $latitude > 90 || $longitude < -180 || $longitude > 180))) aramis_article_transfer_redirect($post_id, 'مختصات GEO معتبر نیست؛ عرض و طول را با هم و در بازهٔ مجاز وارد کنید.', 'error');
+    if (!is_null($incoming['featured_image']) && (!is_array($incoming['featured_image']) || !isset($incoming['featured_image']['id'], $incoming['featured_image']['url'], $incoming['featured_image']['alt']) || !is_numeric($incoming['featured_image']['id']) || !is_string($incoming['featured_image']['url']) || !is_string($incoming['featured_image']['alt']))) aramis_article_transfer_redirect($post_id, 'اطلاعات تصویر شاخص در فایل معتبر نیست.', 'error');
+
+    $current = aramis_article_transfer_fields($post_id);
+    $current_fields = $current['fields'];
+    $raw_base_hash = $_POST['base_hash'] ?? '';
+    $base_hash = is_string($raw_base_hash) ? sanitize_text_field(wp_unslash($raw_base_hash)) : '';
+    $expected_hash = hash('sha256', (string) wp_json_encode($current_fields, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+    if (!$base_hash || !hash_equals($expected_hash, $base_hash)) aramis_article_transfer_redirect($post_id, 'مقاله پس از بازشدن ویزارد تغییر کرده است؛ صفحه را تازه کنید، JSON را دوباره پیش‌نمایش بگیرید و انتخاب‌ها را تکرار کنید.', 'error');
+    foreach ($selected as $key) {
+        if (wp_json_encode($current_fields[$key], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) === wp_json_encode($incoming[$key], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)) aramis_article_transfer_redirect($post_id, 'یکی از بخش‌های انتخاب‌شده دیگر تفاوتی ندارد؛ پیش‌نمایش را تازه کنید.', 'error');
+    }
+    $resolved_category_ids = [];
+    if (in_array('categories', $selected, true)) {
+        foreach (array_values(array_unique(array_map('sanitize_text_field', $incoming['categories']))) as $name) {
+            $term = get_term_by('name', $name, 'category');
+            if (!$term || is_wp_error($term)) aramis_article_transfer_redirect($post_id, 'دسته‌بندی «' . $name . '» در این سایت وجود ندارد؛ ابتدا دسته را بسازید یا از فایل اصلاح‌شده استفاده کنید.', 'error');
+            $resolved_category_ids[] = (int) $term->term_id;
+        }
+    }
+    $resolved_image_id = null;
+    if (in_array('featured_image', $selected, true) && is_array($incoming['featured_image'])) {
+        $image_url = esc_url_raw($incoming['featured_image']['url']);
+        $candidate_id = absint($incoming['featured_image']['id']);
+        if ($image_url && $candidate_id && get_post_type($candidate_id) === 'attachment' && (string) wp_get_attachment_url($candidate_id) === $image_url) {
+            $resolved_image_id = $candidate_id;
+        } else {
+            $site_host = strtolower((string) wp_parse_url(home_url('/'), PHP_URL_HOST));
+            if (!$image_url || strtolower((string) wp_parse_url($image_url, PHP_URL_HOST)) !== $site_host) aramis_article_transfer_redirect($post_id, 'برای امنیت، تصویر خارجی وارد نشد. ابتدا آن را در رسانه‌های همین سایت بارگذاری کنید و خروجی تازه بگیرید.', 'error');
+            $resolved_image_id = (int) attachment_url_to_postid($image_url);
+        }
+        if (!$resolved_image_id || get_post_type($resolved_image_id) !== 'attachment') aramis_article_transfer_redirect($post_id, 'تصویر شاخص فایل در کتابخانه رسانهٔ این سایت پیدا نشد؛ تصویر را بارگذاری و دوباره خروجی بگیرید.', 'error');
+    }
+
+    $update = ['ID' => $post_id];
+    $text_sanitizers = ['title' => 'sanitize_text_field', 'slug' => 'sanitize_title', 'excerpt' => 'sanitize_textarea_field', 'content' => 'wp_kses_post'];
+    foreach ($text_sanitizers as $key => $sanitizer) if (in_array($key, $selected, true)) $update['post_' . ($key === 'title' ? 'title' : ($key === 'slug' ? 'name' : ($key === 'excerpt' ? 'excerpt' : 'content')))] = $sanitizer($incoming[$key]);
+    $content_changed = in_array('content', $selected, true) && (string) $update['post_content'] !== (string) $post->post_content;
+    if ($content_changed && $post->post_status === 'publish') $update['post_status'] = 'aramis_med_review';
+    $saved = count($update) > 1 ? wp_update_post(wp_slash($update), true) : $post_id;
+    if (is_wp_error($saved)) aramis_article_transfer_redirect($post_id, 'ذخیره مقاله انجام نشد: ' . $saved->get_error_message(), 'error');
+
+    $meta_fields = ['seo_title', 'meta_description', 'focus_keyword', 'canonical_url', 'robots_directive', 'og_title', 'og_description', 'geo_primary_service', 'geo_target_area', 'geo_entity_name', 'geo_latitude', 'geo_longitude'];
+    $text_meta = ['seo_title', 'focus_keyword', 'og_title', 'geo_primary_service', 'geo_target_area', 'geo_entity_name'];
+    foreach (array_intersect($selected, $meta_fields) as $key) {
+        $value = $incoming[$key];
+        if (in_array($key, $text_meta, true)) $value = sanitize_text_field($value);
+        elseif (in_array($key, ['meta_description', 'og_description'], true)) $value = sanitize_textarea_field($value);
+        elseif ($key === 'canonical_url') $value = $value === '' ? '' : esc_url_raw($value);
+        elseif (in_array($key, ['geo_latitude', 'geo_longitude'], true)) $value = $value === '' ? '' : (string) (float) $value;
+        $meta_key = '_aramis_' . $key;
+        if ($value === '') delete_post_meta($post_id, $meta_key); else update_post_meta($post_id, $meta_key, $value);
+    }
+    if (in_array('seo_title', $selected, true)) {
+        $value = sanitize_text_field($incoming['seo_title']);
+        if (defined('WPSEO_VERSION')) { if ($value === '') delete_post_meta($post_id, '_yoast_wpseo_title'); else update_post_meta($post_id, '_yoast_wpseo_title', $value); }
+        if (defined('RANK_MATH_VERSION')) { if ($value === '') delete_post_meta($post_id, 'rank_math_title'); else update_post_meta($post_id, 'rank_math_title', $value); }
+    }
+    $plugin_pairs = ['meta_description' => ['_yoast_wpseo_metadesc', 'rank_math_description'], 'focus_keyword' => ['_yoast_wpseo_focuskw', 'rank_math_focus_keyword'], 'canonical_url' => ['_yoast_wpseo_canonical', 'rank_math_canonical_url'], 'og_title' => ['_yoast_wpseo_opengraph-title', 'rank_math_facebook_title'], 'og_description' => ['_yoast_wpseo_opengraph-description', 'rank_math_facebook_description']];
+    foreach ($plugin_pairs as $key => $pair) if (in_array($key, $selected, true)) foreach ([defined('WPSEO_VERSION') ? $pair[0] : '', defined('RANK_MATH_VERSION') ? $pair[1] : ''] as $meta_key) if ($meta_key) { $value = (string) get_post_meta($post_id, '_aramis_' . $key, true); if ($value === '') delete_post_meta($post_id, $meta_key); else update_post_meta($post_id, $meta_key, $value); }
+    if (in_array('robots_directive', $selected, true)) {
+        $robots = $incoming['robots_directive'];
+        if (defined('WPSEO_VERSION')) {
+            if ($robots === '') { delete_post_meta($post_id, '_yoast_wpseo_meta-robots-noindex'); delete_post_meta($post_id, '_yoast_wpseo_meta-robots-nofollow'); }
+            else { update_post_meta($post_id, '_yoast_wpseo_meta-robots-noindex', strpos($robots, 'noindex') === 0 ? '1' : '0'); update_post_meta($post_id, '_yoast_wpseo_meta-robots-nofollow', strpos($robots, 'nofollow') !== false ? '1' : '0'); }
+        }
+        if (defined('RANK_MATH_VERSION')) { $rank_robots = []; if (strpos($robots, 'noindex') === 0) $rank_robots[] = 'noindex'; if (strpos($robots, 'nofollow') !== false) $rank_robots[] = 'nofollow'; if ($rank_robots) update_post_meta($post_id, 'rank_math_robots', $rank_robots); else delete_post_meta($post_id, 'rank_math_robots'); }
+    }
+    if (in_array('tags', $selected, true)) {
+        $result = wp_set_post_terms($post_id, array_values(array_unique(array_map('sanitize_text_field', $incoming['tags']))), 'post_tag', false);
+        if (is_wp_error($result)) aramis_article_transfer_redirect($post_id, 'ذخیره تگ‌ها انجام نشد.', 'error');
+    }
+    if (in_array('categories', $selected, true)) {
+        $result = wp_set_post_terms($post_id, $resolved_category_ids, 'category', false);
+        if (is_wp_error($result)) aramis_article_transfer_redirect($post_id, 'ذخیره دسته‌بندی‌ها انجام نشد.', 'error');
+    }
+    if (in_array('featured_image', $selected, true)) {
+        if ($resolved_image_id) set_post_thumbnail($post_id, $resolved_image_id); else delete_post_thumbnail($post_id);
+        if ($resolved_image_id) { $alt = sanitize_text_field($incoming['featured_image']['alt']); if ($alt === '') delete_post_meta($resolved_image_id, '_wp_attachment_image_alt'); else update_post_meta($resolved_image_id, '_wp_attachment_image_alt', $alt); }
+    }
+    if ($content_changed) update_post_meta($post_id, '_aramis_med_ai_review_note', 'متن این نوشته از طریق واردکردن نسخهٔ JSON جایگزین شده و پیش از انتشار دوباره نیازمند بررسی معاونت درمان است.');
+    aramis_article_transfer_redirect($post_id, 'بخش‌های انتخاب‌شده از JSON جایگزین شدند.' . ($content_changed ? ' چون متن مقالهٔ منتشرشده تغییر کرد، نوشته برای بررسی پزشکی به کارتابل مربوط ارجاع شد.' : ''));
+});
+
+add_action('admin_notices', function () {
+    if (!isset($_GET['aramis_transfer_notice'], $_GET['post']) || !is_string($_GET['aramis_transfer_notice']) || !is_scalar($_GET['post'])) return;
+    $post_id = absint($_GET['post']);
+    if (!$post_id || !current_user_can('edit_post', $post_id)) return;
+    $raw_type = $_GET['aramis_transfer_type'] ?? 'success';
+    $type = is_string($raw_type) && sanitize_key(wp_unslash($raw_type)) === 'error' ? 'error' : 'success';
+    echo '<div class="notice notice-' . esc_attr($type) . ' is-dismissible"><p>' . esc_html(sanitize_text_field(wp_unslash($_GET['aramis_transfer_notice']))) . '</p></div>';
+});
+
+function aramis_article_transfer_metabox($post): void {
+    if (!$post || !in_array($post->post_type, ['post', 'page'], true) || !current_user_can('edit_post', $post->ID)) return;
+    $payload = aramis_article_transfer_fields((int) $post->ID);
+    $base_hash = hash('sha256', (string) wp_json_encode($payload['fields'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+    ?>
+    <div class="aramis-article-transfer" dir="rtl">
+      <p>از اینجا می‌توانید نسخهٔ ذخیره‌شدهٔ مقاله را به‌صورت JSON بگیرید یا فایل خروجی را برگردانید؛ پیش از خروجی گرفتن، تغییرات ویرایشگر را ذخیره کنید. پیش از ورود، تفاوت هر بخش جداگانه نمایش داده می‌شود و هیچ بخشی تا وقتی تیک نزنید جایگزین نخواهد شد. تصویر باید در کتابخانهٔ رسانهٔ همین سایت موجود باشد.</p>
+      <button type="button" class="button" id="aramis-article-export" data-endpoint="<?php echo esc_url(admin_url('admin-post.php')); ?>" data-post-id="<?php echo (int) $post->ID; ?>" data-nonce="<?php echo esc_attr(wp_create_nonce('aramis_article_export_' . $post->ID)); ?>" style="margin:12px 0 22px;">دریافت خروجی کامل مقاله (JSON)</button>
+      <?php if (current_user_can('edit_post', $post->ID)) : ?>
+      <h3>ورود نسخهٔ JSON و پیش‌نمایش تغییرات</h3>
+      <p><label for="aramis-import-file"><strong>انتخاب فایل JSON</strong></label><input type="file" id="aramis-import-file" accept=".json,application/json" /></p>
+      <p><label for="aramis-import-json"><strong>یا متن JSON را جای‌گذاری کنید</strong></label><textarea id="aramis-import-json" class="widefat" rows="7" spellcheck="false" placeholder="متن کامل فایل JSON را اینجا قرار دهید"></textarea></p>
+      <button type="button" class="button" id="aramis-import-preview">پیش‌نمایش تفاوت‌ها</button>
+      <div id="aramis-import-preview-output" aria-live="polite" style="margin-top:12px;"></div>
+      <div id="aramis-import-apply-form" data-endpoint="<?php echo esc_url(admin_url('admin-post.php')); ?>" data-post-id="<?php echo (int) $post->ID; ?>" data-nonce="<?php echo esc_attr(wp_create_nonce('aramis_article_import_' . $post->ID)); ?>" data-base-hash="<?php echo esc_attr($base_hash); ?>" style="margin-top:12px;">
+        <button type="button" class="button button-primary" id="aramis-import-apply" disabled>جایگزینی بخش‌های تیک‌خورده</button>
+      </div>
+      <script type="application/json" id="aramis-transfer-current"><?php echo wp_json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?></script>
+      <script>
+      (()=>{
+        const input=document.getElementById('aramis-import-json'),file=document.getElementById('aramis-import-file'),preview=document.getElementById('aramis-import-preview'),out=document.getElementById('aramis-import-preview-output'),transfer=document.getElementById('aramis-import-apply-form'),apply=document.getElementById('aramis-import-apply'),exportButton=document.getElementById('aramis-article-export');
+        const labels={title:'عنوان',slug:'نامک',excerpt:'چکیده',content:'متن کامل',seo_title:'عنوان سئو',meta_description:'توضیحات متا',focus_keyword:'عبارت کلیدی',canonical_url:'Canonical',robots_directive:'دستور نمایه‌سازی',og_title:'عنوان شبکه‌های اجتماعی',og_description:'توضیح شبکه‌های اجتماعی',geo_primary_service:'خدمت/موضوع GEO',geo_target_area:'محدوده GEO',geo_entity_name:'موجودیت GEO',geo_latitude:'عرض جغرافیایی',geo_longitude:'طول جغرافیایی',tags:'تگ‌ها',categories:'دسته‌بندی‌ها',featured_image:'تصویر شاخص و متن جایگزین'};
+        let current;try{current=JSON.parse(document.getElementById('aramis-transfer-current').textContent).fields;}catch(e){current=null;}
+        const reset=()=>{out.replaceChildren();delete apply.dataset.approvedJson;apply.disabled=true;};
+        const postForm=(endpoint,values)=>{const f=document.createElement('form');f.method='post';f.action=endpoint;f.style.display='none';for(const [name,value] of Object.entries(values)){const el=document.createElement('input');el.type='hidden';el.name=name;el.value=String(value);f.append(el);}document.body.append(f);f.submit();};
+        const sendImport=async(endpoint,values)=>{const body=new FormData();for(const [name,value] of Object.entries(values))body.append(name,String(value));try{const response=await fetch(endpoint,{method:'POST',body,credentials:'same-origin',redirect:'follow'});if(response.redirected&&new URL(response.url,window.location.href).origin===window.location.origin){window.location.assign(response.url);return;}out.textContent='ورود انجام نشد؛ دسترسی، nonce و اندازهٔ فایل را بررسی کنید.';apply.disabled=false;}catch(e){out.textContent='ارتباط با پیشخوان برقرار نشد؛ دوباره تلاش کنید.';apply.disabled=false;}};
+        exportButton.addEventListener('click',()=>postForm(exportButton.dataset.endpoint,{action:'aramis_article_export',post_id:exportButton.dataset.postId,aramis_article_export_nonce:exportButton.dataset.nonce}));
+        input.addEventListener('input',reset);
+        file.addEventListener('change',()=>{reset();input.value='';const f=file.files&&file.files[0];if(!f)return;if(f.size>3*1024*1024){out.textContent='حجم فایل بیش از ۳ مگابایت است.';return;}const r=new FileReader();r.onload=()=>{input.value=String(r.result||'');};r.onerror=()=>{out.textContent='خواندن فایل انجام نشد.';};r.readAsText(f);});
+        preview.addEventListener('click',()=>{
+          reset();let data;try{data=JSON.parse(input.value);}catch(e){out.textContent='JSON معتبر نیست؛ فایل را بررسی کنید.';return;}
+          const postType=<?php echo wp_json_encode((string) $post->post_type); ?>;
+          if(!current||data.format!=='aramis-article'||Number(data.version)!==1||data.post_type!==postType||!data.fields||typeof data.fields!=='object'){out.textContent='ساختار فایل خروجی آرامیس یا نوع محتوای آن معتبر نیست.';return;}
+          const keys=Object.keys(labels);for(const k of keys){if(!(k in data.fields)){out.textContent='فایل کامل نیست؛ فیلد «'+labels[k]+'» پیدا نشد.';return;}}
+          const box=document.createElement('div');box.style.cssText='display:grid;gap:9px';let count=0;
+          for(const k of keys){const before=current[k],after=data.fields[k];if(JSON.stringify(before)===JSON.stringify(after))continue;count++;
+            const row=document.createElement('fieldset');row.style.cssText='border:1px solid #c3c4c7;padding:10px;border-radius:6px';const label=document.createElement('label');label.style.cssText='font-weight:700;display:block;margin-bottom:6px';const cb=document.createElement('input');cb.type='checkbox';cb.name='fields[]';cb.value=k;cb.style.marginLeft='7px';label.append(cb,document.createTextNode('جایگزینی '+labels[k]));row.append(label);
+            const pair=document.createElement('div');pair.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:8px';
+            for(const [caption,val] of [['فعلی',before],['ورودی',after]]){const wrap=document.createElement('div');const title=document.createElement('strong');title.textContent=caption;const pre=document.createElement('pre');pre.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;max-height:180px;overflow:auto;background:#f6f7f7;padding:8px';let text=typeof val==='string'?val:JSON.stringify(val,null,2);pre.textContent=text===undefined?'(خالی)':text;wrap.append(title,pre);pair.append(wrap)}row.append(pair);box.append(row);
+          }
+          if(!count){out.textContent='هیچ تفاوتی پیدا نشد؛ نوشته تغییری نمی‌کند.';return;}
+          const note=document.createElement('p');note.textContent='هیچ گزینه‌ای از پیش انتخاب نشده است. هر بخشی را که می‌خواهید جایگزین شود جداگانه تیک بزنید؛ متن مقالهٔ منتشرشده پس از تغییر برای بازبینی پزشکی ارجاع می‌شود.';box.prepend(note);out.append(box);apply.dataset.approvedJson=JSON.stringify(data);apply.disabled=false;
+        });
+        apply.addEventListener('click',()=>{const checks=document.querySelectorAll('#aramis-import-preview-output input[name="fields[]"]:checked');if(!checks.length||!apply.dataset.approvedJson){alert('ابتدا پیش‌نمایش را ببینید و دست‌کم یک بخش را تیک بزنید.');return;}if(!window.confirm('آیا فقط '+checks.length+' بخش انتخاب‌شده جایگزین شوند؟'))return;const values={action:'aramis_article_import',post_id:transfer.dataset.postId,aramis_article_import_nonce:transfer.dataset.nonce,base_hash:transfer.dataset.baseHash,import_json:apply.dataset.approvedJson};checks.forEach((cb,index)=>values['fields['+index+']']=cb.value);apply.disabled=true;sendImport(transfer.dataset.endpoint,values);});
+      })();
+      </script>
+      <?php endif; ?>
+    </div>
+    <?php
+}
+
 add_action('add_meta_boxes', function () {
     foreach (['post', 'page'] as $type) {
         add_meta_box('aramis-seo-geo-fields', 'فیلدهای SEO و GEO آرامیس', 'aramis_ai_seo_editor_fields_metabox', $type, 'normal', 'high');
+        add_meta_box('aramis-article-transfer', 'ورود و خروجی کامل مقاله', 'aramis_article_transfer_metabox', $type, 'normal', 'low');
     }
 });
 
