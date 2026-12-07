@@ -627,23 +627,29 @@ add_action('wp_head', function () {
 
     if (is_singular(['post', 'page', 'aramis_area'])) {
         $post_id = get_the_ID();
-        $title   = wp_strip_all_tags(get_the_title($post_id));
-        $desc    = wp_trim_words(wp_strip_all_tags(get_the_excerpt($post_id) ?: get_post_field('post_content', $post_id)), 28, '...');
+        $headline = wp_strip_all_tags(get_the_title($post_id));
+        $title    = $headline;
+        $desc     = wp_trim_words(wp_strip_all_tags(get_the_excerpt($post_id) ?: get_post_field('post_content', $post_id)), 28, '...');
         if (!defined('WPSEO_VERSION') && !defined('RANK_MATH_VERSION')) {
             $custom_seo_title = (string) get_post_meta($post_id, '_aramis_seo_title', true);
             $custom_meta_desc = (string) get_post_meta($post_id, '_aramis_meta_description', true);
             if ($custom_seo_title !== '') $title = $custom_seo_title;
             if ($custom_meta_desc !== '') $desc = $custom_meta_desc;
         }
-        $url     = get_permalink($post_id);
+        $og_title = (string) get_post_meta($post_id, '_aramis_og_title', true);
+        $og_desc  = (string) get_post_meta($post_id, '_aramis_og_description', true);
+        $social_title = (!defined('WPSEO_VERSION') && !defined('RANK_MATH_VERSION') && $og_title !== '') ? $og_title : $title;
+        $social_desc  = (!defined('WPSEO_VERSION') && !defined('RANK_MATH_VERSION') && $og_desc !== '') ? $og_desc : $desc;
+        $canonical = (string) get_post_meta($post_id, '_aramis_canonical_url', true);
+        $url = (!defined('WPSEO_VERSION') && !defined('RANK_MATH_VERSION') && $canonical !== '') ? $canonical : get_permalink($post_id);
         $img     = aramis_get_post_image_url($post_id, 'medium_large');
         $type    = is_singular('post') ? 'article' : 'website';
 
         echo '<meta property="og:locale" content="fa_IR" />' . "\n";
         echo '<meta property="og:site_name" content="' . esc_attr(aramis_get_option('brand_name') ?: 'آرامیس') . '" />' . "\n";
         echo '<meta property="og:type" content="' . esc_attr($type) . '" />' . "\n";
-        echo '<meta property="og:title" content="' . esc_attr($title) . '" />' . "\n";
-        echo '<meta property="og:description" content="' . esc_attr($desc) . '" />' . "\n";
+        echo '<meta property="og:title" content="' . esc_attr($social_title) . '" />' . "\n";
+        echo '<meta property="og:description" content="' . esc_attr($social_desc) . '" />' . "\n";
         echo '<meta property="og:url" content="' . esc_url($url) . '" />' . "\n";
         if ($img) {
             echo '<meta property="og:image" content="' . esc_url($img) . '" />' . "\n";
@@ -653,8 +659,8 @@ add_action('wp_head', function () {
             echo '<meta name="twitter:card" content="summary_large_image" />' . "\n";
             echo '<meta name="twitter:image" content="' . esc_url($img) . '" />' . "\n";
         }
-        echo '<meta name="twitter:title" content="' . esc_attr($title) . '" />' . "\n";
-        echo '<meta name="twitter:description" content="' . esc_attr($desc) . '" />' . "\n";
+        echo '<meta name="twitter:title" content="' . esc_attr($social_title) . '" />' . "\n";
+        echo '<meta name="twitter:description" content="' . esc_attr($social_desc) . '" />' . "\n";
 
         if (is_singular('post')) {
             $brand = aramis_get_option('brand_name') ?: 'مرکز خدمات پزشکی و پرستاری در منزل آرامیس تهران';
@@ -665,6 +671,8 @@ add_action('wp_head', function () {
             $deputy_name = $rev['name'];
             $deputy_url  = $rev['url'];
             $reviewed_at = get_post_meta($post_id, '_aramis_med_reviewed_at', true) ?: get_post_modified_time('c', true, $post_id);
+            $schema_tags = wp_get_post_terms($post_id, 'post_tag', ['fields' => 'names']);
+            if (is_wp_error($schema_tags)) $schema_tags = [];
             $reviewer_schema = [
                 '@type'    => 'Physician',
                 'name'     => $deputy_name,
@@ -677,7 +685,7 @@ add_action('wp_head', function () {
             $article_schema = [
                 '@context'         => 'https://schema.org',
                 '@type'            => ['NewsArticle', 'MedicalWebPage'],
-                'headline'         => $title,
+                'headline'         => $headline,
                 'description'      => $desc,
                 'image'            => $discover_img ? [$discover_img] : [],
                 'datePublished'    => get_post_time('c', true, $post_id),
@@ -685,6 +693,7 @@ add_action('wp_head', function () {
                 'lastReviewed'     => $reviewed_at,
                 'inLanguage'       => 'fa-IR',
                 'mainEntityOfPage' => ['@type' => 'WebPage', '@id' => $url],
+                'keywords'         => array_values(array_filter(array_merge([(string) get_post_meta($post_id, '_aramis_focus_keyword', true)], $schema_tags))),
                 'author'           => ['@type' => 'Organization', 'name' => $brand, 'url' => home_url('/')],
                 'reviewedBy'       => $reviewer_schema,
                 'publisher'        => [
@@ -693,6 +702,20 @@ add_action('wp_head', function () {
                     'logo'  => ['@type' => 'ImageObject', 'url' => $logo],
                 ],
             ];
+            $about_entities = [];
+            $geo_service = (string) get_post_meta($post_id, '_aramis_geo_primary_service', true);
+            $geo_entity = (string) get_post_meta($post_id, '_aramis_geo_entity_name', true);
+            if ($geo_service !== '') $about_entities[] = ['@type' => 'Thing', 'name' => $geo_service];
+            if ($geo_entity !== '') $about_entities[] = ['@type' => 'Organization', 'name' => $geo_entity];
+            if ($about_entities) $article_schema['about'] = $about_entities;
+            $geo_area = (string) get_post_meta($post_id, '_aramis_geo_target_area', true);
+            if ($geo_area !== '') {
+                $place = ['@type' => 'Place', 'name' => $geo_area];
+                $lat = get_post_meta($post_id, '_aramis_geo_latitude', true);
+                $lon = get_post_meta($post_id, '_aramis_geo_longitude', true);
+                if (is_numeric($lat) && is_numeric($lon)) $place['geo'] = ['@type' => 'GeoCoordinates', 'latitude' => (float) $lat, 'longitude' => (float) $lon];
+                $article_schema['spatialCoverage'] = $place;
+            }
             echo '<script type="application/ld+json">' . wp_json_encode($article_schema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . '</script>' . "\n";
         }
     }
