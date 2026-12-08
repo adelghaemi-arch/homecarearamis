@@ -205,9 +205,10 @@ add_action('rest_api_init', function () {
         'callback'            => function () {
             return rest_ensure_response([
                 'theme'          => 'aramis-homecare',
-                'version'        => defined('ARAMIS_THEME_VERSION') ? ARAMIS_THEME_VERSION : '3.11.3',
+                'version'        => defined('ARAMIS_THEME_VERSION') ? ARAMIS_THEME_VERSION : '3.12.0',
                 'release_date'   => '2026-11-29',
                 'latest_changes' => [
+                    'گزارش AI پاسخ‌های ساختاریافته را برای پیشنهادهای قابل‌اعمال بهتر می‌خواند؛ پیش/پس هر تغییر با انتخاب جداگانه نمایش می‌یابد و یافته‌های بدون تغییر امن برای اصلاح دستی مشخص می‌شوند.',
                     'هنگام تایید و انتشار مقاله توسط معاون درمان، تاریخ انتشار گذشته به زمان فعلی سایت تغییر می‌کند؛ تاریخ آینده حفظ می‌شود.',
                     'پشتیبانی از termهای متصل به custom post typeها در بازسازی taxonomy؛ termها و تخصیص‌های خارج از نوشته/برگه snapshot و حفظ می‌شوند.',
                     'رفع خطای Fatal در اعتبارسنجی بازسازی taxonomy و نمایش پیش‌اعتبارسنجی امن در پیشخوان.',
