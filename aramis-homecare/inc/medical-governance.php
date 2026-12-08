@@ -284,16 +284,28 @@ add_action('template_redirect', function () {
 
             if ($pid > 0 && get_post($pid)) {
                 if ($action === 'approve_publish') {
-                    wp_update_post(['ID' => $pid, 'post_status' => 'publish']);
-                    // Permanently freeze historical reviewer snapshot on this post
-                    update_post_meta($pid, '_aramis_med_reviewed_uid', $active_deputy['user_id'] ?: $current_uid);
-                    update_post_meta($pid, '_aramis_med_reviewed_by', $deputy_name);
-                    update_post_meta($pid, '_aramis_med_reviewed_url', $deputy_url);
-                    update_post_meta($pid, '_aramis_med_reviewed_at', current_time('c'));
-                    update_post_meta($pid, '_aramis_med_license_holder', $director_name);
-                    delete_post_meta($pid, '_aramis_med_reject_note');
-                    delete_post_meta($pid, '_aramis_med_ai_review_note');
-                    $flash_msg = '✅ مطلب با تایید علمی ' . esc_html($deputy_name) . ' منتشر شد و سابقه تایید به‌صورت دائمی ثبت گردید.';
+                    $post_to_approve = get_post($pid);
+                    $publish_update = ['ID' => $pid, 'post_status' => 'publish'];
+                    $now_local = current_time('mysql');
+                    if ($post_to_approve && $post_to_approve->post_date < $now_local) {
+                        // Do not publish newly approved content with a backdated publication date.
+                        $publish_update['post_date'] = $now_local;
+                        $publish_update['post_date_gmt'] = current_time('mysql', true);
+                    }
+                    $publish_result = wp_update_post($publish_update, true);
+                    if (is_wp_error($publish_result)) {
+                        $flash_msg = 'خطا در انتشار مطلب پس از تایید: ' . esc_html($publish_result->get_error_message());
+                    } else {
+                        // Permanently freeze historical reviewer snapshot on this post.
+                        update_post_meta($pid, '_aramis_med_reviewed_uid', $active_deputy['user_id'] ?: $current_uid);
+                        update_post_meta($pid, '_aramis_med_reviewed_by', $deputy_name);
+                        update_post_meta($pid, '_aramis_med_reviewed_url', $deputy_url);
+                        update_post_meta($pid, '_aramis_med_reviewed_at', current_time('c'));
+                        update_post_meta($pid, '_aramis_med_license_holder', $director_name);
+                        delete_post_meta($pid, '_aramis_med_reject_note');
+                        delete_post_meta($pid, '_aramis_med_ai_review_note');
+                        $flash_msg = '✅ مطلب با تایید علمی ' . esc_html($deputy_name) . ' منتشر شد و سابقه تایید به‌صورت دائمی ثبت گردید.';
+                    }
                 } elseif ($action === 'reject_return') {
                     wp_update_post(['ID' => $pid, 'post_status' => 'draft']);
                     update_post_meta($pid, '_aramis_med_reject_note', $note ?: 'نیازمند بازنگری و اصلاح توسط ادمین سیستم.');
