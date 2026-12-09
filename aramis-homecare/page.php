@@ -6,8 +6,9 @@ get_header();
 ?>
 <?php while (have_posts()) : the_post(); ?>
   <?php
-  $request_page_slug = rawurldecode((string) get_post_field('post_name', get_the_ID()));
-  if ($request_page_slug === 'ثبت-درخواست-خدمات') :
+  $page_id = (int) get_the_ID();
+  $page_slug = rawurldecode((string) get_post_field('post_name', $page_id));
+  if ($page_slug === 'ثبت-درخواست-خدمات') :
   ?>
     <main id="aramis-service-request-page">
       <section class="section alt">
@@ -22,14 +23,12 @@ get_header();
           </p>
         </div>
       </section>
-
       <?php get_template_part('template-parts/admission-form'); ?>
-
       <section class="section">
         <div class="container" style="max-width:880px;">
           <h2 class="section-title">انتخاب خدمت موردنیاز</h2>
           <p class="section-sub">در فرم، نوع خدمت را انتخاب کنید. برای آشنایی بیشتر با برخی خدمات آرامیس، راهنماهای زیر در دسترس‌اند:</p>
-          <ul style="display:flex;flex-wrap:wrap;gap:12px 24px;list-style:none;padding:0;margin:20px 0 0;">
+          <ul class="aramis-page-service-links">
             <li><a href="<?php echo esc_url(home_url('/home-visit-doctor/')); ?>">ویزیت پزشک در منزل</a></li>
             <li><a href="<?php echo esc_url(home_url('/home-care-services/')); ?>">مراقبت و پرستاری در منزل</a></li>
             <li><a href="<?php echo esc_url(home_url('/physiotherapy-at-home/')); ?>">فیزیوتراپی در منزل</a></li>
@@ -38,22 +37,49 @@ get_header();
         </div>
       </section>
     </main>
-  <?php else : ?>
-    <main class="section">
-      <div class="container" style="max-width:880px;">
-        <article>
-          <h1 class="section-title" style="margin-bottom:18px;"><?php the_title(); ?></h1>
-          <div class="entry-content"><?php the_content(); ?></div>
-          <?php $page_tags = get_the_tags(); if (!empty($page_tags) && !is_wp_error($page_tags)) : ?>
-            <div style="margin-top:24px;padding-top:14px;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
-              <strong style="font-size:.86rem;color:var(--primary-dark);">موضوع‌ها:</strong>
-              <?php foreach ($page_tags as $page_tag) : ?>
-                <a href="<?php echo esc_url(get_tag_link($page_tag->term_id)); ?>" style="background:var(--primary-soft);border:1px solid var(--border);color:var(--primary);padding:4px 11px;border-radius:8px;font-size:.82rem;font-weight:700;">#<?php echo esc_html(str_replace(' ', '_', $page_tag->name)); ?></a>
-              <?php endforeach; ?>
-            </div>
+  <?php else :
+    $content = apply_filters('the_content', get_the_content());
+    $has_content_h1 = is_string($content) && preg_match('/<h1\b/i', $content);
+    $request_page_url = function_exists('aramis_service_request_page_url') ? aramis_service_request_page_url() : home_url('/%d8%ab%d8%a8%d8%aa-%d8%af%d8%b1%d8%ae%d9%88%d8%a7%d8%b3%d8%aa-%d8%ae%d8%af%d9%85%d8%a7%d8%aa/');
+    $utility_slugs = ['terms-of-service', 'privacy-policy', 'ثبت-درخواست-خدمات', 'ثبت-نظر-سنجی-خدمات-درمانی-آرامیس', 'تماس-با-ما', 'about-us'];
+    $is_utility_page = in_array($page_slug, $utility_slugs, true)
+      || preg_match('/(?:terms|privacy|policy|contact|about|survey|feedback|review|thank|قوانین|حریم|تماس|درباره|نظرسنجی|نظر)/iu', $page_slug);
+    $show_service_cta = !$is_utility_page;
+    ?>
+    <main class="aramis-page-shell">
+      <section class="aramis-page-hero">
+        <div class="container">
+          <nav class="aramis-breadcrumb" aria-label="مسیر صفحه">
+            <a href="<?php echo esc_url(home_url('/')); ?>">صفحه اصلی</a>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page"><?php echo esc_html(get_the_title($page_id)); ?></span>
+          </nav>
+          <?php if (!$has_content_h1) : ?>
+            <h1 class="aramis-page-title"><?php echo esc_html(get_the_title($page_id)); ?></h1>
           <?php endif; ?>
-        </article>
-      </div>
+        </div>
+      </section>
+      <section class="section aramis-page-body">
+        <div class="container">
+          <article <?php post_class('aramis-page-article'); ?>>
+            <?php if (has_post_thumbnail($page_id)) : ?>
+              <figure class="aramis-page-featured-image">
+                <?php echo get_the_post_thumbnail($page_id, 'large', ['loading' => 'eager', 'fetchpriority' => 'high']); ?>
+              </figure>
+            <?php endif; ?>
+            <div class="entry-content aramis-page-content"><?php echo $content; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- WordPress the_content filters apply kses and shortcode rendering. ?></div>
+          </article>
+          <?php if ($show_service_cta) : ?>
+            <aside class="aramis-page-cta" aria-label="ثبت درخواست خدمات">
+              <div>
+                <h2>برای خدمات در منزل درخواست ثبت کنید</h2>
+                <p>نوع خدمت و منطقه موردنظر را انتخاب کنید تا کارشناسان آرامیس درخواست شما را بررسی و برای هماهنگی تماس بگیرند.</p>
+              </div>
+              <a class="btn btn-primary" href="<?php echo esc_url(aramis_admission_href($request_page_url . '#admission')); ?>"<?php echo aramis_admission_link_attrs(); ?>>ثبت درخواست خدمات</a>
+            </aside>
+          <?php endif; ?>
+        </div>
+      </section>
     </main>
   <?php endif; ?>
 <?php endwhile; ?>

@@ -205,9 +205,11 @@ add_action('rest_api_init', function () {
         'callback'            => function () {
             return rest_ensure_response([
                 'theme'          => 'aramis-homecare',
-                'version'        => defined('ARAMIS_THEME_VERSION') ? ARAMIS_THEME_VERSION : '3.13.0',
+                'version'        => defined('ARAMIS_THEME_VERSION') ? ARAMIS_THEME_VERSION : '3.14.0',
                 'release_date'   => '2026-11-29',
                 'latest_changes' => [
+                    'قالب برگه‌های عمومی به ساختار واکنش‌گرا و خواناتر ارتقا یافت؛ صفحهٔ درخواست فرم مشترک خود را حفظ می‌کند و صفحات utility CTA خدمات نمی‌گیرند.',
+                    'SEO برگه‌ها از metadata صریح استفاده می‌کند و برای description خالی، از متن همان برگه fallback می‌سازد؛ URL و canonical تغییر نمی‌کنند.',
                     'برگهٔ ثبت درخواست خدمات با محتوای هدفمند SEO/GEO نمایش داده می‌شود و همان فرم مشترک صفحه اصلی را از template-part واحد می‌گیرد؛ نامک و canonical فعلی حفظ می‌شوند.',
                     'گزارش AI پاسخ‌های ساختاریافته را برای پیشنهادهای قابل‌اعمال بهتر می‌خواند؛ پیش/پس هر تغییر با انتخاب جداگانه نمایش می‌یابد و یافته‌های بدون تغییر امن برای اصلاح دستی مشخص می‌شوند.',
                     'هنگام تایید و انتشار مقاله توسط معاون درمان، تاریخ انتشار گذشته به زمان فعلی سایت تغییر می‌کند؛ تاریخ آینده حفظ می‌شود.',

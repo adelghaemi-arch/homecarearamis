@@ -3,7 +3,7 @@ Theme Name: Aramis Homecare
 Theme URI: https://homecarearamis.ir
 Author: Aramis Homecare Team
 Description: پوسته اختصاصی و بهینه‌شده برای سئو، GEO و LLM مرکز خدمات پزشکی و پرستاری در منزل آرامیس تهران (همراه با سیستم مدیریت لید، پیامک کاوه‌نگار و صفحات اختصاصی مناطق تهران).
-Version: 3.13.0
+Version: 3.14.0
 Requires at least: 6.0
 Tested up to: 6.7
 Requires PHP: 7.4
@@ -583,4 +583,120 @@ article img {
   background: var(--primary);
   border-color: var(--primary);
   color: #fff;
+}
+
+/* ---------- Responsive editorial layout for WordPress pages ---------- */
+.aramis-page-shell { min-height: 45vh; }
+.aramis-page-hero {
+  padding: 24px 0 30px;
+  background: linear-gradient(180deg, var(--primary-soft), var(--bg));
+  border-bottom: 1px solid var(--border);
+}
+.aramis-page-hero .container { max-width: 960px; }
+.aramis-page-hero .aramis-breadcrumb { margin-bottom: 12px; }
+.aramis-page-title {
+  color: var(--primary-dark);
+  font-size: clamp(1.55rem, 4vw, 2.35rem);
+  line-height: 1.5;
+  font-weight: 900;
+  text-wrap: balance;
+}
+.aramis-page-body { padding-top: clamp(28px, 5vw, 52px); }
+.aramis-page-body > .container { max-width: 1000px; }
+.aramis-page-article {
+  min-width: 0;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: clamp(18px, 3.5vw, 38px);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+.aramis-page-featured-image {
+  overflow: hidden;
+  margin: 0 0 28px;
+  border-radius: var(--radius-md);
+  background: var(--bg-alt);
+}
+.aramis-page-featured-image img {
+  width: 100%;
+  max-height: 480px;
+  object-fit: cover;
+}
+.aramis-page-content {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--text);
+  font-size: clamp(0.98rem, 1.5vw, 1.06rem);
+  line-height: 2.05;
+}
+.aramis-page-content > * + * { margin-top: 1.15em; }
+.aramis-page-content h1,
+.aramis-page-content h2,
+.aramis-page-content h3,
+.aramis-page-content h4 {
+  color: var(--primary-dark);
+  line-height: 1.65;
+  font-weight: 850;
+  text-wrap: pretty;
+}
+.aramis-page-content h1 { font-size: clamp(1.55rem, 3.5vw, 2.1rem); }
+.aramis-page-content h2 { font-size: clamp(1.3rem, 2.8vw, 1.72rem); }
+.aramis-page-content h3 { font-size: clamp(1.12rem, 2.2vw, 1.4rem); }
+.aramis-page-content h4 { font-size: 1.08rem; }
+.aramis-page-content p { margin-bottom: 0; }
+.aramis-page-content ul,
+.aramis-page-content ol { padding-inline-start: 1.6em; }
+.aramis-page-content li + li { margin-top: 0.35em; }
+.aramis-page-content a:not(.btn) {
+  color: var(--primary-dark);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: rgba(var(--primary-rgb), 0.4);
+  text-underline-offset: 3px;
+}
+.aramis-page-content img,
+.aramis-page-content video,
+.aramis-page-content iframe { max-width: 100%; }
+.aramis-page-content img { height: auto; margin-inline: auto; border-radius: var(--radius-sm); }
+.aramis-page-content blockquote {
+  padding: 14px 18px;
+  border-inline-start: 4px solid var(--primary);
+  border-radius: var(--radius-sm);
+  background: var(--primary-soft);
+  color: var(--muted);
+}
+.aramis-page-content table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; }
+.aramis-page-content th,
+.aramis-page-content td { padding: 9px 12px; border: 1px solid var(--border); }
+.aramis-page-content th { background: var(--primary-soft); color: var(--primary-dark); }
+.aramis-page-cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  max-width: 900px;
+  margin: 24px auto 0;
+  padding: clamp(18px, 3vw, 28px);
+  border: 1px solid var(--primary-light);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(135deg, var(--primary-soft), var(--bg));
+  box-shadow: var(--shadow-sm);
+}
+.aramis-page-cta h2 { margin-bottom: 5px; color: var(--primary-dark); font-size: 1.18rem; line-height: 1.6; }
+.aramis-page-cta p { max-width: 620px; color: var(--muted); font-size: 0.94rem; }
+.aramis-page-cta .btn { flex: 0 0 auto; }
+.aramis-page-service-links { display: flex; flex-wrap: wrap; gap: 12px 24px; list-style: none; padding: 0; margin: 20px 0 0; }
+.aramis-page-service-links a { color: var(--primary); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 640px) {
+  .aramis-page-hero { padding: 18px 0 22px; }
+  .aramis-page-article { padding: 16px; border-radius: var(--radius-md); }
+  .aramis-page-featured-image { margin-bottom: 20px; }
+  .aramis-page-cta { flex-direction: column; align-items: stretch; gap: 14px; text-align: center; }
+  .aramis-page-cta .btn { width: 100%; }
+  .aramis-page-content table { font-size: 0.88rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .aramis-page-shell, .aramis-page-shell * { scroll-behavior: auto !important; }
 }

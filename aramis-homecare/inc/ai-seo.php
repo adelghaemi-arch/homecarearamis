@@ -1264,6 +1264,56 @@ function aramis_is_service_request_page(int $post_id = 0): bool {
     return $post && $post->post_type === 'page' && rawurldecode((string) $post->post_name) === 'ثبت-درخواست-خدمات';
 }
 
+function aramis_page_seo_defaults(int $post_id): array {
+    $post = get_post($post_id);
+    if (!$post || $post->post_type !== 'page') return [];
+    $slug = rawurldecode((string) $post->post_name);
+    // Only add a fixed fallback where the page's existing approved SEO copy is known.
+    // All other pages retain their saved metadata or derive a conservative excerpt from their own content.
+    $profiles = [
+        'physiotherapy-at-home' => [
+            'seo_title' => 'فیزیوتراپی در منزل تهران | آرامیس',
+            'meta_description' => 'فیزیوتراپی در منزل تهران برای سالمندان و بیماران سکته مغزی، ارتوپدی و توانبخشی پس از جراحی؛ پوشش همه مناطق تهران.',
+        ],
+    ];
+    return $profiles[$slug] ?? [];
+}
+
+function aramis_page_seo_value(string $field, int $post_id = 0, string $current = ''): string {
+    $post_id = $post_id ?: (int) get_queried_object_id();
+    $post = $post_id ? get_post($post_id) : null;
+    if (!$post || $post->post_type !== 'page') return $current;
+    if (aramis_is_service_request_page($post_id)) return aramis_service_request_seo_value($field, $post_id);
+    $meta_keys = [
+        'seo_title' => ['_aramis_seo_title', '_yoast_wpseo_title', 'rank_math_title'],
+        'meta_description' => ['_aramis_meta_description', '_yoast_wpseo_metadesc', 'rank_math_description'],
+        'og_title' => ['_aramis_og_title', '_yoast_wpseo_opengraph-title', 'rank_math_facebook_title'],
+        'og_description' => ['_aramis_og_description', '_yoast_wpseo_opengraph-description', 'rank_math_facebook_description'],
+    ];
+    foreach ((array) ($meta_keys[$field] ?? []) as $meta_key) {
+        $saved = trim((string) get_post_meta($post_id, $meta_key, true));
+        if ($saved !== '') return $saved;
+    }
+    $profile = aramis_page_seo_defaults($post_id);
+    if (isset($profile[$field]) && trim((string) $profile[$field]) !== '') return (string) $profile[$field];
+    if ($field === 'og_title') return aramis_page_seo_value('seo_title', $post_id, $current);
+    if ($field === 'og_description') return aramis_page_seo_value('meta_description', $post_id, $current);
+    if ($field === 'seo_title') return $current !== '' ? $current : get_the_title($post_id);
+    if ($field === 'meta_description') {
+        if ($current !== '') return $current;
+        // A static front page is assembled from theme sections; don't turn its raw page-builder
+        // content into a misleading fallback description when an explicit description is absent.
+        if (is_front_page() && $post_id === (int) get_queried_object_id()) return '';
+        $excerpt = trim((string) get_post_field('post_excerpt', $post_id));
+        $source = $excerpt !== '' ? $excerpt : (string) get_post_field('post_content', $post_id);
+        $source = strip_shortcodes($source);
+        $source = preg_replace('/<[^>]*>/u', ' ', $source);
+        $source = trim(preg_replace('/\\s+/u', ' ', wp_strip_all_tags($source)));
+        return $source !== '' ? wp_trim_words($source, 32, '…') : '';
+    }
+    return $current;
+}
+
 function aramis_service_request_seo_value(string $field, int $post_id = 0): string {
     $defaults = [
         'seo_title' => 'ثبت درخواست خدمات پزشکی و پرستاری در منزل تهران | آرامیس',
@@ -1286,43 +1336,42 @@ function aramis_service_request_seo_value(string $field, int $post_id = 0): stri
     return $defaults[$field];
 }
 
-/** Theme and plugin SEO fallbacks for the request landing page; explicit editor metadata wins. */
+/** Theme and SEO-plugin metadata fallbacks for pages; explicit editor metadata wins. */
 add_filter('pre_get_document_title', function ($title) {
-    if (aramis_is_service_request_page()) return aramis_service_request_seo_value('seo_title');
-    if (!is_singular(['post', 'page']) || defined('WPSEO_VERSION') || defined('RANK_MATH_VERSION')) return $title;
+    if (is_page()) return aramis_page_seo_value('seo_title', (int) get_queried_object_id(), (string) $title);
+    if (!is_singular('post') || defined('WPSEO_VERSION') || defined('RANK_MATH_VERSION')) return $title;
     $custom = (string) get_post_meta(get_queried_object_id(), '_aramis_seo_title', true);
     return $custom !== '' ? $custom : $title;
 }, 100);
 
 add_filter('wpseo_title', function ($title) {
-    return aramis_is_service_request_page() ? aramis_service_request_seo_value('seo_title') : $title;
+    return is_page() ? aramis_page_seo_value('seo_title', (int) get_queried_object_id(), (string) $title) : $title;
 }, 100);
 add_filter('wpseo_metadesc', function ($description) {
-    return aramis_is_service_request_page() ? aramis_service_request_seo_value('meta_description') : $description;
+    return is_page() ? aramis_page_seo_value('meta_description', (int) get_queried_object_id(), (string) $description) : $description;
 }, 100);
 add_filter('rank_math/frontend/title', function ($title) {
-    return aramis_is_service_request_page() ? aramis_service_request_seo_value('seo_title') : $title;
+    return is_page() ? aramis_page_seo_value('seo_title', (int) get_queried_object_id(), (string) $title) : $title;
 }, 100);
 add_filter('rank_math/frontend/description', function ($description) {
-    return aramis_is_service_request_page() ? aramis_service_request_seo_value('meta_description') : $description;
+    return is_page() ? aramis_page_seo_value('meta_description', (int) get_queried_object_id(), (string) $description) : $description;
 }, 100);
 add_filter('wpseo_opengraph_title', function ($title) {
-    return aramis_is_service_request_page() ? aramis_service_request_seo_value('og_title') : $title;
+    return is_page() ? aramis_page_seo_value('og_title', (int) get_queried_object_id(), (string) $title) : $title;
 }, 100);
 add_filter('wpseo_opengraph_desc', function ($description) {
-    return aramis_is_service_request_page() ? aramis_service_request_seo_value('og_description') : $description;
+    return is_page() ? aramis_page_seo_value('og_description', (int) get_queried_object_id(), (string) $description) : $description;
 }, 100);
 add_filter('rank_math/opengraph/facebook/title', function ($title) {
-    return aramis_is_service_request_page() ? aramis_service_request_seo_value('og_title') : $title;
+    return is_page() ? aramis_page_seo_value('og_title', (int) get_queried_object_id(), (string) $title) : $title;
 }, 100);
 add_filter('rank_math/opengraph/facebook/description', function ($description) {
-    return aramis_is_service_request_page() ? aramis_service_request_seo_value('og_description') : $description;
+    return is_page() ? aramis_page_seo_value('og_description', (int) get_queried_object_id(), (string) $description) : $description;
 }, 100);
 
 add_action('wp_head', function () {
-    if (!is_singular(['post', 'page']) || defined('WPSEO_VERSION') || defined('RANK_MATH_VERSION')) return;
-    $description = (string) get_post_meta(get_queried_object_id(), '_aramis_meta_description', true);
-    if ($description === '' && aramis_is_service_request_page()) $description = aramis_service_request_seo_value('meta_description');
+    if (!is_page() || defined('WPSEO_VERSION') || defined('RANK_MATH_VERSION')) return;
+    $description = aramis_page_seo_value('meta_description', (int) get_queried_object_id());
     if ($description !== '') {
         echo '<meta name="description" content="' . esc_attr($description) . '" />' . "\n";
     }
