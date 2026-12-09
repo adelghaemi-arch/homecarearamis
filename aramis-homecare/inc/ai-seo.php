@@ -1258,17 +1258,71 @@ function aramis_render_ai_seo_page(): void {
     <?php
 }
 
-/** Theme-owned SEO fallbacks for applied metadata, only when an SEO plugin is absent. */
+function aramis_is_service_request_page(int $post_id = 0): bool {
+    $post_id = $post_id ?: (int) get_queried_object_id();
+    $post = $post_id ? get_post($post_id) : null;
+    return $post && $post->post_type === 'page' && rawurldecode((string) $post->post_name) === 'ثبت-درخواست-خدمات';
+}
+
+function aramis_service_request_seo_value(string $field, int $post_id = 0): string {
+    $defaults = [
+        'seo_title' => 'ثبت درخواست خدمات پزشکی و پرستاری در منزل تهران | آرامیس',
+        'meta_description' => 'برای درخواست ویزیت پزشک، پرستاری، فیزیوتراپی یا آزمایش در منزل تهران، فرم آرامیس را تکمیل کنید. خدمت و منطقه را انتخاب کنید تا کارشناسان برای هماهنگی با شما تماس بگیرند.',
+        'og_title' => 'ثبت درخواست خدمات پزشکی و پرستاری در منزل | آرامیس',
+        'og_description' => 'فرم یکپارچه آرامیس برای ثبت درخواست خدمات پزشکی و پرستاری در منزل تهران؛ انتخاب خدمت و منطقه در همین صفحه.',
+    ];
+    if (!isset($defaults[$field])) return '';
+    $post_id = $post_id ?: (int) get_queried_object_id();
+    $meta_keys = [
+        'seo_title' => ['_aramis_seo_title', '_yoast_wpseo_title', 'rank_math_title'],
+        'meta_description' => ['_aramis_meta_description', '_yoast_wpseo_metadesc', 'rank_math_description'],
+        'og_title' => ['_aramis_og_title', '_yoast_wpseo_opengraph-title', 'rank_math_facebook_title'],
+        'og_description' => ['_aramis_og_description', '_yoast_wpseo_opengraph-description', 'rank_math_facebook_description'],
+    ];
+    foreach ($meta_keys[$field] as $meta_key) {
+        $value = trim((string) get_post_meta($post_id, $meta_key, true));
+        if ($value !== '') return $value;
+    }
+    return $defaults[$field];
+}
+
+/** Theme and plugin SEO fallbacks for the request landing page; explicit editor metadata wins. */
 add_filter('pre_get_document_title', function ($title) {
-    if (!is_singular(['post', 'page'])) return $title;
-    if (defined('WPSEO_VERSION') || defined('RANK_MATH_VERSION')) return $title;
+    if (aramis_is_service_request_page()) return aramis_service_request_seo_value('seo_title');
+    if (!is_singular(['post', 'page']) || defined('WPSEO_VERSION') || defined('RANK_MATH_VERSION')) return $title;
     $custom = (string) get_post_meta(get_queried_object_id(), '_aramis_seo_title', true);
     return $custom !== '' ? $custom : $title;
-}, 20);
+}, 100);
+
+add_filter('wpseo_title', function ($title) {
+    return aramis_is_service_request_page() ? aramis_service_request_seo_value('seo_title') : $title;
+}, 100);
+add_filter('wpseo_metadesc', function ($description) {
+    return aramis_is_service_request_page() ? aramis_service_request_seo_value('meta_description') : $description;
+}, 100);
+add_filter('rank_math/frontend/title', function ($title) {
+    return aramis_is_service_request_page() ? aramis_service_request_seo_value('seo_title') : $title;
+}, 100);
+add_filter('rank_math/frontend/description', function ($description) {
+    return aramis_is_service_request_page() ? aramis_service_request_seo_value('meta_description') : $description;
+}, 100);
+add_filter('wpseo_opengraph_title', function ($title) {
+    return aramis_is_service_request_page() ? aramis_service_request_seo_value('og_title') : $title;
+}, 100);
+add_filter('wpseo_opengraph_desc', function ($description) {
+    return aramis_is_service_request_page() ? aramis_service_request_seo_value('og_description') : $description;
+}, 100);
+add_filter('rank_math/opengraph/facebook/title', function ($title) {
+    return aramis_is_service_request_page() ? aramis_service_request_seo_value('og_title') : $title;
+}, 100);
+add_filter('rank_math/opengraph/facebook/description', function ($description) {
+    return aramis_is_service_request_page() ? aramis_service_request_seo_value('og_description') : $description;
+}, 100);
 
 add_action('wp_head', function () {
     if (!is_singular(['post', 'page']) || defined('WPSEO_VERSION') || defined('RANK_MATH_VERSION')) return;
     $description = (string) get_post_meta(get_queried_object_id(), '_aramis_meta_description', true);
+    if ($description === '' && aramis_is_service_request_page()) $description = aramis_service_request_seo_value('meta_description');
     if ($description !== '') {
         echo '<meta name="description" content="' . esc_attr($description) . '" />' . "\n";
     }

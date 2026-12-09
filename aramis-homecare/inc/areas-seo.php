@@ -630,6 +630,10 @@ add_action('wp_head', function () {
         $headline = wp_strip_all_tags(get_the_title($post_id));
         $title    = $headline;
         $desc     = wp_trim_words(wp_strip_all_tags(get_the_excerpt($post_id) ?: get_post_field('post_content', $post_id)), 28, '...');
+        if (function_exists('aramis_is_service_request_page') && aramis_is_service_request_page($post_id)) {
+            $title = aramis_service_request_seo_value('seo_title', $post_id);
+            $desc = aramis_service_request_seo_value('meta_description', $post_id);
+        }
         if (!defined('WPSEO_VERSION') && !defined('RANK_MATH_VERSION')) {
             $custom_seo_title = (string) get_post_meta($post_id, '_aramis_seo_title', true);
             $custom_meta_desc = (string) get_post_meta($post_id, '_aramis_meta_description', true);
@@ -638,6 +642,10 @@ add_action('wp_head', function () {
         }
         $og_title = (string) get_post_meta($post_id, '_aramis_og_title', true);
         $og_desc  = (string) get_post_meta($post_id, '_aramis_og_description', true);
+        if (function_exists('aramis_is_service_request_page') && aramis_is_service_request_page($post_id)) {
+            $og_title = aramis_service_request_seo_value('og_title', $post_id);
+            $og_desc = aramis_service_request_seo_value('og_description', $post_id);
+        }
         $social_title = (!defined('WPSEO_VERSION') && !defined('RANK_MATH_VERSION') && $og_title !== '') ? $og_title : $title;
         $social_desc  = (!defined('WPSEO_VERSION') && !defined('RANK_MATH_VERSION') && $og_desc !== '') ? $og_desc : $desc;
         $canonical = (string) get_post_meta($post_id, '_aramis_canonical_url', true);
