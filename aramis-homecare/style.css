@@ -3,7 +3,7 @@ Theme Name: Aramis Homecare
 Theme URI: https://homecarearamis.ir
 Author: Aramis Homecare Team
 Description: پوسته اختصاصی و بهینه‌شده برای سئو، GEO و LLM مرکز خدمات پزشکی و پرستاری در منزل آرامیس تهران (همراه با سیستم مدیریت لید، پیامک کاوه‌نگار و صفحات اختصاصی مناطق تهران).
-Version: 3.16.0
+Version: 3.16.1
 Requires at least: 6.0
 Tested up to: 6.7
 Requires PHP: 7.4
@@ -468,6 +468,12 @@ article img {
   display: block;
   margin: 16px auto;
   border-radius: 14px;
+}
+/* Hide image captions on public article pages on both desktop and mobile. */
+.aramis-article-content figcaption,
+.aramis-article-content .wp-caption-text,
+.aramis-article-content .wp-element-caption {
+  display: none !important;
 }
 .aramis-article-content table {
   display: block;

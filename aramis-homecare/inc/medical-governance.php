@@ -398,6 +398,7 @@ add_action('template_redirect', function () {
         .reject-box{background:#fdecea;border:1px solid #f5b7b1;color:#78281f;padding:10px 14px;border-radius:10px;font-size:.86rem;margin:10px 0}
         .preview-body{border-top:1px solid #e4eef1;margin-top:12px;padding-top:12px;font-size:1rem;line-height:2;overflow-wrap:break-word;word-wrap:break-word;max-width:100%}
         .preview-body img,.preview-body figure,.preview-body video,.preview-body iframe{max-width:100% !important;width:auto !important;height:auto !important;border-radius:10px;display:block;margin:10px auto}
+        .preview-body figcaption,.preview-body .wp-caption-text,.preview-body .wp-element-caption{display:none !important}
         .preview-body table{display:block;max-width:100%;overflow-x:auto;border-collapse:collapse}
         .preview-body a{color:var(--primary);font-weight:700;word-break:break-word}
         .actions{margin-top:18px;border-top:2px solid #e4eef1;padding-top:16px;display:flex;flex-direction:column;gap:12px}

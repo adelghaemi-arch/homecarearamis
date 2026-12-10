@@ -205,7 +205,7 @@ add_action('rest_api_init', function () {
         'callback'            => function () {
             return rest_ensure_response([
                 'theme'          => 'aramis-homecare',
-                'version'        => defined('ARAMIS_THEME_VERSION') ? ARAMIS_THEME_VERSION : '3.16.0',
+                'version'        => defined('ARAMIS_THEME_VERSION') ? ARAMIS_THEME_VERSION : '3.16.1',
                 'release_date'   => '2026-11-29',
                 'latest_changes' => [
                     'سایت‌مپ News فقط URL مقاله‌های منتشرشده در ۴۸ ساعت اخیر را نگه می‌دارد و URL قدیمی از آن حذف می‌شود.',
