@@ -1267,16 +1267,14 @@ function aramis_is_service_request_page(int $post_id = 0): bool {
 function aramis_page_seo_defaults(int $post_id): array {
     $post = get_post($post_id);
     if (!$post || $post->post_type !== 'page') return [];
-    $slug = rawurldecode((string) $post->post_name);
-    // Only add a fixed fallback where the page's existing approved SEO copy is known.
-    // All other pages retain their saved metadata or derive a conservative excerpt from their own content.
-    $profiles = [
-        'physiotherapy-at-home' => [
-            'seo_title' => 'فیزیوتراپی در منزل تهران | آرامیس',
-            'meta_description' => 'فیزیوتراپی در منزل تهران برای سالمندان و بیماران سکته مغزی، ارتوپدی و توانبخشی پس از جراحی؛ پوشش همه مناطق تهران.',
-        ],
-    ];
-    return $profiles[$slug] ?? [];
+    $override = function_exists('aramis_get_page_content_override') ? aramis_get_page_content_override($post_id) : null;
+    if (is_array($override)) {
+        $values = array_intersect_key($override, array_flip(['seo_title', 'meta_description']));
+        if (isset($values['seo_title'])) $values['og_title'] = $values['seo_title'];
+        if (isset($values['meta_description'])) $values['og_description'] = $values['meta_description'];
+        return $values;
+    }
+    return [];
 }
 
 function aramis_page_seo_value(string $field, int $post_id = 0, string $current = ''): string {
@@ -1284,6 +1282,10 @@ function aramis_page_seo_value(string $field, int $post_id = 0, string $current 
     $post = $post_id ? get_post($post_id) : null;
     if (!$post || $post->post_type !== 'page') return $current;
     if (aramis_is_service_request_page($post_id)) return aramis_service_request_seo_value($field, $post_id);
+    // Page overrides are deliberate front-end corrections shipped with this theme release.
+    // They take precedence over stale page/plugin metadata, without rewriting stored meta or canonicals.
+    $profile = aramis_page_seo_defaults($post_id);
+    if (isset($profile[$field]) && trim((string) $profile[$field]) !== '') return (string) $profile[$field];
     $meta_keys = [
         'seo_title' => ['_aramis_seo_title', '_yoast_wpseo_title', 'rank_math_title'],
         'meta_description' => ['_aramis_meta_description', '_yoast_wpseo_metadesc', 'rank_math_description'],

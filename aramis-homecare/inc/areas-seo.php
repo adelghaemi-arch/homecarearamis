@@ -768,6 +768,24 @@ add_action('init', function () {
     }
 }, 20);
 
+/** Return only the newest published posts whose original publication time is within 48 hours. */
+function aramis_get_news_sitemap_posts(): array {
+    $now_gmt = time();
+    return get_posts([
+        'post_type'      => 'post',
+        'post_status'    => 'publish',
+        'numberposts'    => 50,
+        'orderby'        => 'date',
+        'order'          => 'DESC',
+        'date_query'     => [[
+            'column'    => 'post_date_gmt',
+            'after'     => gmdate('Y-m-d H:i:s', $now_gmt - (2 * DAY_IN_SECONDS)),
+            'before'    => gmdate('Y-m-d H:i:s', $now_gmt),
+            'inclusive' => true,
+        ]],
+    ]);
+}
+
 add_action('template_redirect', function () {
     $req_path = trim((string) wp_parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH), '/');
     if ($req_path !== 'news-sitemap.xml') {
@@ -782,13 +800,7 @@ add_action('template_redirect', function () {
     header('X-Robots-Tag: noindex, follow');
 
     $brand = aramis_get_option('brand_name') ?: 'آرامیس - خدمات درمانی در منزل تهران';
-    $posts = get_posts([
-        'post_type'   => 'post',
-        'post_status' => 'publish',
-        'numberposts' => 50,
-        'orderby'     => 'date',
-        'order'       => 'DESC',
-    ]);
+    $posts = aramis_get_news_sitemap_posts();
 
     echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
     echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">' . "\n";

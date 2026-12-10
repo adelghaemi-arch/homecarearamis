@@ -3,7 +3,7 @@ Theme Name: Aramis Homecare
 Theme URI: https://homecarearamis.ir
 Author: Aramis Homecare Team
 Description: پوسته اختصاصی و بهینه‌شده برای سئو، GEO و LLM مرکز خدمات پزشکی و پرستاری در منزل آرامیس تهران (همراه با سیستم مدیریت لید، پیامک کاوه‌نگار و صفحات اختصاصی مناطق تهران).
-Version: 3.14.0
+Version: 3.16.0
 Requires at least: 6.0
 Tested up to: 6.7
 Requires PHP: 7.4
@@ -699,4 +699,50 @@ article img {
 }
 @media (prefers-reduced-motion: reduce) {
   .aramis-page-shell, .aramis-page-shell * { scroll-behavior: auto !important; }
+}
+
+/* Page content overrides shipped in v3.15.0 */
+.aramis-page-content .aramis-content-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  gap: 16px;
+  margin: 20px 0;
+}
+.aramis-page-content .aramis-content-card {
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-alt);
+  box-shadow: var(--shadow-sm);
+}
+.aramis-page-content .aramis-content-card h2,
+.aramis-page-content .aramis-content-card h3 { margin: 0 0 8px; font-size: 1.08rem; }
+.aramis-page-content .aramis-content-card p { margin: 0 0 8px; }
+.aramis-page-content .aramis-content-card a { display: inline-block; margin-top: 7px; }
+.aramis-page-content .aramis-info-note {
+  margin: 22px 0;
+  padding: 14px 18px;
+  border-inline-start: 4px solid var(--primary);
+  border-radius: var(--radius-sm);
+  background: var(--primary-soft);
+  color: var(--primary-dark);
+}
+.aramis-page-content .aramis-faq {
+  margin: 12px 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-alt);
+}
+.aramis-page-content .aramis-faq summary {
+  padding: 12px 16px;
+  color: var(--primary-dark);
+  font-weight: 800;
+  cursor: pointer;
+}
+.aramis-page-content .aramis-faq p { padding: 0 16px 14px; }
+.aramis-page-content .aramis-faq:focus-within { outline: 2px solid var(--primary); outline-offset: 2px; }
+@media (max-width: 640px) {
+  .aramis-page-content .aramis-content-grid { grid-template-columns: 1fr; gap: 12px; }
+  .aramis-page-content .aramis-content-card { padding: 15px; }
 }

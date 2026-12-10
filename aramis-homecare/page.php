@@ -38,10 +38,14 @@ get_header();
       </section>
     </main>
   <?php else :
-    $content = apply_filters('the_content', get_the_content());
+    $page_override = function_exists('aramis_get_page_content_override') ? aramis_get_page_content_override($page_id) : null;
+    $display_title = is_array($page_override) && !empty($page_override['title']) ? (string) $page_override['title'] : get_the_title($page_id);
+    $content = is_array($page_override) && isset($page_override['content'])
+      ? (string) $page_override['content']
+      : apply_filters('the_content', get_the_content());
     $has_content_h1 = is_string($content) && preg_match('/<h1\b/i', $content);
     $request_page_url = function_exists('aramis_service_request_page_url') ? aramis_service_request_page_url() : home_url('/%d8%ab%d8%a8%d8%aa-%d8%af%d8%b1%d8%ae%d9%88%d8%a7%d8%b3%d8%aa-%d8%ae%d8%af%d9%85%d8%a7%d8%aa/');
-    $utility_slugs = ['terms-of-service', 'privacy-policy', 'ثبت-درخواست-خدمات', 'ثبت-نظر-سنجی-خدمات-درمانی-آرامیس', 'تماس-با-ما', 'about-us'];
+    $utility_slugs = ['terms-of-service', 'privacy-policy', 'ثبت-درخواست-خدمات', 'ثبت-نظر-سنجی-خدمات-درمانی-آرامیس', 'تماس-با-ما', 'about-us', 'آموزش'];
     $is_utility_page = in_array($page_slug, $utility_slugs, true)
       || preg_match('/(?:terms|privacy|policy|contact|about|survey|feedback|review|thank|قوانین|حریم|تماس|درباره|نظرسنجی|نظر)/iu', $page_slug);
     $show_service_cta = !$is_utility_page;
@@ -52,10 +56,10 @@ get_header();
           <nav class="aramis-breadcrumb" aria-label="مسیر صفحه">
             <a href="<?php echo esc_url(home_url('/')); ?>">صفحه اصلی</a>
             <span aria-hidden="true">/</span>
-            <span aria-current="page"><?php echo esc_html(get_the_title($page_id)); ?></span>
+            <span aria-current="page"><?php echo esc_html($display_title); ?></span>
           </nav>
           <?php if (!$has_content_h1) : ?>
-            <h1 class="aramis-page-title"><?php echo esc_html(get_the_title($page_id)); ?></h1>
+            <h1 class="aramis-page-title"><?php echo esc_html($display_title); ?></h1>
           <?php endif; ?>
         </div>
       </section>

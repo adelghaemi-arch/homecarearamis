@@ -205,9 +205,11 @@ add_action('rest_api_init', function () {
         'callback'            => function () {
             return rest_ensure_response([
                 'theme'          => 'aramis-homecare',
-                'version'        => defined('ARAMIS_THEME_VERSION') ? ARAMIS_THEME_VERSION : '3.14.0',
+                'version'        => defined('ARAMIS_THEME_VERSION') ? ARAMIS_THEME_VERSION : '3.16.0',
                 'release_date'   => '2026-11-29',
                 'latest_changes' => [
+                    'سایت‌مپ News فقط URL مقاله‌های منتشرشده در ۴۸ ساعت اخیر را نگه می‌دارد و URL قدیمی از آن حذف می‌شود.',
+                    'محتوای برگه‌های مشکل‌دار در پوسته بازنویسی شده است؛ متن ذخیره‌شده در وردپرس تغییر نمی‌کند. URL و canonical حفظ شده‌اند.',
                     'قالب برگه‌های عمومی به ساختار واکنش‌گرا و خواناتر ارتقا یافت؛ صفحهٔ درخواست فرم مشترک خود را حفظ می‌کند و صفحات utility CTA خدمات نمی‌گیرند.',
                     'SEO برگه‌ها از metadata صریح استفاده می‌کند و برای description خالی، از متن همان برگه fallback می‌سازد؛ URL و canonical تغییر نمی‌کنند.',
                     'برگهٔ ثبت درخواست خدمات با محتوای هدفمند SEO/GEO نمایش داده می‌شود و همان فرم مشترک صفحه اصلی را از template-part واحد می‌گیرد؛ نامک و canonical فعلی حفظ می‌شوند.',
@@ -370,8 +372,8 @@ add_action('rest_api_init', function () {
                 'ignore_sticky_posts' => true,
                 'no_found_rows' => false,
             ]);
-            $news_posts = get_posts(['post_type' => 'post', 'post_status' => 'publish', 'posts_per_page' => 50, 'orderby' => 'date', 'order' => 'DESC', 'fields' => 'ids']);
-            $news_ids = array_map('intval', $news_posts);
+            $news_posts = function_exists('aramis_get_news_sitemap_posts') ? aramis_get_news_sitemap_posts() : [];
+            $news_ids = array_map(static function ($post) { return (int) $post->ID; }, $news_posts);
             $items = [];
             foreach ($query->posts as $post) {
                 $items[] = [
@@ -393,7 +395,7 @@ add_action('rest_api_init', function () {
                 'per_page' => $per_page,
                 'total_pages' => (int) $query->max_num_pages,
                 'news_sitemap_url' => home_url('/news-sitemap.xml'),
-                'news_sitemap_note' => 'The Google News sitemap contains up to the 50 newest published posts; this API list is paginated and can include all supported post statuses.',
+                'news_sitemap_note' => 'The Google News sitemap contains up to 50 published posts from the rolling previous 48 hours; older URLs are excluded. This API list is paginated and can include all supported post statuses.',
                 'items' => $items,
             ]);
         },
@@ -450,7 +452,8 @@ add_action('rest_api_init', function () {
                 'ignore_sticky_posts' => true,
                 'no_found_rows' => false,
             ]);
-            $news_ids = array_map('intval', get_posts(['post_type' => 'post', 'post_status' => 'publish', 'posts_per_page' => 50, 'orderby' => 'date', 'order' => 'DESC', 'fields' => 'ids']));
+            $news_posts = function_exists('aramis_get_news_sitemap_posts') ? aramis_get_news_sitemap_posts() : [];
+            $news_ids = array_map(static function ($post) { return (int) $post->ID; }, $news_posts);
             $articles = [];
             foreach ($query->posts as $post) {
                 $categories = wp_get_post_terms($post->ID, 'category', ['fields' => 'ids']);

@@ -3,9 +3,10 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('ARAMIS_THEME_VERSION', '3.14.0');
+define('ARAMIS_THEME_VERSION', '3.16.0');
 
 require_once get_template_directory() . '/inc/settings.php';
+require_once get_template_directory() . '/inc/page-content.php';
 require_once get_template_directory() . '/inc/appearance.php';
 require_once get_template_directory() . '/inc/leads.php';
 require_once get_template_directory() . '/inc/areas-seo.php';
