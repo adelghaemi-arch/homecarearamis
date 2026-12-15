@@ -189,6 +189,9 @@ function aramis_api_update_article(WP_REST_Request $request, WP_Post $post) {
         if ($resolved_image_id) { $alt = sanitize_text_field($fields['featured_image']['alt']); if ($alt === '') delete_post_meta($resolved_image_id, '_wp_attachment_image_alt'); else update_post_meta($resolved_image_id, '_wp_attachment_image_alt', $alt); }
     }
     if ($requires_review) update_post_meta($post->ID, '_aramis_med_ai_review_note', 'محتوای منتشرشده از طریق REST API ویرایش شد و برای بازبینی پزشکی در کارتابل قرار گرفت.');
+    delete_post_meta($post->ID, '_aramis_ai_seo_score');
+    delete_post_meta($post->ID, '_aramis_ai_seo_checked_gmt');
+    if (function_exists('aramis_litespeed_purge_post')) aramis_litespeed_purge_post((int) $post->ID);
     return ['id' => (int) $post->ID, 'updated' => true, 'modified_gmt' => get_post_field('post_modified_gmt', $post->ID), 'status' => get_post_status($post->ID), 'url' => get_permalink($post->ID), 'review_required' => (bool) $requires_review, 'fields' => array_values(array_keys($fields))];
 }
 
@@ -205,11 +208,11 @@ add_action('rest_api_init', function () {
         'callback'            => function () {
             return rest_ensure_response([
                 'theme'          => 'aramis-homecare',
-                'version'        => defined('ARAMIS_THEME_VERSION') ? ARAMIS_THEME_VERSION : '3.16.1',
+                'version'        => defined('ARAMIS_THEME_VERSION') ? ARAMIS_THEME_VERSION : '3.17.0',
                 'release_date'   => '2026-11-29',
                 'latest_changes' => [
                     'سایت‌مپ News فقط URL مقاله‌های منتشرشده در ۴۸ ساعت اخیر را نگه می‌دارد و URL قدیمی از آن حذف می‌شود.',
-                    'محتوای برگه‌های مشکل‌دار در پوسته بازنویسی شده است؛ متن ذخیره‌شده در وردپرس تغییر نمی‌کند. URL و canonical حفظ شده‌اند.',
+                    'ویرایش محتوای وردپرس اکنون بر override پوسته اولویت دارد؛ اصلاح خودکار SEO/GEO، امتیازدهی و purge کش LiteSpeed برای برگه‌ها و مقاله‌ها اضافه شد.',
                     'قالب برگه‌های عمومی به ساختار واکنش‌گرا و خواناتر ارتقا یافت؛ صفحهٔ درخواست فرم مشترک خود را حفظ می‌کند و صفحات utility CTA خدمات نمی‌گیرند.',
                     'SEO برگه‌ها از metadata صریح استفاده می‌کند و برای description خالی، از متن همان برگه fallback می‌سازد؛ URL و canonical تغییر نمی‌کنند.',
                     'برگهٔ ثبت درخواست خدمات با محتوای هدفمند SEO/GEO نمایش داده می‌شود و همان فرم مشترک صفحه اصلی را از template-part واحد می‌گیرد؛ نامک و canonical فعلی حفظ می‌شوند.',

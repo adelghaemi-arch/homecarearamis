@@ -191,6 +191,8 @@ add_action('admin_init', function () {
 
 function aramis_sanitize_options($input): array {
     $defaults = aramis_default_options();
+    $input = is_array($input) ? $input : [];
+    $previous = array_merge($defaults, (array) get_option('aramis_theme_options', []));
     $clean    = [];
 
     $text_keys = [
@@ -252,7 +254,9 @@ function aramis_sanitize_options($input): array {
     }
 
     foreach (['logo_url', 'footer_logo_url', 'site_icon_url', 'apple_icon_url', 'og_image_url', 'hero_image_url', 'b2b_catalog_url', 'referral_url'] as $k) {
-        $clean[$k] = isset($input[$k]) ? esc_url_raw(trim((string) $input[$k])) : ($defaults[$k] ?? '');
+        // An explicit empty string means clear the saved URL; an omitted field must not reset it.
+        $raw_url = array_key_exists($k, $input) ? trim((string) $input[$k]) : (string) ($previous[$k] ?? '');
+        $clean[$k] = $raw_url === '' ? '' : esc_url_raw($raw_url);
     }
 
     // Active color theme (a preset palette or the fully custom one)
@@ -373,9 +377,11 @@ function aramis_render_settings_page(): void {
               <div class="aramis-field-row">
                 <label>فایل PDF کاتالوگ سازمانی (B2B) — دکمه دانلود در بخش خدمات سازمانی صفحه اصلی</label>
                 <div class="aramis-media-group">
-                  <input id="opt_b2b_url" type="url" dir="ltr" name="aramis_theme_options[b2b_catalog_url]" value="<?php echo esc_attr($opt['b2b_catalog_url']); ?>" />
-                  <button type="button" class="button aramis-upload-btn" data-target="opt_b2b_url">انتخاب PDF</button>
+                  <input id="opt_b2b_url" type="url" dir="ltr" name="aramis_theme_options[b2b_catalog_url]" value="<?php echo esc_attr($opt['b2b_catalog_url']); ?>" placeholder="نشانی فایل PDF بروشور" />
+                  <button type="button" class="button aramis-upload-btn" data-target="opt_b2b_url" data-mime="application/pdf">انتخاب PDF</button>
+                  <button type="button" class="button aramis-clear-media-btn" data-target="opt_b2b_url">حذف فایل انتخاب‌شده</button>
                 </div>
+                <p class="description">برای تغییر، PDF تازه را انتخاب کنید؛ برای حذف، دکمهٔ حذف را بزنید و سپس «ذخیره تمام تنظیمات» را انتخاب کنید.</p>
               </div>
             </div>
 

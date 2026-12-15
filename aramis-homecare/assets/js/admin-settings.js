@@ -23,16 +23,30 @@
   $(".aramis-upload-btn").on("click", function (e) {
     e.preventDefault();
     const inputId = $(this).data("target");
+    const requiredMime = $(this).data("mime") || "";
     const frame = wp.media({
-      title: "انتخاب فایل از کتابخانه رسانه",
+      title: requiredMime ? "انتخاب PDF بروشور" : "انتخاب فایل از کتابخانه رسانه",
       button: { text: "انتخاب فایل" },
+      library: requiredMime ? { type: "application" } : {},
       multiple: false,
     });
     frame.on("select", function () {
       const attachment = frame.state().get("selection").first().toJSON();
-      $("#" + inputId).val(attachment.url);
+      if (requiredMime && attachment.mime !== requiredMime) {
+        window.alert("برای این گزینه فقط فایل PDF مجاز است.");
+        return;
+      }
+      $("#" + inputId).val(attachment.url).trigger("change");
     });
     frame.open();
+  });
+
+  $(".aramis-clear-media-btn").on("click", function (e) {
+    e.preventDefault();
+    const inputId = $(this).data("target");
+    const input = $("#" + inputId);
+    if (!input.length) return;
+    input.val("").trigger("change");
   });
   // Test Kavenegar SMS button
   $("#aramisTestSmsBtn").on("click", function () {

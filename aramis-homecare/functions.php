@@ -3,7 +3,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('ARAMIS_THEME_VERSION', '3.16.1');
+define('ARAMIS_THEME_VERSION', '3.17.0');
 
 require_once get_template_directory() . '/inc/settings.php';
 require_once get_template_directory() . '/inc/page-content.php';
@@ -17,6 +17,30 @@ require_once get_template_directory() . '/inc/sections.php';
 require_once get_template_directory() . '/inc/rest-api.php';
 require_once get_template_directory() . '/inc/backup-import.php';
 require_once get_template_directory() . '/inc/taxonomy-migration.php';
+
+/** Purge a single post/page from LiteSpeed Cache when its saved content or metadata changes. */
+function aramis_litespeed_purge_post(int $post_id): void {
+    if ($post_id <= 0 || wp_is_post_revision($post_id) || wp_is_post_autosave($post_id)) return;
+    $post = get_post($post_id);
+    if (!$post || !in_array($post->post_type, ['post', 'page'], true)) return;
+    do_action('litespeed_purge_post', $post_id);
+}
+
+add_action('save_post', function ($post_id, $post, $update) {
+    if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE) return;
+    if (!$post instanceof WP_Post || !in_array($post->post_type, ['post', 'page'], true)) return;
+    delete_post_meta((int) $post_id, '_aramis_ai_seo_score');
+    delete_post_meta((int) $post_id, '_aramis_ai_seo_checked_gmt');
+    aramis_litespeed_purge_post((int) $post_id);
+}, 999, 3);
+
+add_action('update_option_aramis_theme_options', function ($old, $new): void {
+    $old = is_array($old) ? $old : [];
+    $new = is_array($new) ? $new : [];
+    if (($old['b2b_catalog_url'] ?? '') !== ($new['b2b_catalog_url'] ?? '')) {
+        do_action('litespeed_purge_url', home_url('/'));
+    }
+}, 10, 2);
 
 add_action('after_setup_theme', function () {
     add_theme_support('title-tag');
