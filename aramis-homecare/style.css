@@ -245,6 +245,22 @@ section, main, header, footer { max-width: 100%; }
   .hero-actions { flex-direction: row; flex-wrap: wrap; }
   .hero-actions .btn { width: auto; }
 }
+/* In-content CTA pairs: always side-by-side (wrap only if needed) */
+.aramis-cta-row {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin: 14px 0 0;
+}
+.aramis-cta-row .btn {
+  width: auto;
+  flex: 0 0 auto;
+}
+.aramis-cta-row br {
+  display: none;
+}
 .hero-media {
   position: relative; border-radius: var(--radius-lg); overflow: hidden;
   background: var(--primary-light); border: 1px solid var(--border);

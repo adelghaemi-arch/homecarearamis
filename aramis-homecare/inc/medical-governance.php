@@ -466,18 +466,35 @@ add_action('template_redirect', function () {
         .back-list-btn{display:none;background:var(--primary-light);color:var(--primary-dark);text-decoration:none;padding:6px 12px;border-radius:9px;font-size:.82rem;font-weight:700}
         .slug-warn{background:#fff3cd;border:1px solid #f0c36d;color:#7a4f01;padding:8px 12px;border-radius:10px;font-size:.82rem;margin:10px 0;word-break:break-word}
         .reject-box{background:#fdecea;border:1px solid #f5b7b1;color:#78281f;padding:10px 14px;border-radius:10px;font-size:.86rem;margin:10px 0}
+        .preview-featured{margin:14px 0 0;border-radius:14px;overflow:hidden;border:1px solid #e4eef1;background:#f4f8fa}
+        .preview-featured img{display:block;width:100%;height:auto;max-height:360px;object-fit:cover}
+        .preview-featured-caption{font-size:.78rem;color:#5a6b73;padding:8px 12px;border-top:1px solid #e4eef1}
+        .list-item-thumb{width:56px;height:56px;border-radius:10px;object-fit:cover;flex:0 0 56px;background:#eef5f6;border:1px solid #e4eef1}
+        .list-item-row{display:flex;gap:10px;align-items:flex-start}
+        .list-item-main{min-width:0;flex:1 1 auto}
         .preview-body{border-top:1px solid #e4eef1;margin-top:12px;padding-top:12px;font-size:1rem;line-height:2;overflow-wrap:break-word;word-wrap:break-word;max-width:100%}
         .preview-body img,.preview-body figure,.preview-body video,.preview-body iframe{max-width:100% !important;width:auto !important;height:auto !important;border-radius:10px;display:block;margin:10px auto}
         .preview-body figcaption,.preview-body .wp-caption-text,.preview-body .wp-element-caption{display:none !important}
         .preview-body table{display:block;max-width:100%;overflow-x:auto;border-collapse:collapse}
         .preview-body a{color:var(--primary);font-weight:700;word-break:break-word}
+        /* Phone LTR — same as front theme (.aramis-phone); dashboard CSS previously lacked this */
+        .preview-body .aramis-phone,
+        .preview-body bdi[dir="ltr"],
+        .preview-body [dir="ltr"]{direction:ltr;unicode-bidi:isolate;white-space:nowrap;font-variant-numeric:tabular-nums;display:inline-block;vertical-align:middle}
+        /* Content CTAs must not inherit admin .btn rules */
+        .preview-body .aramis-cta-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0 0}
+        .preview-body .aramis-cta-row br{display:none}
+        .preview-body a.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 16px;border-radius:12px;font-weight:700;font-size:.9rem;text-decoration:none;width:auto;flex:0 0 auto;word-break:normal;border:1.5px solid transparent;box-sizing:border-box}
+        .preview-body a.btn-primary{background:var(--primary);color:#fff;box-shadow:0 4px 14px rgba(11,58,64,.18)}
+        .preview-body a.btn-outline{background:#fff;color:var(--primary-dark,var(--primary));border-color:var(--primary);flex:0 0 auto}
         .actions{margin-top:18px;border-top:2px solid #e4eef1;padding-top:16px;display:flex;flex-direction:column;gap:12px}
         textarea{width:100%;padding:10px 12px;border:1px solid #cbd9de;border-radius:10px;font-family:inherit;font-size:.9rem;min-height:76px}
         .btn-row{display:flex;gap:10px;flex-wrap:wrap}
-        .btn{border:none;border-radius:11px;padding:12px 16px;font-family:inherit;font-weight:700;cursor:pointer;font-size:.92rem;text-align:center}
-        .btn-approve{background:#1e8449;color:#fff;flex:1 1 180px}
-        .btn-reject{background:#c0392b;color:#fff;flex:1 1 180px}
-        .btn-outline{background:#fff;border:1px solid var(--primary);color:var(--primary);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;flex:1 1 140px}
+        /* Scope admin action buttons so they do not restyle preview content .btn */
+        .actions .btn{border:none;border-radius:11px;padding:12px 16px;font-family:inherit;font-weight:700;cursor:pointer;font-size:.92rem;text-align:center}
+        .actions .btn-approve{background:#1e8449;color:#fff;flex:1 1 180px}
+        .actions .btn-reject{background:#c0392b;color:#fff;flex:1 1 180px}
+        .actions .btn-outline{background:#fff;border:1px solid var(--primary);color:var(--primary);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;flex:1 1 140px}
         .ro-badge{background:#fff3cd;border:1px solid #f0c36d;color:#7a4f01;border-radius:10px;padding:8px 10px;font-size:.76rem;font-weight:800;text-align:center;line-height:1.7}
         .ro-note{background:#f4f8fa;border:1px dashed #b9cfd6;color:#33505c;border-radius:12px;padding:12px 14px;font-size:.88rem;line-height:1.9}
         .mob-bottom-nav{display:none;position:fixed;bottom:0;left:0;right:0;z-index:60;background:#fff;border-top:1px solid #d9e6ea;padding:6px 4px;justify-content:space-around;box-shadow:0 -4px 14px rgba(0,0,0,.06)}
@@ -548,10 +565,25 @@ add_action('template_redirect', function () {
             <?php if (empty($active_list)) : ?>
               <p class="meta">در این بخش مطلبی وجود ندارد.</p>
             <?php else : ?>
-              <?php foreach ($active_list as $p) : ?>
+              <?php foreach ($active_list as $p) :
+                $list_thumb_id = (int) get_post_thumbnail_id($p);
+                if ($list_thumb_id <= 0) {
+                    $list_target_id = aramis_med_resolve_review_target((int) $p->ID, $p);
+                    if ($list_target_id > 0) {
+                        $list_thumb_id = (int) get_post_thumbnail_id($list_target_id);
+                    }
+                }
+                ?>
                 <a class="list-item <?php echo ($current_post && $current_post->ID === $p->ID) ? 'selected' : ''; ?>" href="<?php echo esc_url(home_url('/?aramis_medical_dashboard=1&tab=' . $tab . '&view=' . $p->ID)); ?>">
-                  <h3><?php echo esc_html($p->post_title ?: '(بدون عنوان)'); ?></h3>
-                  <div class="meta">شناسه #<?php echo (int) $p->ID; ?> • اسلاگ: <span dir="ltr"><?php echo esc_html(urldecode($p->post_name)); ?></span></div>
+                  <div class="list-item-row">
+                    <?php if ($list_thumb_id > 0) : ?>
+                      <?php echo wp_get_attachment_image($list_thumb_id, [112, 112], false, ['class' => 'list-item-thumb', 'alt' => '']); ?>
+                    <?php endif; ?>
+                    <div class="list-item-main">
+                      <h3><?php echo esc_html($p->post_title ?: '(بدون عنوان)'); ?></h3>
+                      <div class="meta">شناسه #<?php echo (int) $p->ID; ?> • اسلاگ: <span dir="ltr"><?php echo esc_html(urldecode($p->post_name)); ?></span></div>
+                    </div>
+                  </div>
                 </a>
               <?php endforeach; ?>
             <?php endif; ?>
@@ -602,8 +634,41 @@ add_action('template_redirect', function () {
                 <div class="reject-box"><strong>یادداشت بازبینی:</strong> <?php echo esc_html($ai_review_note); ?></div>
               <?php endif; ?>
 
+              <?php
+              $featured_id = (int) get_post_thumbnail_id($current_post);
+              $featured_from_target = false;
+              if ($featured_id <= 0 && $review_target_id > 0) {
+                  $featured_id = (int) get_post_thumbnail_id($review_target_id);
+                  $featured_from_target = $featured_id > 0;
+              }
+              if ($featured_id > 0) :
+                  $featured_alt = trim((string) get_post_meta($featured_id, '_wp_attachment_image_alt', true));
+                  if ($featured_alt === '') {
+                      $featured_alt = $current_post->post_title;
+                  }
+                  ?>
+                <figure class="preview-featured">
+                  <?php echo wp_get_attachment_image($featured_id, 'large', false, [
+                      'alt' => $featured_alt,
+                  ]); ?>
+                  <?php if ($featured_from_target) : ?>
+                    <figcaption class="preview-featured-caption">عکس شاخص صفحه زنده (هدف ادغام)</figcaption>
+                  <?php endif; ?>
+                </figure>
+              <?php endif; ?>
+
               <div id="aramisMedReaderBody" class="preview-body">
-                <?php echo wp_kses_post(apply_filters('the_content', $current_post->post_content)); ?>
+                <?php
+                $aramis_med_allowed = wp_kses_allowed_html('post');
+                $aramis_med_allowed['bdi'] = [
+                    'class' => true,
+                    'dir'   => true,
+                    'lang'  => true,
+                    'id'    => true,
+                    'style' => true,
+                ];
+                echo wp_kses(apply_filters('the_content', $current_post->post_content), $aramis_med_allowed);
+                ?>
               </div>
 
               <div class="actions">
