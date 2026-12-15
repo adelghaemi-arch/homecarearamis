@@ -156,7 +156,45 @@ add_action('init', function () {
             'ارسال به معاونت درمان <span class="count">(%s)</span>'
         ),
     ]);
+
+    // Links a cartable review draft to the live money-page that should receive the merge on approve.
+    register_post_meta('', '_aramis_review_target', [
+        'type'              => 'integer',
+        'single'            => true,
+        'show_in_rest'      => true,
+        'auth_callback'     => static function () {
+            return current_user_can('edit_posts') || current_user_can('edit_pages');
+        },
+        'sanitize_callback' => 'absint',
+    ]);
 });
+
+/**
+ * Resolve live target page ID for a cartable review draft.
+ */
+function aramis_med_resolve_review_target(int $review_id, $review_post = null): int {
+    $target_id = (int) get_post_meta($review_id, '_aramis_review_target', true);
+    if ($target_id > 0) {
+        return $target_id;
+    }
+    $review_post = $review_post ?: get_post($review_id);
+    if (!$review_post) {
+        return 0;
+    }
+    if (preg_match('/<!--\s*aramis-review-target:(\d+)\s*-->/', (string) $review_post->post_content, $m)) {
+        return (int) $m[1];
+    }
+    return 0;
+}
+
+/**
+ * Remove internal review markers before merging into the live page.
+ */
+function aramis_med_strip_review_markers(string $content): string {
+    $content = preg_replace('/<!--\s*aramis-review-target:\d+\s*-->\s*/', '', $content);
+    $content = preg_replace('/<!--\s*aramis-seo-review-draft\s*-->\s*/', '', $content);
+    return trim($content);
+}
 
 // Add custom status to Classic Editor & Quick Edit dropdowns
 add_action('admin_footer-post.php', 'aramis_med_review_status_js');
@@ -285,26 +323,58 @@ add_action('template_redirect', function () {
             if ($pid > 0 && get_post($pid)) {
                 if ($action === 'approve_publish') {
                     $post_to_approve = get_post($pid);
-                    $publish_update = ['ID' => $pid, 'post_status' => 'publish'];
+                    $target_id = aramis_med_resolve_review_target($pid, $post_to_approve);
                     $now_local = current_time('mysql');
-                    if ($post_to_approve && $post_to_approve->post_date < $now_local) {
-                        // Do not publish newly approved content with a backdated publication date.
-                        $publish_update['post_date'] = $now_local;
-                        $publish_update['post_date_gmt'] = current_time('mysql', true);
-                    }
-                    $publish_result = wp_update_post($publish_update, true);
-                    if (is_wp_error($publish_result)) {
-                        $flash_msg = 'خطا در انتشار مطلب پس از تایید: ' . esc_html($publish_result->get_error_message());
+
+                    if ($target_id > 0 && $target_id !== $pid && get_post($target_id)) {
+                        // SEO-safe rewrite: merge approved content into the live money-page URL.
+                        $merge_title = preg_replace('/^\[بازبینی سئو\]\s*/u', '', (string) $post_to_approve->post_title);
+                        $merge_content = aramis_med_strip_review_markers((string) $post_to_approve->post_content);
+                        $merge_update = [
+                            'ID'           => $target_id,
+                            'post_title'   => $merge_title,
+                            'post_content' => $merge_content,
+                            'post_excerpt' => (string) $post_to_approve->post_excerpt,
+                            'post_status'  => 'publish',
+                        ];
+                        $publish_result = wp_update_post($merge_update, true);
+                        if (is_wp_error($publish_result)) {
+                            $flash_msg = 'خطا در ادغام محتوا روی صفحه زنده: ' . esc_html($publish_result->get_error_message());
+                        } else {
+                            update_post_meta($target_id, '_aramis_med_reviewed_uid', $active_deputy['user_id'] ?: $current_uid);
+                            update_post_meta($target_id, '_aramis_med_reviewed_by', $deputy_name);
+                            update_post_meta($target_id, '_aramis_med_reviewed_url', $deputy_url);
+                            update_post_meta($target_id, '_aramis_med_reviewed_at', current_time('c'));
+                            update_post_meta($target_id, '_aramis_med_license_holder', $director_name);
+                            delete_post_meta($target_id, '_aramis_med_reject_note');
+                            delete_post_meta($target_id, '_aramis_med_ai_review_note');
+                            wp_trash_post($pid);
+                            $target_link = get_permalink($target_id);
+                            $flash_msg = '✅ تایید علمی ' . esc_html($deputy_name) . ' روی صفحه زنده اعمال شد (بدون URL موازی): '
+                                . '<a href="' . esc_url($target_link) . '" target="_blank" rel="noopener">' . esc_html($target_link) . '</a>'
+                                . ' — پیش‌نویس کارتابل به زباله‌دان منتقل شد.';
+                        }
                     } else {
-                        // Permanently freeze historical reviewer snapshot on this post.
-                        update_post_meta($pid, '_aramis_med_reviewed_uid', $active_deputy['user_id'] ?: $current_uid);
-                        update_post_meta($pid, '_aramis_med_reviewed_by', $deputy_name);
-                        update_post_meta($pid, '_aramis_med_reviewed_url', $deputy_url);
-                        update_post_meta($pid, '_aramis_med_reviewed_at', current_time('c'));
-                        update_post_meta($pid, '_aramis_med_license_holder', $director_name);
-                        delete_post_meta($pid, '_aramis_med_reject_note');
-                        delete_post_meta($pid, '_aramis_med_ai_review_note');
-                        $flash_msg = '✅ مطلب با تایید علمی ' . esc_html($deputy_name) . ' منتشر شد و سابقه تایید به‌صورت دائمی ثبت گردید.';
+                        $publish_update = ['ID' => $pid, 'post_status' => 'publish'];
+                        if ($post_to_approve && $post_to_approve->post_date < $now_local) {
+                            // Do not publish newly approved content with a backdated publication date.
+                            $publish_update['post_date'] = $now_local;
+                            $publish_update['post_date_gmt'] = current_time('mysql', true);
+                        }
+                        $publish_result = wp_update_post($publish_update, true);
+                        if (is_wp_error($publish_result)) {
+                            $flash_msg = 'خطا در انتشار مطلب پس از تایید: ' . esc_html($publish_result->get_error_message());
+                        } else {
+                            // Permanently freeze historical reviewer snapshot on this post.
+                            update_post_meta($pid, '_aramis_med_reviewed_uid', $active_deputy['user_id'] ?: $current_uid);
+                            update_post_meta($pid, '_aramis_med_reviewed_by', $deputy_name);
+                            update_post_meta($pid, '_aramis_med_reviewed_url', $deputy_url);
+                            update_post_meta($pid, '_aramis_med_reviewed_at', current_time('c'));
+                            update_post_meta($pid, '_aramis_med_license_holder', $director_name);
+                            delete_post_meta($pid, '_aramis_med_reject_note');
+                            delete_post_meta($pid, '_aramis_med_ai_review_note');
+                            $flash_msg = '✅ مطلب با تایید علمی ' . esc_html($deputy_name) . ' منتشر شد و سابقه تایید به‌صورت دائمی ثبت گردید.';
+                        }
                     }
                 } elseif ($action === 'reject_return') {
                     wp_update_post(['ID' => $pid, 'post_status' => 'draft']);
@@ -493,6 +563,8 @@ add_action('template_redirect', function () {
               $is_ascii_slug = (bool) preg_match('/^[a-z0-9\-]+$/', $slug_decoded);
               $prev_note = get_post_meta($current_post->ID, '_aramis_med_reject_note', true);
               $rev_by    = get_post_meta($current_post->ID, '_aramis_med_reviewed_by', true);
+              $review_target_id = aramis_med_resolve_review_target((int) $current_post->ID, $current_post);
+              $review_target    = $review_target_id > 0 ? get_post($review_target_id) : null;
             ?>
               <div class="reader-toolbar">
                 <a class="back-list-btn" href="<?php echo esc_url(home_url('/?aramis_medical_dashboard=1&tab=' . $tab)); ?>">→ بازگشت به فهرست</a>
@@ -509,6 +581,15 @@ add_action('template_redirect', function () {
                 اسلاگ: <code dir="ltr"><?php echo esc_html($slug_decoded); ?></code>
                 <?php if ($rev_by) : ?> • تاییدشده توسط: <strong><?php echo esc_html($rev_by); ?></strong><?php endif; ?>
               </div>
+
+              <?php if ($review_target) : ?>
+                <div class="reject-box" style="border-color:#1e8449;background:#eafaf1">
+                  <strong>بازنویسی صفحه زنده (بدون URL موازی):</strong>
+                  پس از تایید، این محتوا روی
+                  <a href="<?php echo esc_url(get_permalink($review_target)); ?>" target="_blank" rel="noopener"><?php echo esc_html(get_permalink($review_target)); ?></a>
+                  (ID <?php echo (int) $review_target_id; ?>) ادغام می‌شود و این پیش‌نویس به زباله‌دان می‌رود. برای money page نیازی به ۳۰۱ نیست.
+                </div>
+              <?php endif; ?>
 
               <?php if (!$is_ascii_slug) : ?>
                 <div class="slug-warn">⚠️ هشدار سئو: اسلاگ این مطلب فارسی یا غیراستاندارد است (<code dir="ltr"><?php echo esc_html($slug_decoded); ?></code>).</div>
@@ -541,7 +622,7 @@ add_action('template_redirect', function () {
                     <label style="display:block;font-weight:700;font-size:.88rem;margin-bottom:6px">توضیح اصلاحی (در صورت رد و برگشت به ادمین):</label>
                     <textarea name="reject_note" placeholder="توضیح اصلاحی برای ادمین سیستم..."></textarea>
                     <div class="btn-row" style="margin-top:12px">
-                      <button type="submit" name="aramis_med_action" value="approve_publish" class="btn btn-approve">✅ تایید علمی و انتشار</button>
+                      <button type="submit" name="aramis_med_action" value="approve_publish" class="btn btn-approve"><?php echo $review_target ? '✅ تایید علمی و اعمال روی صفحه زنده' : '✅ تایید علمی و انتشار'; ?></button>
                       <button type="submit" name="aramis_med_action" value="reject_return" class="btn btn-reject">↩️ رد و برگشت برای اصلاح</button>
                       <a class="btn btn-outline" href="<?php echo esc_url(get_edit_post_link($current_post->ID)); ?>" target="_blank">✏️ ویرایش در وردپرس</a>
                     </div>

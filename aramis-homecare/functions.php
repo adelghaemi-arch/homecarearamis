@@ -17,6 +17,7 @@ require_once get_template_directory() . '/inc/sections.php';
 require_once get_template_directory() . '/inc/rest-api.php';
 require_once get_template_directory() . '/inc/backup-import.php';
 require_once get_template_directory() . '/inc/taxonomy-migration.php';
+require_once get_template_directory() . '/inc/security-hardening.php';
 
 /** Purge a single post/page from LiteSpeed Cache when its saved content or metadata changes. */
 function aramis_litespeed_purge_post(int $post_id): void {
