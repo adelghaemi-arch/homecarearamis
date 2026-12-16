@@ -493,11 +493,11 @@ function aramis_text(string $key): string {
     $defs    = aramis_text_defs();
     $default = isset($defs[$key]) ? (string) $defs[$key]['default'] : '';
     $saved   = get_option('aramis_theme_options', []);
-    $value   = (is_array($saved) && isset($saved['texts'][$key])) ? (string) $saved['texts'][$key] : '';
-    if (trim($value) === '') {
-        $value = $default;
+    // If the key was saved (even as "" / spaces), respect it — do not revive the default.
+    if (is_array($saved) && isset($saved['texts']) && array_key_exists($key, $saved['texts'])) {
+        return trim((string) $saved['texts'][$key]);
     }
-    return $value;
+    return $default;
 }
 
 /**

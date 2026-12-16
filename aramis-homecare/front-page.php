@@ -33,10 +33,16 @@ $catalog_url = aramis_get_option('b2b_catalog_url');
         <?php if ($hero_img) : ?>
           <img src="<?php echo esc_url($hero_img); ?>" alt="<?php echo esc_attr(aramis_text('hero_image_alt')); ?>" />
         <?php endif; ?>
+        <?php
+        $hero_badge_title = aramis_text('hero_badge_title');
+        $hero_badge_text  = trim(str_replace('{sla}', $sla_text, aramis_text('hero_badge_text')));
+        if ($hero_badge_title !== '' || $hero_badge_text !== '') :
+        ?>
         <div class="hero-badge-float">
-          <strong><?php echo aramis_text_e('hero_badge_title'); ?></strong>
-          <?php echo esc_html(str_replace('{sla}', $sla_text, aramis_text('hero_badge_text'))); ?>
+          <?php if ($hero_badge_title !== '') : ?><strong><?php echo esc_html($hero_badge_title); ?></strong><?php endif; ?>
+          <?php echo esc_html($hero_badge_text); ?>
         </div>
+        <?php endif; ?>
       </div>
     </div>
   </section>

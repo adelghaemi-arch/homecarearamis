@@ -25,9 +25,10 @@ $services = aramis_parse_lines('services_list');
 <body <?php body_class(); ?>>
 <?php wp_body_open(); ?>
 
+<?php $topbar_note = aramis_text('topbar_note'); ?>
 <div class="topbar">
   <div class="container topbar-inner">
-    <div><?php echo esc_html($slogan); ?> • <?php echo aramis_text_e('topbar_note'); ?></div>
+    <div><?php echo esc_html($slogan); ?><?php if ($topbar_note !== '') : ?> • <?php echo esc_html($topbar_note); ?><?php endif; ?></div>
     <div class="topbar-left">
       <a href="tel:<?php echo esc_attr($phone1_t); ?>">☎ <?php echo aramis_phone_html($phone1); ?></a>
       <a href="tel:<?php echo esc_attr($phone2_t); ?>">📱 <?php echo aramis_phone_html($phone2); ?></a>
