@@ -636,25 +636,49 @@ add_action('template_redirect', function () {
 
               <?php
               $featured_id = (int) get_post_thumbnail_id($current_post);
-              $featured_from_target = false;
+              $featured_source = $featured_id > 0 ? 'self' : '';
               if ($featured_id <= 0 && $review_target_id > 0) {
                   $featured_id = (int) get_post_thumbnail_id($review_target_id);
-                  $featured_from_target = $featured_id > 0;
+                  if ($featured_id > 0) {
+                      $featured_source = 'target';
+                  }
+              }
+              if ($featured_id <= 0) {
+                  $attached = get_attached_media('image', $current_post);
+                  if (!empty($attached)) {
+                      $first = reset($attached);
+                      $featured_id = (int) $first->ID;
+                      $featured_source = 'attached';
+                  }
+              }
+              if ($featured_id <= 0 && $review_target_id > 0) {
+                  $attached = get_attached_media('image', $review_target_id);
+                  if (!empty($attached)) {
+                      $first = reset($attached);
+                      $featured_id = (int) $first->ID;
+                      $featured_source = 'attached_target';
+                  }
               }
               if ($featured_id > 0) :
                   $featured_alt = trim((string) get_post_meta($featured_id, '_wp_attachment_image_alt', true));
                   if ($featured_alt === '') {
                       $featured_alt = $current_post->post_title;
                   }
+                  $featured_caption = [
+                      'self'            => 'عکس شاخص',
+                      'target'          => 'عکس شاخص — از صفحه زنده (هدف ادغام)',
+                      'attached'        => 'تصویر پیوست مطلب (عکس شاخص رسمی تنظیم نشده)',
+                      'attached_target' => 'تصویر پیوست صفحه زنده (عکس شاخص رسمی تنظیم نشده)',
+                  ][$featured_source] ?? 'عکس شاخص';
                   ?>
                 <figure class="preview-featured">
                   <?php echo wp_get_attachment_image($featured_id, 'large', false, [
                       'alt' => $featured_alt,
                   ]); ?>
-                  <?php if ($featured_from_target) : ?>
-                    <figcaption class="preview-featured-caption">عکس شاخص صفحه زنده (هدف ادغام)</figcaption>
-                  <?php endif; ?>
+                  <figcaption class="preview-featured-caption"><?php echo esc_html($featured_caption); ?></figcaption>
                 </figure>
+              <?php else : ?>
+                <div class="slug-warn" style="margin-top:14px">🖼 عکس شاخص برای این مطلب تنظیم نشده است.</div>
               <?php endif; ?>
 
               <div id="aramisMedReaderBody" class="preview-body">
