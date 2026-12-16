@@ -277,9 +277,9 @@ function aramis_sanitize_options($input): array {
         $clean_value = ($type === 'textarea')
             ? sanitize_textarea_field(wp_unslash($value))
             : sanitize_text_field(wp_unslash($value));
-        if (trim($clean_value) !== '') {
-            $clean['texts'][$key] = $clean_value;
-        }
+        // Keep intentional blanks ("" / spaces) so templates can hide the UI;
+        // do not drop the key — missing key still means "use default".
+        $clean['texts'][$key] = trim($clean_value);
     }
 
     $toggles = [
@@ -549,7 +549,7 @@ function aramis_render_settings_page(): void {
             <!-- Content: texts & lists -->
             <div class="aramis-panel" id="panel-texts">
               <h2>متن‌ها و محتوای صفحه اصلی</h2>
-              <p class="aramis-panel-sub">همه متن‌های ثابت پوسته (هدر، هیرو، عنوان و توضیح بخش‌ها، کارت بسته‌ها، B2B، فرم پذیرش، فوتر و صفحه مقاله) و لیست‌های محتوایی (خدمات، بسته‌ها، نظرات، سوالات متداول و ویدئوها) از همین‌جا ویرایش می‌شوند. هر فیلد متنی را خالی بگذارید تا متن پیش‌فرض برگردد. متن مقالات و برگه‌ها همچنان از پیشخوان وردپرس ویرایش می‌شود.</p>
+              <p class="aramis-panel-sub">همه متن‌های ثابت پوسته (هدر، هیرو، عنوان و توضیح بخش‌ها، کارت بسته‌ها، B2B، فرم پذیرش، فوتر و صفحه مقاله) و لیست‌های محتوایی (خدمات، بسته‌ها، نظرات، سوالات متداول و ویدئوها) از همین‌جا ویرایش می‌شوند. فیلد را خالی بگذارید تا همان بخش در سایت دیده نشود. برای برگشت به متن پیش‌فرض، دکمهٔ بازنشانی همان فیلد را بزنید یا متن پیش‌فرض را دوباره بنویسید. متن مقالات و برگه‌ها همچنان از پیشخوان وردپرس ویرایش می‌شود.</p>
               <?php foreach (aramis_text_groups() as $gkey => $glabel) : ?>
                 <details class="aramis-text-group" <?php echo $gkey === 'hero' ? 'open' : ''; ?>>
                   <summary><?php echo esc_html($glabel); ?></summary>
