@@ -1,4 +1,15 @@
 (function () {
+  // Sticky header compact mode (icon-only phone on scroll)
+  const siteHeader = document.querySelector("header.header");
+  if (siteHeader) {
+    const compactAt = 24;
+    const syncHeaderCompact = () => {
+      siteHeader.classList.toggle("is-compact", window.scrollY > compactAt);
+    };
+    syncHeaderCompact();
+    window.addEventListener("scroll", syncHeaderCompact, { passive: true });
+  }
+
   // Mobile Slide-Over Sidebar
   const menuBtn = document.getElementById("menuBtn");
   const mobileDrawer = document.getElementById("mobileDrawer");

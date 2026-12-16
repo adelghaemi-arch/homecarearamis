@@ -6,7 +6,7 @@ if (!defined('ABSPATH')) {
 function aramis_default_options(): array {
     return [
         // 1. General & Brand
-        'brand_name'       => 'خدمات درمانی در منزل آرامیس',
+        'brand_name'       => 'آرامیس',
         'brand_subtitle'   => 'پزشکی، پرستاری و ICU در منزل تهران',
         'slogan'           => 'همه از درمان می‌گویند، ما از زندگی',
         'phone_1'          => '۰۲۱-۹۱۰۰۹۳۳۱',

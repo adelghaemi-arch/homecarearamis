@@ -135,6 +135,7 @@ section, main, header, footer { max-width: 100%; }
   backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--border);
   box-shadow: 0 2px 14px rgba(var(--primary-dark-rgb), 0.04);
+  transition: box-shadow 0.2s ease;
 }
 .header-inner {
   display: flex;
@@ -142,8 +143,16 @@ section, main, header, footer { max-width: 100%; }
   justify-content: space-between;
   height: 64px;
   gap: 10px;
+  transition: height 0.2s ease, gap 0.2s ease;
 }
 @media (min-width: 1080px) { .header-inner { height: 78px; gap: 16px; } }
+.header.is-compact .header-inner { height: 56px; gap: 8px; }
+@media (min-width: 1080px) { .header.is-compact .header-inner { height: 60px; gap: 12px; } }
+.header.is-compact { box-shadow: 0 4px 18px rgba(var(--primary-dark-rgb), 0.08); }
+.header.is-compact .brand-logo { width: 34px; height: 34px; }
+@media (min-width: 1080px) { .header.is-compact .brand-logo { width: 38px; height: 38px; } }
+.header.is-compact .brand-text span { display: none; }
+.header.is-compact .brand-text strong { font-size: 0.95rem; }
 .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .brand-logo {
   width: 38px; height: 38px; border-radius: 10px; background: #fff;
@@ -192,11 +201,19 @@ section, main, header, footer { max-width: 100%; }
 
 .header-actions { display: flex; align-items: center; gap: 10px; }
 .phone-pill {
-  display: none; align-items: center; gap: 6px; background: var(--primary-soft);
+  display: none; align-items: center; justify-content: center; gap: 6px; background: var(--primary-soft);
   color: var(--primary-dark); border: 1px solid rgba(var(--primary-rgb), 0.18);
   padding: 8px 14px; border-radius: 10px; font-size: 0.86rem; font-weight: 800;
+  transition: padding 0.2s ease, border-radius 0.2s ease, width 0.2s ease, height 0.2s ease;
 }
+.phone-pill-label { white-space: nowrap; }
 @media (min-width: 640px) { .phone-pill { display: inline-flex; } }
+/* Compact sticky header: phone becomes icon-only */
+.header.is-compact .phone-pill {
+  width: 40px; height: 40px; padding: 0; border-radius: 999px; gap: 0;
+}
+.header.is-compact .phone-pill-label { display: none; }
+.header.is-compact .phone-pill svg { width: 18px; height: 18px; }
 
 .mobile-menu-btn {
   display: inline-flex; align-items: center; justify-content: center;
