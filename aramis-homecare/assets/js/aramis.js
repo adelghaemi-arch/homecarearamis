@@ -182,15 +182,73 @@
     } catch (_) {}
   }
 
+  async function parseAjaxPayload(res) {
+    const text = await res.text();
+    const trimmed = String(text || "").trim();
+    if (trimmed === "-1" || trimmed === "0") {
+      return { expired: true, json: null };
+    }
+    try {
+      const json = JSON.parse(trimmed);
+      if (json === -1 || json === 0) {
+        return { expired: true, json: null };
+      }
+      return { expired: res.status === 403, json };
+    } catch (_) {
+      return { expired: res.status === 403, json: null };
+    }
+  }
+
+  async function refreshLeadNonce() {
+    if (typeof AramisConfig === "undefined") return null;
+    const fd = new FormData();
+    fd.append("action", "aramis_refresh_lead_nonce");
+    try {
+      const res = await fetch(AramisConfig.ajaxUrl, {
+        method: "POST",
+        body: fd,
+        credentials: "same-origin",
+        cache: "no-store",
+      });
+      const parsed = await parseAjaxPayload(res);
+      const nonce = parsed.json && parsed.json.success && parsed.json.data && parsed.json.data.nonce;
+      if (nonce) {
+        AramisConfig.nonce = nonce;
+        return nonce;
+      }
+    } catch (_) {}
+    return AramisConfig.nonce || null;
+  }
+
+  async function postLeadAjax(fields) {
+    const send = async () => {
+      const fd = new FormData();
+      Object.keys(fields).forEach((key) => fd.append(key, fields[key]));
+      fd.append("nonce", AramisConfig.nonce);
+      const res = await fetch(AramisConfig.ajaxUrl, {
+        method: "POST",
+        body: fd,
+        credentials: "same-origin",
+        cache: "no-store",
+      });
+      return parseAjaxPayload(res);
+    };
+
+    await refreshLeadNonce();
+    let parsed = await send();
+    if (parsed.expired || !parsed.json) {
+      await refreshLeadNonce();
+      parsed = await send();
+    }
+    return parsed;
+  }
+
   async function loadCaptcha() {
     if (!captchaBox || typeof AramisConfig === "undefined") return;
-    const fd = new FormData();
-    fd.append("action", "aramis_get_captcha");
-    fd.append("nonce", AramisConfig.nonce);
     try {
-      const res = await fetch(AramisConfig.ajaxUrl, { method: "POST", body: fd });
-      const json = await res.json();
-      if (json.success) {
+      const parsed = await postLeadAjax({ action: "aramis_get_captcha" });
+      const json = parsed.json;
+      if (json && json.success) {
         captchaBox.style.display = "block";
         if (captchaLabel) captchaLabel.textContent = "سوال امنیتی: " + json.data.question;
         if (fCaptchaToken) fCaptchaToken.value = json.data.token;
@@ -218,24 +276,27 @@
         submitBtn.textContent = "در حال ثبت درخواست...";
       }
 
-      const fd = new FormData();
-      fd.append("action", "aramis_submit_lead");
-      fd.append("nonce", AramisConfig.nonce);
-      fd.append("name", document.getElementById("fName")?.value.trim() || "");
-      fd.append("phone", document.getElementById("fPhone")?.value.trim() || "");
-      fd.append("service", document.getElementById("fService")?.value || "");
-      fd.append("area", document.getElementById("fArea")?.value || "");
-      fd.append("notes", document.getElementById("fNotes")?.value.trim() || "");
-      fd.append("lat", fLat?.value || "");
-      fd.append("lng", fLng?.value || "");
+      const fields = {
+        action: "aramis_submit_lead",
+        name: document.getElementById("fName")?.value.trim() || "",
+        phone: document.getElementById("fPhone")?.value.trim() || "",
+        service: document.getElementById("fService")?.value || "",
+        area: document.getElementById("fArea")?.value || "",
+        notes: document.getElementById("fNotes")?.value.trim() || "",
+        lat: fLat?.value || "",
+        lng: fLng?.value || "",
+      };
       if (fCaptchaToken?.value) {
-        fd.append("captcha_token", fCaptchaToken.value);
-        fd.append("captcha_answer", fCaptcha?.value.trim() || "");
+        fields.captcha_token = fCaptchaToken.value;
+        fields.captcha_answer = fCaptcha?.value.trim() || "";
       }
 
       try {
-        const res = await fetch(AramisConfig.ajaxUrl, { method: "POST", body: fd });
-        const json = await res.json();
+        const parsed = await postLeadAjax(fields);
+        const json = parsed.json;
+        if (!json) {
+          throw new Error("invalid_ajax_payload");
+        }
         if (okBox) {
           okBox.style.display = "block";
           if (json.success) {

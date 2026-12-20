@@ -3,7 +3,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('ARAMIS_THEME_VERSION', '3.17.0');
+define('ARAMIS_THEME_VERSION', '3.17.1');
 
 require_once get_template_directory() . '/inc/settings.php';
 require_once get_template_directory() . '/inc/page-content.php';
@@ -68,6 +68,31 @@ add_action('wp_enqueue_scripts', function () {
         'referralUrl'      => function_exists('aramis_referral_active') && aramis_referral_active() ? aramis_referral_url() : '',
         'referralNewTab'   => (int) aramis_get_option('referral_new_tab'),
     ]);
+});
+
+add_filter('script_loader_tag', static function ($tag, $handle) {
+    if (!in_array($handle, ['aramis-main', 'leaflet-js'], true)) {
+        return $tag;
+    }
+    if (strpos($tag, 'data-no-defer') === false) {
+        $tag = str_replace('<script ', '<script data-no-defer="1" data-no-optimize="1" ', $tag);
+    }
+    return $tag;
+}, 10, 2);
+
+add_filter('litespeed_optm_js_defer_exc', static function ($excludes) {
+    $excludes   = is_array($excludes) ? $excludes : [];
+    $excludes[] = 'aramis.js';
+    $excludes[] = 'AramisConfig';
+    $excludes[] = 'leaflet.js';
+    return $excludes;
+});
+
+add_filter('litespeed_optimize_js_excludes', static function ($excludes) {
+    $excludes   = is_array($excludes) ? $excludes : [];
+    $excludes[] = 'aramis.js';
+    $excludes[] = 'AramisConfig';
+    return $excludes;
 });
 
 // Prevent Elementor frontend JS/CSS conflicts (e.g. elementorFrontendConfig is not defined)

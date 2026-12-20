@@ -709,9 +709,43 @@ function aramis_generate_captcha(): array {
     ];
 }
 
+/**
+ * Prevent caches from storing lead AJAX responses.
+ */
+function aramis_lead_ajax_nocache_headers(): void {
+    if (headers_sent()) {
+        return;
+    }
+    nocache_headers();
+    header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+    header('X-LiteSpeed-Cache-Control: no-cache');
+}
+
+/**
+ * Mint a fresh lead nonce for cached pages. Does not require the stale page nonce.
+ */
+function aramis_ajax_refresh_lead_nonce(): void {
+    aramis_lead_ajax_nocache_headers();
+    wp_send_json_success([
+        'nonce' => wp_create_nonce('aramis_lead_nonce'),
+    ]);
+}
+
+if (!has_action('wp_ajax_nopriv_aramis_refresh_lead_nonce')) {
+    add_action('wp_ajax_aramis_refresh_lead_nonce', 'aramis_ajax_refresh_lead_nonce');
+    add_action('wp_ajax_nopriv_aramis_refresh_lead_nonce', 'aramis_ajax_refresh_lead_nonce');
+}
+
+add_filter('litespeed_esi_nonces', static function ($nonces) {
+    $nonces   = is_array($nonces) ? $nonces : [];
+    $nonces[] = 'aramis_lead_nonce';
+    return array_values(array_unique($nonces));
+});
+
 add_action('wp_ajax_aramis_get_captcha', 'aramis_ajax_get_captcha');
 add_action('wp_ajax_nopriv_aramis_get_captcha', 'aramis_ajax_get_captcha');
 function aramis_ajax_get_captcha(): void {
+    aramis_lead_ajax_nocache_headers();
     check_ajax_referer('aramis_lead_nonce', 'nonce');
     wp_send_json_success(aramis_generate_captcha());
 }
@@ -721,6 +755,7 @@ function aramis_ajax_get_captcha(): void {
  * Enforces CAPTCHA after 3 attempts from the same IP within 30 minutes
  */
 function aramis_handle_lead_submission(): void {
+    aramis_lead_ajax_nocache_headers();
     check_ajax_referer('aramis_lead_nonce', 'nonce');
 
     $ip       = aramis_get_client_ip();
