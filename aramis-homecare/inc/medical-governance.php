@@ -390,18 +390,19 @@ add_action('template_redirect', function () {
     $tab = isset($_GET['tab']) ? sanitize_key($_GET['tab']) : 'pending';
     $view_id = isset($_GET['view']) ? (int) $_GET['view'] : 0;
 
+    // Pending: oldest planned publish date first (deputy reviews calendar order).
     $pending_posts = get_posts([
         'post_type'      => ['post', 'page', 'aramis_area'],
         'post_status'    => 'aramis_med_review',
         'posts_per_page' => 50,
-        'orderby'        => 'modified',
-        'order'          => 'DESC',
+        'orderby'        => 'date',
+        'order'          => 'ASC',
     ]);
     $approved_posts = get_posts([
         'post_type'      => ['post', 'page', 'aramis_area'],
         'post_status'    => 'publish',
         'posts_per_page' => 30,
-        'orderby'        => 'modified',
+        'orderby'        => 'date',
         'order'          => 'DESC',
     ]);
     $rejected_posts = get_posts([
@@ -409,7 +410,7 @@ add_action('template_redirect', function () {
         'post_status'    => 'draft',
         'posts_per_page' => 30,
         'meta_key'       => '_aramis_med_reject_note',
-        'orderby'        => 'modified',
+        'orderby'        => 'date',
         'order'          => 'DESC',
     ]);
 
@@ -581,7 +582,11 @@ add_action('template_redirect', function () {
                     <?php endif; ?>
                     <div class="list-item-main">
                       <h3><?php echo esc_html($p->post_title ?: '(بدون عنوان)'); ?></h3>
-                      <div class="meta">شناسه #<?php echo (int) $p->ID; ?> • اسلاگ: <span dir="ltr"><?php echo esc_html(urldecode($p->post_name)); ?></span></div>
+                      <div class="meta">
+                        تاریخ انتشار: <strong><?php echo esc_html(get_the_date('Y/m/d H:i', $p)); ?></strong>
+                        • شناسه #<?php echo (int) $p->ID; ?>
+                        • اسلاگ: <span dir="ltr"><?php echo esc_html(urldecode($p->post_name)); ?></span>
+                      </div>
                     </div>
                   </div>
                 </a>
@@ -609,8 +614,15 @@ add_action('template_redirect', function () {
 
               <h2 style="margin:0 0 6px;font-size:1.15rem;color:var(--footer-bg);line-height:1.55"><?php echo esc_html($current_post->post_title); ?></h2>
               <div class="meta">
-                نوع: <strong><?php echo esc_html($current_post->post_type); ?></strong> •
-                اسلاگ: <code dir="ltr"><?php echo esc_html($slug_decoded); ?></code>
+                تاریخ انتشار: <strong><?php echo esc_html(get_the_date('Y/m/d H:i', $current_post)); ?></strong>
+                <?php
+                $date_gmt = get_post_time('c', true, $current_post);
+                if ($date_gmt) :
+                    ?> • <span dir="ltr"><?php echo esc_html(get_the_date('D', $current_post)); ?></span><?php
+                endif;
+                ?>
+                • نوع: <strong><?php echo esc_html($current_post->post_type); ?></strong>
+                • اسلاگ: <code dir="ltr"><?php echo esc_html($slug_decoded); ?></code>
                 <?php if ($rev_by) : ?> • تاییدشده توسط: <strong><?php echo esc_html($rev_by); ?></strong><?php endif; ?>
               </div>
 
