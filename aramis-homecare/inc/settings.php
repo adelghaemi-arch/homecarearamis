@@ -41,6 +41,7 @@ function aramis_default_options(): array {
         'show_testimonials' => 1,
         'show_faq'          => 1,
         'show_blog'         => 1,
+        'show_profiles'     => 1,
 
         // 3.b How many items of each section appear on the homepage (0 = show all)
         'count_services'     => 0,
@@ -50,6 +51,7 @@ function aramis_default_options(): array {
         'count_testimonials' => 0,
         'count_faq'          => 0,
         'count_articles'     => 3,
+        'count_profiles'     => 6,
 
         'hero_intro'        => 'آرامیس به‌عنوان مرکز تخصصی خدمات پزشکی و پرستاری در منزل تهران، با بهره‌گیری از پزشکان، پرستاران و کادر درمان مجرب، خدمات درمانی ایمن، استاندارد و باکیفیت را در منزل شما ارائه می‌دهد.',
         'services_list'     => "کنترل و مدیریت دردهای حاد و مزمن\nطب تسکینی و مراقبت از بیماران پایان حیات (End of Life Care)\nراه‌اندازی و مدیریت ICU در منزل\nمراقبت تخصصی از بیماران مبتلا به بیماری‌های مغز و اعصاب و بیماری‌های ناتوان‌کننده\nمراقبت و درمان بیماران دارای مشکلات تنفسی حاد و مزمن\nمشاوره تخصصی اختلالات خواب توسط پزشک فلوشیپ خواب\nمشاوره تغذیه، رژیم‌درمانی و مدیریت تغذیه بیماران بدحال و افراد مبتلا به چاقی\nغربالگری‌های بالینی، غربالگری سرطان و مشاوره ژنتیک\nبرنامه‌ریزی و مدیریت درمان چاقی از رژیم درمانی تا جراحی و خدمات زیبایی\nانجام سونوگرافی و اکوکاردیوگرافی در منزل",
@@ -222,7 +224,7 @@ function aramis_sanitize_options($input): array {
     $clean['medical_deputy_user_id'] = max(0, (int) ($input['medical_deputy_user_id'] ?? 0));
 
     // Homepage item counts per section (0 = نمایش همه)
-    foreach (['count_services', 'count_packages', 'count_areas', 'count_videos', 'count_testimonials', 'count_faq', 'count_articles'] as $count_key) {
+    foreach (['count_services', 'count_packages', 'count_areas', 'count_videos', 'count_testimonials', 'count_faq', 'count_articles', 'count_profiles'] as $count_key) {
         $clean[$count_key] = max(0, min(60, (int) ($input[$count_key] ?? ($defaults[$count_key] ?? 0))));
     }
 
@@ -284,7 +286,7 @@ function aramis_sanitize_options($input): array {
 
     $toggles = [
         'show_services', 'show_packages', 'show_b2b', 'show_areas',
-        'show_videos', 'show_testimonials', 'show_faq', 'show_blog',
+        'show_videos', 'show_testimonials', 'show_faq', 'show_blog', 'show_profiles',
         'enable_map_picker', 'kavenegar_enabled', 'aramis_api_enabled',
         'referral_enabled', 'referral_new_tab',
     ];
@@ -603,6 +605,7 @@ function aramis_render_settings_page(): void {
                   'show_testimonials' => ['label' => 'بخش نظرات مراجعین',       'count' => 'count_testimonials', 'section' => 'testimonials', 'total' => count(aramis_parse_pairs('testimonials_list'))],
                   'show_faq'          => ['label' => 'بخش سوالات متداول',       'count' => 'count_faq',          'section' => 'faq',          'total' => count(aramis_parse_pairs('faq_list'))],
                   'show_blog'         => ['label' => 'بخش مقالات و مجله سلامت', 'count' => 'count_articles',     'section' => 'articles',     'total' => aramis_published_articles_count()],
+                  'show_profiles'     => ['label' => 'بخش کلینیک‌ها و درمانگران', 'count' => 'count_profiles', 'section' => '', 'total' => count(aramis_profile_query())],
               ];
               foreach ($section_rows as $toggle_key => $row) :
                   $count_key = $row['count'];
@@ -626,6 +629,8 @@ function aramis_render_settings_page(): void {
                     <?php if (!empty($row['section'])) : ?>
                       مجموع موارد: <strong><?php echo esc_html(aramis_fa_num($row['total'])); ?></strong><br />
                       <a class="button button-small" href="<?php echo esc_url(aramis_section_url($row['section'])); ?>" target="_blank" rel="noopener">پیش‌نمایش صفحه کامل</a>
+                    <?php elseif ($toggle_key === 'show_profiles') : ?>
+                      <a class="button button-small" href="<?php echo esc_url(get_post_type_archive_link('aramis_profile')); ?>" target="_blank" rel="noopener">پیش‌نمایش آرشیو پروفایل‌ها</a>
                     <?php else : ?>
                       کارت معرفی B2B بدون فهرست است.
                     <?php endif; ?>

@@ -309,6 +309,7 @@ function aramis_text_groups(): array {
         'packages'  => 'بخش بسته‌های خدمات',
         'b2b'       => 'بخش خدمات سازمانی (B2B)',
         'areas'     => 'بخش مناطق تهران',
+        'profiles'  => 'بخش کلینیک‌ها و درمانگران',
         'videos'    => 'ویدئوهای آپارات (متن‌ها و لیست)',
         'admission' => 'فرم پذیرش و نقشه',
         'social'    => 'نظرات، سوالات متداول، مجله و CTA',
@@ -386,6 +387,10 @@ function aramis_text_defs(): array {
         'areas_title' => ['group' => 'areas', 'label' => 'عنوان بخش', 'default' => 'خدمات پزشکی و پرستاری در منزل در سراسر تهران'],
         'areas_sub' => ['group' => 'areas', 'label' => 'توضیح زیر عنوان', 'type' => 'textarea', 'default' => 'آرامیس در تمامی مناطق تهران آماده خدمت‌رسانی است. برای مشاهده صفحه اختصاصی هر منطقه کلیک کنید:'],
         'areas_cta' => ['group' => 'areas', 'label' => 'متن لینک هر کارت منطقه', 'default' => 'مشاهده جزئیات منطقه ←'],
+        'profiles_eyebrow' => ['group' => 'profiles', 'label' => 'کلینیک‌ها و درمانگران — برچسب', 'default' => 'شبکه درمانی آرامیس'],
+        'profiles_title' => ['group' => 'profiles', 'label' => 'کلینیک‌ها و درمانگران — عنوان', 'default' => 'کلینیک‌ها و درمانگران'],
+        'profiles_sub' => ['group' => 'profiles', 'label' => 'کلینیک‌ها و درمانگران — توضیح', 'type' => 'textarea', 'default' => 'با مراکز درمانی و متخصصان همکار ما آشنا شوید.'],
+        'profiles_view_all' => ['group' => 'profiles', 'label' => 'دکمه مشاهده همه کلینیک‌ها و درمانگران', 'default' => 'مشاهده همه کلینیک‌ها و درمانگران'],
 
         /* Videos */
         'videos_eyebrow' => ['group' => 'videos', 'label' => 'برچسب بالای عنوان', 'default' => 'ویدئوهای آرامیس • پخش از آپارات'],

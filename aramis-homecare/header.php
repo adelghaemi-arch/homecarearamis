@@ -12,14 +12,18 @@ $phone2_t = aramis_get_option('phone_2_tel');
 $logo     = aramis_logo_url();
 $home_url = home_url('/');
 $services = aramis_parse_lines('services_list');
+$geo_profile_id = is_singular('aramis_profile') ? get_queried_object_id() : 0;
+if (!$geo_profile_id && !empty($GLOBALS['aramis_intro_profile_post']) && $GLOBALS['aramis_intro_profile_post'] instanceof WP_Post) $geo_profile_id = (int) $GLOBALS['aramis_intro_profile_post']->ID;
+$geo_region = $geo_profile_id ? aramis_profile_meta($geo_profile_id, 'geo_region') : 'IR-07';
+$geo_place = $geo_profile_id ? aramis_profile_meta($geo_profile_id, 'location') : 'Tehran';
 ?>
 <!DOCTYPE html>
 <html <?php language_attributes(); ?> dir="rtl">
 <head>
   <meta charset="<?php bloginfo('charset'); ?>" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="geo.region" content="IR-07" />
-  <meta name="geo.placename" content="Tehran" />
+  <?php if ($geo_region !== '') : ?><meta name="geo.region" content="<?php echo esc_attr($geo_region); ?>" /><?php endif; ?>
+  <?php if ($geo_place !== '') : ?><meta name="geo.placename" content="<?php echo esc_attr($geo_place); ?>" /><?php endif; ?>
   <?php wp_head(); ?>
 </head>
 <body <?php body_class(); ?>>
