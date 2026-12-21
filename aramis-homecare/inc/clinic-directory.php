@@ -78,7 +78,23 @@ function aramis_profile_metabox(WP_Post $post): void {
         echo '</div>';
     }
     echo '</div><p class="description">ترتیب کلی را از «ترتیب» در جعبه ویژگی‌های برگه تنظیم کنید؛ حامی‌ها ابتدا و سپس بر اساس اولویت اسپانسر مرتب می‌شوند. نامک پروفایل و برگه بهتر است انگلیسی باشد.</p>';
-    $pages=get_posts(['post_type'=>['page','post'],'post_status'=>'publish','posts_per_page'=>100,'orderby'=>'title','order'=>'ASC']);
+    $pages = aramis_profile_related_page_choices();
+    $selected_pages = aramis_profile_related_pages($post->ID);
+    $selected_ids = array_keys($selected_pages);
+    // Keep an already-selected public Page available even if it falls outside the picker limit.
+    $pages += $selected_pages;
+    echo '<hr><h3>وضعیت همکاری</h3><p><label><input type="checkbox" name="aramis_profile_cooperation_ended" value="1" ' . checked(aramis_profile_cooperation_ended($post->ID), true, false) . '> پایان همکاری</label></p><p class="description">اگر پروفایل منتشرشده باشد، همان نشانی با پیام پایان همکاری باقی می‌ماند؛ از فهرست همکاران فعال و معرفی بیمار خارج می‌شود. وضعیت انتشار تغییر نمی‌کند.</p>';
+    echo '<hr><h3>برگه‌های مرتبط پروفایل</h3><p class="description">فقط برگه‌های ثابت و عمومی را به ترتیب نمایش انتخاب کنید. این‌ها پیوندهای اطلاعاتی‌اند، نه توصیهٔ درمانی. گزینه‌های خالی نمایش داده نمی‌شوند.</p>';
+    for ($i = 0; $i < 12; $i++) {
+        $id = 'aramis-related-page-' . ($i + 1);
+        echo '<p><label for="' . esc_attr($id) . '">برگهٔ ' . esc_html((string) ($i + 1)) . '</label> <select id="' . esc_attr($id) . '" name="aramis_profile_related_pages[]"><option value="">انتخاب نشده</option>';
+        foreach ($pages as $page) {
+            echo '<option value="' . (int) $page->ID . '" ' . selected($selected_ids[$i] ?? 0, $page->ID, false) . '>' . esc_html($page->post_title) . '</option>';
+        }
+        echo '</select></p>';
+    }
+    echo '<input type="hidden" name="aramis_profile_related_pages_present" value="1">';
+    if (aramis_profile_cooperation_ended($post->ID)) return;
     echo '<hr><h3>ساخت لینک اختصاصی معرفی بیمار</h3><p>این آدرس، خلاصه این پروفایل را بالای محتوای برگه انتخابی نمایش می‌دهد.</p><div class="aramis-profile-link-builder"><select id="aramis-intro-page"><option value="">یک برگه یا مقاله انتخاب کنید…</option>';
     foreach($pages as $page) echo '<option value="'.esc_url(aramis_profile_intro_url($post->ID,$page->ID)).'">'.esc_html($page->post_title).' ('.esc_html($page->post_name).')</option>';
     echo '</select><input type="url" readonly id="aramis-intro-url" value=""><button type="button" class="button" id="aramis-intro-copy">کپی لینک</button></div>';
@@ -99,6 +115,24 @@ add_action('save_post_aramis_profile', function (int $post_id): void {
         elseif ($key==='profile_font') { $value=in_array($raw,['inherit','Vazirmatn','system-ui'],true)?$raw:'inherit'; }
         else $value=sanitize_text_field((string)$raw);
         if ($value==='') delete_post_meta($post_id,'_aramis_'.$key); else update_post_meta($post_id,'_aramis_'.$key,$value);
+    }
+    if (isset($_POST['aramis_profile_related_pages_present'])) {
+        $was_ended = aramis_profile_cooperation_ended($post_id);
+        $ended = isset($_POST['aramis_profile_cooperation_ended']) && $_POST['aramis_profile_cooperation_ended'] === '1';
+        if ($ended) update_post_meta($post_id, '_aramis_cooperation_ended', '1');
+        else delete_post_meta($post_id, '_aramis_cooperation_ended');
+        $ids = isset($_POST['aramis_profile_related_pages']) && is_array($_POST['aramis_profile_related_pages'])
+            ? wp_unslash($_POST['aramis_profile_related_pages']) : [];
+        $verified = array_keys(aramis_profile_resolve_related_pages($ids));
+        if ($verified) update_post_meta($post_id, '_aramis_related_page_ids', $verified);
+        else delete_post_meta($post_id, '_aramis_related_page_ids');
+        do_action('litespeed_purge_post', $post_id);
+        do_action('litespeed_purge_url', home_url('/'));
+        $archive_url = get_post_type_archive_link('aramis_profile');
+        if ($archive_url) do_action('litespeed_purge_url', $archive_url);
+        // Old combined links must not serve a cached affiliation after cooperation ends.
+        $was_public = get_post_status($post_id) === 'publish';
+        if ($was_ended !== $ended && $was_public) do_action('litespeed_purge_all');
     }
     delete_post_meta($post_id,'_aramis_ai_seo_score');
 },10);
@@ -129,22 +163,108 @@ function aramis_profile_meta(int $id,string $key,string $default=''): string { r
 function aramis_profile_lines(int $id,string $key): array { return array_values(array_filter(array_map('trim',preg_split('/\r\n|\r|\n/',aramis_profile_meta($id,$key))))); }
 function aramis_profile_intro_url(int $profile_id,int $page_id): string { $profile_slug=get_post_field('post_name',$profile_id); $page_slug=rawurldecode((string)get_post_field('post_name',$page_id)); return home_url('/introductions/'.rawurlencode($profile_slug).'/'.rawurlencode($page_slug).'/'); }
 function aramis_profile_query(array $args=[]): array {
-    $defaults=['post_type'=>'aramis_profile','post_status'=>'publish','posts_per_page'=>-1,'orderby'=>'title','order'=>'ASC'];
+    $defaults = [
+        'post_type' => 'aramis_profile', 'post_status' => 'publish', 'has_password' => false,
+        'posts_per_page' => -1, 'orderby' => 'title', 'order' => 'ASC',
+        'meta_query' => ['relation' => 'OR',
+            ['key' => '_aramis_cooperation_ended', 'compare' => 'NOT EXISTS'],
+            ['key' => '_aramis_cooperation_ended', 'value' => '1', 'compare' => '!='],
+        ],
+    ];
     return get_posts(array_merge($defaults,$args));
 }
 
-/** Do not index referral copies of either primary home-service page. */
-function aramis_is_primary_service_referral(WP_Post $page): bool {
-    return $page->post_type === 'page' && !$page->post_parent
-        && in_array($page->post_name, ['home-visit-doctor', 'home-lab-tests-north-west-tehran'], true);
+function aramis_profile_cooperation_ended(int $id): bool {
+    return get_post_meta($id, '_aramis_cooperation_ended', true) === '1';
 }
+
+function aramis_profile_can_intro($profile, $page): bool {
+    return $profile instanceof WP_Post && $profile->post_type === 'aramis_profile'
+        && $profile->post_status === 'publish' && $profile->post_password === ''
+        && !aramis_profile_cooperation_ended($profile->ID)
+        && $page instanceof WP_Post && in_array($page->post_type, ['page', 'post'], true)
+        && $page->post_status === 'publish' && $page->post_password === '';
+}
+
+function aramis_profile_is_related_page($page): bool {
+    if (!$page instanceof WP_Post || $page->post_type !== 'page'
+        || $page->post_status !== 'publish' || $page->post_password !== '') {
+        return false;
+    }
+    $url = untrailingslashit((string) get_permalink($page));
+    // Known legacy redirects are not canonical service landing pages.
+    foreach (['/home-icu/', '/home-lab-tests/', '/https-homecarearamis-com-psychology-consultation/'] as $old_path) {
+        if ($url === untrailingslashit(home_url($old_path))) return false;
+    }
+    return $url !== '';
+}
+
+function aramis_profile_resolve_related_pages(array $ids): array {
+    $pages = [];
+    foreach (array_slice($ids, 0, 12) as $raw) {
+        if (!is_scalar($raw) || !preg_match('/^[0-9]+$/D', (string) $raw)) continue;
+        $id = (int) $raw;
+        if ($id < 1 || isset($pages[$id])) continue;
+        $page = get_post($id);
+        if (aramis_profile_is_related_page($page)) $pages[$id] = $page;
+    }
+    return $pages;
+}
+
+function aramis_profile_related_pages(int $id): array {
+    $stored = get_post_meta($id, '_aramis_related_page_ids', true);
+    return is_array($stored) ? aramis_profile_resolve_related_pages($stored) : [];
+}
+
+function aramis_profile_related_page_choices(): array {
+    $results = get_posts([
+        'post_type' => 'page', 'post_status' => 'publish', 'has_password' => false,
+        'posts_per_page' => 150, 'orderby' => 'title', 'order' => 'ASC',
+    ]);
+    $pages = [];
+    foreach ($results as $page) if (aramis_profile_is_related_page($page)) $pages[$page->ID] = $page;
+    return $pages;
+}
+
+function aramis_profile_render_related_pages(int $id): void {
+    $pages = aramis_profile_related_pages($id);
+    if (!$pages) return;
+    $render_items = static function (array $items): void {
+        echo '<ul class="aramis-directory-related-list">';
+        foreach ($items as $item) {
+            echo '<li><a href="' . esc_url(get_permalink($item)) . '">' . esc_html(get_the_title($item)) . '</a></li>';
+        }
+        echo '</ul>';
+    };
+    echo '<section class="aramis-directory-card aramis-directory-related" aria-labelledby="aramis-profile-related-heading"><h2 id="aramis-profile-related-heading">برگه‌های مرتبط</h2>';
+    $render_items(array_slice($pages, 0, 4));
+    if (count($pages) > 4) {
+        echo '<details><summary>برگه‌های بیشتر</summary>';
+        $render_items(array_slice($pages, 4));
+        echo '</details>';
+    }
+    echo '</section>';
+}
+
+add_filter('wp_robots', static function (array $robots): array {
+    if (is_singular('aramis_profile') && aramis_profile_cooperation_ended((int) get_queried_object_id())) {
+        unset($robots['index']);
+        $robots['noindex'] = true;
+    }
+    return $robots;
+});
+add_action('template_redirect', static function (): void {
+    if (is_singular('aramis_profile') && aramis_profile_cooperation_ended((int) get_queried_object_id())) {
+        header('X-Robots-Tag: noindex, follow', true);
+    }
+}, 0);
 
 add_action('template_redirect',function():void {
     $profile_slug=get_query_var('aramis_intro_profile'); $page_slug=get_query_var('aramis_intro_page');
     if (!$profile_slug || !$page_slug) return;
     $profile=get_page_by_path(sanitize_title($profile_slug),OBJECT,'aramis_profile');
     $page=get_page_by_path(sanitize_title($page_slug),OBJECT,['page','post']);
-    if (!$profile || $profile->post_status!=='publish' || !$page || $page->post_status!=='publish') { global $wp_query; $wp_query->set_404(); status_header(404); nocache_headers(); include get_404_template(); exit; }
+    if (!aramis_profile_can_intro($profile, $page)) { global $wp_query; $wp_query->set_404(); status_header(404); nocache_headers(); include get_404_template(); exit; }
     global $aramis_intro_profile_post,$aramis_intro_content_post,$wp_query,$post;
     $aramis_intro_profile_post=$profile; $aramis_intro_content_post=$page; $post=$page;
     if ($wp_query instanceof WP_Query) {
@@ -153,9 +273,8 @@ add_action('template_redirect',function():void {
     }
     setup_postdata($page); remove_action('wp_head','rel_canonical');
     status_header(200);
-    if (aramis_is_primary_service_referral($page)) {
-        header('X-Robots-Tag: noindex, follow', true);
-    }
+    // All profile/content combinations are share links, not independent search landing pages.
+    header('X-Robots-Tag: noindex, follow', true);
     include get_template_directory().'/template-parts/profile-introduction.php';
     exit;
 },1);
@@ -165,7 +284,8 @@ add_action('wp_head',function():void {
 },1);
 add_action('wp_head',function():void {
     if (!is_singular('aramis_profile')) return;
-    $id=get_queried_object_id(); $title=aramis_profile_meta($id,'seo_title',get_the_title($id).' | '.aramis_profile_meta($id,'job_title','پروفایل درمانی'));
+    $id=get_queried_object_id();
+    if (aramis_profile_cooperation_ended((int) $id) || post_password_required($id)) return; $title=aramis_profile_meta($id,'seo_title',get_the_title($id).' | '.aramis_profile_meta($id,'job_title','پروفایل درمانی'));
     $description=aramis_profile_meta($id,'seo_description',get_the_excerpt($id)); $image=aramis_profile_meta($id,'og_image',get_the_post_thumbnail_url($id,'large'));
     echo '<meta name="description" content="'.esc_attr(wp_strip_all_tags($description)).'">'."\n";
     echo '<link rel="canonical" href="'.esc_url(get_permalink($id)).'">'."\n";

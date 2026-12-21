@@ -2,6 +2,17 @@
 if (!defined('ABSPATH')) exit;
 get_header();
 $id=get_the_ID();
+if (aramis_profile_cooperation_ended((int) $id)) { ?>
+<main class="aramis-directory-shell"><div class="container aramis-directory-container">
+  <article class="aramis-directory-card"><h1><?php the_title(); ?></h1>
+    <p><strong>پایان همکاری</strong></p><p>این پروفایل دیگر در فهرست همکاران فعال آرامیس نیست.</p>
+    <p><a href="<?php echo esc_url(get_post_type_archive_link('aramis_profile')); ?>">مشاهدهٔ فهرست همکاران فعال</a></p>
+  </article>
+</div></main>
+<?php get_footer(); return; }
+if (post_password_required()) { ?>
+<main class="aramis-directory-shell"><div class="container aramis-directory-container"><?php echo get_the_password_form(); ?></div></main>
+<?php get_footer(); return; }
 $type=aramis_profile_meta($id,'profile_type','doctor');
 $type_label=$type==='clinic'?'کلینیک و مرکز درمانی':($type==='therapist'?'درمانگر':'پزشک');
 $accent=aramis_profile_meta($id,'profile_accent','#367d70');
@@ -44,7 +55,7 @@ $map_url=is_numeric($lat)&&is_numeric($lng)?'https://www.google.com/maps/search/
         <?php if($amenities): ?><section class="aramis-directory-card"><div class="aramis-directory-card-heading"><span>✧</span><h2>امکانات و دسترسی</h2></div><div class="aramis-directory-amenities"><?php foreach($amenities as $item): ?><span><?php echo esc_html($item); ?></span><?php endforeach; ?></div></section><?php endif; ?>
       </aside>
     </div>
-    <?php $ref_pages=get_posts(['post_type'=>['page','post'],'post_status'=>'publish','posts_per_page'=>5,'orderby'=>'date','order'=>'DESC']); if($ref_pages): ?><section class="aramis-directory-referral-help"><h2>برای معرفی این پروفایل به بیمار</h2><p>می‌توانید لینک اختصاصی پروفایل همراه با یکی از برگه‌های راهنما یا خدمات را برای بیمار ارسال کنید.</p><?php foreach($ref_pages as $rp): ?><a href="<?php echo esc_url(aramis_profile_intro_url($id,$rp->ID)); ?>"><?php echo esc_html($rp->post_title); ?> <span>←</span></a><?php endforeach; ?></section><?php endif; ?>
+    <?php aramis_profile_render_related_pages((int) $id); ?>
   </div>
 </main>
 <?php get_footer(); ?>
