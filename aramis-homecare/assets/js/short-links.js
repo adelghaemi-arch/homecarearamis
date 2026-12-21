@@ -36,6 +36,83 @@
         }
     }
 
+    const picker = document.querySelector('[data-aramis-target-picker]');
+    const destination = document.querySelector('#aramis-short-target');
+    if (picker && destination) {
+        const input = picker.querySelector('#aramis-short-target-search');
+        const kind = picker.querySelector('#aramis-short-target-type');
+        const status = picker.querySelector('#aramis-short-target-status');
+        const clear = picker.querySelector('[data-aramis-target-clear]');
+        const placeholder = destination.options[0].cloneNode(true);
+        const unavailable = destination.querySelector('[data-aramis-target-unavailable]');
+        const digits = new Intl.NumberFormat('fa-IR');
+        const normalize = (value) => String(value).normalize('NFKD').toLowerCase()
+            .replace(/\p{M}/gu, '')
+            .replace(/[يى]/g, 'ی').replace(/ك/g, 'ک')
+            .replace(/[۰-۹٠-٩]/g, (digit) => String(digit.charCodeAt(0) - (digit >= '۰' ? 1776 : 1632)))
+            .replace(/[‌‍\s]+/g, ' ').trim();
+        const compact = (value) => value.replace(/[\s_-]+/g, '');
+        const catalog = Array.from(destination.querySelectorAll('[data-aramis-target-type]'), (group) => ({
+            label: group.label,
+            type: group.dataset.aramisTargetType,
+            options: Array.from(group.children, (node) => {
+                const terms = normalize([node.textContent, node.dataset.aramisTargetSlug, node.value].join(' '));
+                return {node, terms, compact: compact(terms)};
+            })
+        }));
+        const all = new Map(catalog.flatMap((group) => group.options.map(({node}) => [node.value, node])));
+        if (unavailable) all.set(unavailable.value, unavailable);
+        function update() {
+            const chosen = destination.value;
+            const query = normalize(input.value).split(' ').filter(Boolean);
+            const fragment = document.createDocumentFragment();
+            fragment.append(placeholder.cloneNode(true));
+            let count = 0;
+            let chosenMatches = false;
+            for (const group of catalog) {
+                if (kind.value && group.type !== kind.value) continue;
+                const filtered = group.options.filter((item) => query.every((token) => item.terms.includes(token) || (compact(token) !== '' && item.compact.includes(compact(token)))));
+                if (!filtered.length) continue;
+                const options = document.createElement('optgroup');
+                options.label = group.label;
+                for (const {node} of filtered) {
+                    count++;
+                    if (node.value === chosen) chosenMatches = true;
+                    options.append(node.cloneNode(true));
+                }
+                fragment.append(options);
+            }
+            const pinned = chosen && !chosenMatches ? all.get(chosen) : null;
+            if (pinned) {
+                const options = document.createElement('optgroup');
+                options.label = 'مقصد انتخاب‌شده';
+                options.append(pinned.cloneNode(true));
+                fragment.insertBefore(options, fragment.children[1] || null);
+            }
+            destination.replaceChildren(fragment);
+            destination.value = chosenMatches || pinned ? chosen : '';
+            status.textContent = (count ? digits.format(count) + ' مقصد' : 'مقصدی پیدا نشد.') +
+                (pinned ? ' مقصد فعلی برای جلوگیری از تغییر ناخواسته حفظ شده است.' : '');
+        }
+        input.addEventListener('input', update);
+        kind.addEventListener('change', update);
+        destination.addEventListener('change', () => { if (!destination.value) update(); });
+        input.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter' && !event.isComposing) {
+                event.preventDefault();
+                destination.focus();
+            }
+        });
+        clear.addEventListener('click', () => {
+            input.value = '';
+            kind.value = '';
+            update();
+            input.focus();
+        });
+        update();
+        picker.hidden = false;
+    }
+
     document.addEventListener('click', async (event) => {
         const qrLink = event.target.closest('#wp-admin-bar-aramis-short-link-qr > a, [data-aramis-short-qr]');
         if (qrLink && new URL(qrLink.href).searchParams.get('action') === 'aramis_short_auto'

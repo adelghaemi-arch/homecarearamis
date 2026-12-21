@@ -3,6 +3,7 @@ if (!defined('ABSPATH')) { exit; }
 
 /** Clinics and care professionals directory, profile SEO, and patient-introduction links. */
 require_once __DIR__ . '/profile-presentation.php';
+require_once __DIR__ . '/profile-review.php';
 add_action('init', function (): void {
     register_post_type('aramis_profile', [
         'labels' => [
@@ -12,7 +13,7 @@ add_action('init', function (): void {
             'search_items' => 'جستجوی پروفایل‌ها', 'not_found' => 'پروفایلی پیدا نشد',
             'all_items' => 'همه پروفایل‌ها', 'menu_name' => 'کلینیک‌ها و درمانگران',
         ],
-        'public' => true, 'show_in_rest' => true, 'has_archive' => 'care-team',
+        'public' => true, 'show_in_rest' => true, 'show_in_menu' => ARAMIS_ADMIN_PARENT, 'has_archive' => 'care-team',
         'rewrite' => ['slug' => 'care-team', 'with_front' => false],
         'menu_icon' => 'dashicons-id-alt', 'menu_position' => 25,
         'supports' => ['title', 'editor', 'excerpt', 'thumbnail', 'page-attributes'],
@@ -46,7 +47,6 @@ function aramis_profile_fields(): array {
         'amenities'=>['امکانات (هر خط یک مورد)','textarea'], 'latitude'=>['عرض جغرافیایی','text'], 'longitude'=>['طول جغرافیایی','text'],
         'seo_title'=>['عنوان SEO سفارشی','text'], 'seo_description'=>['توضیحات SEO سفارشی','textarea'],
         'og_image'=>['تصویر شبکه‌های اجتماعی (در صورت خالی بودن تصویر شاخص)','image'],
-        'sponsor'=>['حامی / اسپانسر','checkbox'], 'sponsor_priority'=>['اولویت اسپانسر (عدد بزرگ‌تر بالاتر)','number'],
         'profile_accent'=>['رنگ تأکیدی پروفایل (HEX)','color'], 'profile_font'=>['فونت پروفایل','select_font'],
     ];
 }
@@ -177,13 +177,16 @@ add_action('admin_enqueue_scripts',function(string $hook):void {
 });
 
 add_filter('manage_aramis_profile_posts_columns',function(array $columns):array {
-    $columns['aramis_profile_type']='نوع پروفایل'; $columns['aramis_sponsor']='حامی'; $columns['aramis_sponsor_priority']='اولویت';
+    $columns['aramis_profile_type']='نوع پروفایل'; $columns['aramis_periodic_review']='بررسی دوره‌ای';
     return $columns;
 });
 add_action('manage_aramis_profile_posts_custom_column',function(string $column,int $post_id):void {
     if($column==='aramis_profile_type') { $type=aramis_profile_meta($post_id,'profile_type','doctor'); echo esc_html($type==='clinic'?'کلینیک / مرکز':($type==='therapist'?'درمانگر':'پزشک')); }
-    elseif($column==='aramis_sponsor') echo get_post_meta($post_id,'_aramis_sponsor',true)?'✓':'—';
-    elseif($column==='aramis_sponsor_priority') echo esc_html((string)(int)get_post_meta($post_id,'_aramis_sponsor_priority',true));
+    elseif($column==='aramis_periodic_review') {
+        $states=['active'=>'فعال','expired'=>'منقضی','missing'=>'ثبت نشده','invalid'=>'نامعتبر','unavailable'=>'پروفایل غیرفعال'];
+        $review=aramis_profile_review($post_id);
+        echo esc_html($states[$review['state']]);
+    }
 },10,2);
 function aramis_profile_meta(int $id,string $key,string $default=''): string { return (string)(get_post_meta($id,'_aramis_'.$key,true) ?: $default); }
 function aramis_profile_lines(int $id,string $key): array { return array_values(array_filter(array_map('trim',preg_split('/\r\n|\r|\n/',aramis_profile_meta($id,$key))))); }

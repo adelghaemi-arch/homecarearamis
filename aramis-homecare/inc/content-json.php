@@ -308,17 +308,17 @@ function aramis_content_json_write(array $plan) {
 }
 
 function aramis_content_json_url(int $id=0): string {
-    return add_query_arg(array_filter(['page'=>'aramis-content-json','post_id'=>$id]),admin_url('tools.php'));
+    return add_query_arg(array_filter(['page'=>'aramis-content-json','post_id'=>$id]),admin_url('admin.php'));
 }
-function aramis_content_json_editor_link(WP_Post $p): void {
-    echo '<p>JSON همین محتوا را دانلود کنید، ویرایش کنید یا ابتدا تغییرها را پیش‌نمایش بگیرید. تغییر مستقیم نسخهٔ منتشرشده یا زمان‌بندی‌شده مجاز نیست.</p><a class="button" href="'.esc_url(aramis_content_json_url($p->post_status==='auto-draft'?0:(int)$p->ID)).'">باز کردن ورود و خروج JSON</a>';
-}
-add_action('add_meta_boxes',static function (): void {
-    foreach (array_keys(aramis_content_json_types()) as $type) add_meta_box('aramis-content-json','ورود و خروج محتوا با JSON','aramis_content_json_editor_link',$type,'side','low');
-});
+add_action('add_meta_boxes',static function (string $type,WP_Post $post): void {
+    if (isset(aramis_content_json_types()[$type])&&!is_wp_error(aramis_content_json_inline_source((int)$post->ID))) {
+        add_meta_box('aramis-content-json','ورود و خروج JSON همین محتوا','aramis_content_json_inline_box',$type,'normal','high',['__block_editor_compatible_meta_box'=>true]);
+    }
+},10,2);
 add_action('admin_menu',static function (): void {
-    add_management_page('ورود و خروج محتوا با JSON','ورود و خروج محتوا با JSON','read','aramis-content-json','aramis_content_json_screen');
-});
+    if (!aramis_content_json_has_access()) return;
+    add_submenu_page('aramis-settings','ورود و خروج محتوا با JSON','ورود و خروج محتوا با JSON','read','aramis-content-json','aramis_content_json_screen');
+},30);
 function aramis_content_json_has_access(): bool {
     foreach (array_keys(aramis_content_json_types()) as $type) {
         $obj=get_post_type_object($type);
@@ -404,7 +404,7 @@ function aramis_content_json_screen(): void {
       <?php if ($target):
         $download=wp_nonce_url(add_query_arg(['action'=>'aramis_content_json_export','post_id'=>$target->ID],admin_url('admin-post.php')),'aramis_content_json_export_'.$target->ID);
       ?><p><strong><?php echo esc_html($target->post_title); ?></strong> (شناسه <?php echo (int)$target->ID; ?>) · <a class="button" href="<?php echo esc_url($download); ?>">دانلود JSON محتوا</a> <a class="button" href="<?php echo esc_url(aramis_content_json_url()); ?>">صفحهٔ پیش‌نویس تازه</a></p><?php endif; ?>
-      <form method="get" action="<?php echo esc_url(admin_url('tools.php')); ?>">
+      <form method="get" action="<?php echo esc_url(admin_url('admin.php')); ?>">
         <input type="hidden" name="page" value="aramis-content-json"><label for="aramis-json-load-id">شناسهٔ محتوای موجود</label>
         <input id="aramis-json-load-id" name="post_id" type="number" min="1" value="<?php echo $id?(int)$id:''; ?>">
         <button class="button">باز کردن</button>
@@ -444,3 +444,5 @@ function aramis_content_json_screen(): void {
     </div>
     <?php
 }
+
+require_once __DIR__ . '/content-json-editor.php';

@@ -468,7 +468,7 @@ function aramis_taxonomy_migration_restore($snapshot) {
 }
 
 add_action('admin_menu', function () {
-    add_management_page('بازسازی دسته‌ها و تگ‌های آرامیس', 'بازسازی taxonomy آرامیس', 'manage_options', 'aramis-taxonomy-migration', 'aramis_render_taxonomy_migration_page');
+    add_submenu_page(ARAMIS_ADMIN_PARENT, 'بازسازی دسته‌ها و تگ‌های آرامیس', 'بازسازی taxonomy آرامیس', 'manage_options', 'aramis-taxonomy-migration', 'aramis_render_taxonomy_migration_page');
 });
 
 function aramis_render_taxonomy_migration_page() {
@@ -535,7 +535,7 @@ function aramis_render_taxonomy_migration_page() {
 }
 
 function aramis_taxonomy_migration_redirect($key, $value) {
-    $url = add_query_arg($key, $value, admin_url('tools.php?page=aramis-taxonomy-migration'));
+    $url = add_query_arg($key, $value, admin_url('admin.php?page=aramis-taxonomy-migration'));
     wp_safe_redirect($url);
     exit;
 }

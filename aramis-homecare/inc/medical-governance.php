@@ -232,20 +232,20 @@ add_filter('display_post_states', function ($states, $post) {
     return $states;
 }, 10, 2);
 
-// Add quick admin menu link to Clinical Review Dashboard
-add_action('admin_menu', function () {
-    add_menu_page(
-        'داشبورد معاونت درمان',
-        'معاونت درمان',
-        'aramis_med_approve',
-        'aramis-medical-dashboard-redirect',
-        function () {
+// Keep the medical/oversight dashboard with Aramis tools without changing role permissions.
+add_action('admin_menu', static function (): void {
+    $cap = current_user_can('aramis_med_approve') ? 'aramis_med_approve' : 'aramis_view_oversight';
+    if (!current_user_can($cap)) return;
+    $hook = add_submenu_page(ARAMIS_ADMIN_PARENT, 'کارتابل بررسی پزشکی و نظارت', 'بررسی پزشکی و نظارت',
+        $cap, 'aramis-medical-dashboard-redirect', static function (): void {
+            echo '<div class="wrap"><p><a href="' . esc_url(home_url('/?aramis_medical_dashboard=1')) . '">باز کردن کارتابل آرامیس</a></p></div>';
+        });
+    if ($hook) {
+        add_action('load-' . $hook, static function (): void {
             wp_safe_redirect(home_url('/?aramis_medical_dashboard=1'));
             exit;
-        },
-        'dashicons-heart',
-        26
-    );
+        });
+    }
 });
 
 // Helper: Get currently active Medical Deputy from WP User Profile (name + website URL)

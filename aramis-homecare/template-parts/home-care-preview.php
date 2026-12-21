@@ -43,10 +43,10 @@ $arrow='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width=
             $job=trim(aramis_profile_meta($id,'job_title'));
             $location=trim(aramis_profile_meta($id,'location'));
             $portrait=get_the_post_thumbnail($profile,'thumbnail',['class'=>'aramis-home-care-img','alt'=>'','loading'=>'lazy','decoding'=>'async','sizes'=>'(max-width: 39rem) 58px, 68px']);
-            $sponsor=(bool)get_post_meta($id,'_aramis_sponsor',true);
+            $review=aramis_profile_review($id);
             ?>
-          <li>
-            <a class="aramis-home-care-member" href="<?php echo esc_url(get_permalink($profile)); ?>" aria-labelledby="aramis-home-care-name-<?php echo $id; ?>">
+          <li<?php if ($review['state']==='active') echo ' class="has-aramis-approval"'; ?>>
+            <article class="aramis-home-care-member">
               <span class="aramis-home-care-portrait<?php echo $kind==='clinic'?' is-clinic':''; ?>" aria-hidden="true">
                 <?php if ($portrait): echo $portrait; else: ?>
                   <?php if ($kind==='clinic'): ?>
@@ -56,13 +56,16 @@ $arrow='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width=
                   <?php endif; ?>
                 <?php endif; ?>
               </span>
-              <span class="aramis-home-care-member-body">
-                <span class="aramis-home-care-kind"><?php echo esc_html($kind_label); ?><?php if ($sponsor): ?><span class="aramis-home-care-sponsor">حامی مالی</span><?php endif; ?></span>
-                <span class="aramis-home-care-name" id="aramis-home-care-name-<?php echo $id; ?>"><?php echo esc_html($name); ?></span>
+              <div class="aramis-home-care-member-body">
+                <div class="aramis-home-care-kind aramis-profile-role-line">
+                  <span><?php echo esc_html($kind_label); ?></span>
+                  <?php aramis_profile_review_badge((int)$id,'home',$review); ?>
+                </div>
+                <a class="aramis-home-care-name" href="<?php echo esc_url(get_permalink($profile)); ?>"><?php echo esc_html($name); ?></a>
                 <?php if ($job!=='' || $location!==''): ?><span class="aramis-home-care-meta"><?php echo esc_html($job!==''?$job:$location); ?></span><?php endif; ?>
-              </span>
-              <span class="aramis-home-care-member-arrow"><?php echo $arrow; ?></span>
-            </a>
+              </div>
+              <span class="aramis-home-care-member-arrow" aria-hidden="true"><?php echo $arrow; ?></span>
+            </article>
           </li>
         <?php endforeach; ?>
       </ul>

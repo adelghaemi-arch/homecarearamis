@@ -153,20 +153,8 @@ function aramis_admission_link_attrs(): string {
     return '';
 }
 
-add_action('admin_menu', function () {
-    add_menu_page(
-        'تنظیمات آرامیس',
-        'تنظیمات آرامیس',
-        'manage_options',
-        'aramis-settings',
-        'aramis_render_settings_page',
-        'dashicons-admin-generic',
-        58
-    );
-});
-
 add_action('admin_enqueue_scripts', function ($hook) {
-    if ($hook !== 'toplevel_page_aramis-settings') {
+    if ($hook !== 'toplevel_page_aramis-settings' || !current_user_can('manage_options')) {
         return;
     }
     wp_enqueue_media();

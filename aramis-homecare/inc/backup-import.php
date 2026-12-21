@@ -36,7 +36,7 @@ add_action('admin_post_aramis_import_settings', function () {
     }
     check_admin_referer('aramis_backup_action');
 
-    $redirect = admin_url('admin.php?page=aramis-theme-settings&tab=backup');
+    $redirect = admin_url('admin.php?page=aramis-settings&tab=backup');
     if (empty($_FILES['settings_json']['tmp_name'])) {
         wp_safe_redirect(add_query_arg('aramis_msg', rawurlencode('لطفاً فایل JSON تنظیمات را انتخاب کنید.'), $redirect));
         exit;
@@ -174,7 +174,7 @@ add_action('admin_post_aramis_import_content_zip', function () {
     }
     check_admin_referer('aramis_backup_action');
 
-    $redirect = admin_url('admin.php?page=aramis-theme-settings&tab=backup');
+    $redirect = admin_url('admin.php?page=aramis-settings&tab=backup');
     if (!class_exists('ZipArchive') || empty($_FILES['content_zip']['tmp_name'])) {
         wp_safe_redirect(add_query_arg('aramis_msg', rawurlencode('لطفاً فایل ZIP معتبر انتخاب کنید.'), $redirect));
         exit;

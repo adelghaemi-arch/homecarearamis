@@ -11,7 +11,7 @@ add_action('init', static function (): void {
             'parent_item' => 'حوزهٔ مادر', 'edit_item' => 'ویرایش حوزه',
             'add_new_item' => 'افزودن حوزه', 'menu_name' => 'حوزه‌های فعالیت پزشکی'],
         'hierarchical' => true, 'public' => false, 'publicly_queryable' => false,
-        'show_ui' => true, 'show_in_menu' => true, 'show_in_rest' => false,
+        'show_ui' => true, 'show_in_menu' => false, 'show_in_rest' => false,
         'rewrite' => false, 'query_var' => false, 'meta_box_cb' => false,
         'capabilities' => ['manage_terms' => 'manage_categories', 'edit_terms' => 'manage_categories',
             'delete_terms' => 'manage_categories', 'assign_terms' => 'edit_posts'],

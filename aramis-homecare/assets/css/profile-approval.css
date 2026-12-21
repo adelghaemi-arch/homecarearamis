@@ -1,0 +1,27 @@
+.aramis-profile-approval[hidden]{display:none!important}
+.aramis-profile-approval{--approval-fg:#20599a;--approval-bg:#eaf3ff;--approval-border:#c1d9f9;display:inline-flex;vertical-align:middle}
+.aramis-profile-approval-icon{margin:0;display:grid;place-items:center;inline-size:32px;block-size:32px;border-radius:50%;border:0;padding:0;background:transparent;color:var(--approval-fg);cursor:pointer}
+.aramis-profile-approval-icon svg{inline-size:25px;block-size:25px;padding:3px;border-radius:50%;background:var(--approval-bg);border:1px solid var(--approval-border)}
+.aramis-profile-approval-icon:hover svg{background:#dcecff}
+.aramis-profile-approval-icon:focus-visible,.aramis-profile-approval-top button:focus-visible{outline:2px solid #244e40;outline-offset:-1px}
+.aramis-profile-approval-popover,.aramis-profile-approval-button{display:none}
+.aramis-profile-approval-fallback summary{list-style:none}
+.aramis-profile-approval-fallback summary::-webkit-details-marker{display:none}
+.aramis-profile-approval-fallback-content,.aramis-profile-approval-popover{border:1px solid #d6e7dc;background:#fff;border-radius:1rem;padding:1rem;box-shadow:0 12px 40px rgba(24,66,50,.17);color:#25413b;direction:rtl;text-align:start}
+.aramis-profile-approval-fallback-content{max-inline-size:min(22rem,100%)}
+.aramis-profile-approval-top{display:flex;justify-content:space-between;align-items:center;gap:.45rem;margin-block-end:.35rem}
+.aramis-profile-approval-top strong{color:#224c40;font-size:1.04rem}
+.aramis-profile-approval-top button{border:0;background:#eef5ef;color:#284d41;border-radius:50%;inline-size:42px;block-size:42px;font-size:1.22rem;cursor:pointer}
+.aramis-profile-approval-explainer{margin:0;font-size:.92rem;line-height:1.75}
+.aramis-profile-approval-dates{display:grid;gap:.38rem;margin-block:.6rem 0;font-size:.89rem}
+.aramis-profile-approval-dates div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.15rem .65rem}
+.aramis-profile-approval-dates dt{font-weight:750}
+.aramis-profile-approval-dates dd{margin:0;color:#3e5b53}
+.aramis-profile-review-heading{display:flex;align-items:center}.aramis-profile-name-line{display:flex;align-items:center;flex-wrap:wrap;gap:.1rem .18rem;min-inline-size:0}.aramis-profile-name-line .aramis-profile-approval,.aramis-profile-role-line .aramis-profile-approval{flex:none}.aramis-profile-name-line>h1{max-inline-size:calc(100% - 2.25rem)}.aramis-profile-role-line{display:flex;align-items:center;gap:.12rem;font-size:.81rem;min-inline-size:0}.aramis-profile-role-line .aramis-profile-approval-icon{inline-size:28px;block-size:26px}.aramis-profile-role-line .aramis-profile-approval-icon svg{inline-size:1.05em;block-size:1.05em;padding:0;border:0;border-radius:0;background:transparent}.aramis-profile-role-line .aramis-profile-approval-icon:hover svg{background:#e8f2ff}.aramis-profile-name-line :is(h1,h2,.aramis-home-care-name){min-inline-size:0;overflow-wrap:anywhere}
+.aramis-profile-review-heading>.aramis-directory-badge{align-self:center}
+@supports selector(:popover-open){
+  .aramis-profile-approval-button{display:grid}
+  .aramis-profile-approval-fallback{display:none}
+  .aramis-profile-approval-popover:popover-open{display:block;position:fixed;inset:0;margin:auto;inline-size:min(23rem,calc(100vw - 1.5rem));max-block-size:calc(100dvh - 2rem);overflow:auto}
+  .aramis-profile-approval-popover::backdrop{background:rgba(15,38,30,.25)}
+}

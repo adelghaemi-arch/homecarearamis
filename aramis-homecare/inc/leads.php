@@ -49,6 +49,7 @@ add_action('init', function () {
         ],
         'public'          => false,
         'show_ui'         => true,
+        'show_in_menu'    => ARAMIS_ADMIN_PARENT,
         'menu_icon'       => 'dashicons-clipboard',
         'menu_position'   => 59,
         'supports'        => ['title'],

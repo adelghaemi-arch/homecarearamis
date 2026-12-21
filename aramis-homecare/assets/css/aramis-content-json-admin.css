@@ -1,0 +1,130 @@
+/* Aramis content JSON, deliberately scoped to the editor metabox. */
+.aramis-json-inline {
+  --aj-ink: #14354a;
+  --aj-subtle: #465e6e;
+  --aj-border: #d3e2e8;
+  --aj-strong: #0b625e;
+  color: var(--aj-ink);
+  padding: clamp(.55rem,1.8vw,1.2rem);
+}
+.aramis-json-inline [hidden] { display: none !important; }
+.aramis-json-inline p { color: var(--aj-subtle); }
+.aramis-json-inline__intro {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:.5rem;
+  padding:.78rem 1rem;
+  border:1px solid var(--aj-border);
+  border-radius:.8rem;
+  background:#f2faf8;
+}
+.aramis-json-inline__intro p { margin:0; color:var(--aj-ink); }
+.aramis-json-inline__badge { display:inline-block; padding:.3rem .6rem; border-radius:1rem; background:#deefeb; color:#07504b; font-size:.75rem; font-weight:700; }
+.aramis-json-inline__tabs {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:stretch;
+  gap:.35rem;
+  margin-block:1rem 1.05rem;
+  border-block-end: 1px solid var(--aj-border);
+}
+.aramis-json-inline__tab {
+  appearance:none;
+  margin-block-end:-1px;
+  padding:.5rem .85rem;
+  border:1px solid transparent;
+  border-radius:.45rem .45rem 0 0;
+  background:transparent;
+  color:var(--aj-ink);
+  cursor:pointer;
+  font:inherit;
+  font-weight:650;
+}
+.aramis-json-inline__tab[aria-selected="true"] { border-color:var(--aj-border); border-block-end-color:#fff; color:var(--aj-strong); }
+.aramis-json-inline :focus-visible { outline:2px solid #087970; outline-offset:3px; }
+.aramis-json-inline__actions {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:.48rem;
+  margin-block:.7rem;
+}
+.aramis-json-inline__actions span { color:var(--aj-subtle); }
+.aramis-json-inline__destination {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:.5rem 1rem;
+  padding:.65rem .85rem;
+  border:1px solid var(--aj-border);
+  border-radius:.55rem;
+  background:#f7fbfd;
+}
+.aramis-json-inline__destination p { flex-basis:100%; margin:.15rem 0 0; }
+.aramis-json-inline__code {
+  box-sizing:border-box;
+  width:100%;
+  margin-top:.4rem;
+  padding:.7rem;
+  border:1px solid var(--aj-border);
+  border-radius:.5rem;
+  background:#f9fbfd;
+  color:var(--aj-ink);
+  resize:vertical;
+  direction:ltr;
+  text-align:left;
+  font: .81rem/1.65 Consolas, Monaco, monospace;
+}
+.aramis-json-inline__preview,
+.aramis-json-inline__result {
+  margin-block-start:1rem;
+  padding:1rem;
+  border:1px solid var(--aj-border);
+  border-radius:.65rem;
+  background:#f6faf9;
+}
+.aramis-json-inline__preview h3 { margin:.15rem 0; font-size:1rem; }
+.aramis-json-inline__diff { margin-block:.5rem; border:1px solid var(--aj-border); border-radius:.45rem; background:#fff; }
+.aramis-json-inline__diff summary {
+  padding:.55rem .75rem;
+  color:var(--aj-ink);
+  cursor:pointer;
+  font-weight:650;
+}
+.aramis-json-inline__comparison {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:.55rem;
+  padding:0 .7rem .7rem;
+}
+.aramis-json-inline__comparison > div { min-width:0; }
+.aramis-json-inline__comparison pre {
+  padding:.55rem;
+  max-height:11rem;
+  margin:.25rem 0 0;
+  overflow:auto;
+  border-radius:.3rem;
+  border:1px solid var(--aj-border);
+  background:#f9fbfd;
+  color:var(--aj-ink);
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  font-size:.78rem;
+}
+.aramis-json-inline__message {
+  min-height:1.55em;
+  margin:.75rem 0 0;
+  font-weight:650;
+}
+.aramis-json-inline__message[data-tone="error"] { color:#a9232a; }
+.aramis-json-inline__message[data-tone="success"] { color:#065b47; }
+.aramis-json-inline__toolbar:focus-within label:has(+ input:focus-visible) { outline:2px solid #087970; outline-offset:3px; }
+@media(max-width:600px) {
+  .aramis-json-inline__comparison { grid-template-columns:1fr; }
+  .aramis-json-inline__tab { padding:.45rem .54rem; }
+}
+.aramis-json-dock-anchor{position:relative}
+.aramis-json-dock-button{position:absolute;z-index:2;inset-block-start:2px;inset-inline-end:12px;min-height:28px;padding:2px 10px;border:1px solid #9abbbb;border-radius:4px;background:#fff;color:#155d56;font:inherit;font-weight:650;cursor:pointer}
+.aramis-json-dock-button:hover,.aramis-json-dock-button:focus-visible{background:#e8f4f1;outline:2px solid #155d56;outline-offset:1px}

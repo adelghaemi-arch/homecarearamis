@@ -102,7 +102,7 @@ add_action('parse_request', static function ($wp): void {
 }, -100);
 
 function aramis_short_admin_url(array $query = []): string {
-    return add_query_arg(array_merge(['page' => 'aramis-short-links'], $query), admin_url('tools.php'));
+    return add_query_arg(array_merge(['page' => 'aramis-short-links'], $query), admin_url('admin.php'));
 }
 
 function aramis_short_qr_url(string $kind, string $code): string {
@@ -220,7 +220,7 @@ add_action('admin_post_aramis_short_auto', static function (): void {
 });
 
 add_action('admin_menu', static function (): void {
-    $hook = add_management_page('لینک‌های کوتاه آرامیس', 'لینک‌های کوتاه آرامیس', 'manage_options',
+    $hook = add_submenu_page(ARAMIS_ADMIN_PARENT, 'لینک‌های کوتاه آرامیس', 'لینک‌های کوتاه آرامیس', 'manage_options',
         'aramis-short-links', 'aramis_short_admin');
     add_action('admin_print_scripts-' . $hook, 'aramis_short_script');
 });
@@ -321,20 +321,33 @@ function aramis_short_admin(): void {
                     <?php if ($editing && $form_kind === 's') : ?>
                         <?php echo esc_html(get_the_title((int) $editing['target']) ?: 'محتوای حذف‌شده'); ?> <span class="description">(مقصد خودکار ثابت است.)</span>
                     <?php else : ?>
-                        <select name="target" id="aramis-short-target" required><option value="">انتخاب برگه، مقاله یا پروفایل</option>
-                            <?php foreach (['page' => 'برگه‌ها', 'post' => 'مقالات', 'aramis_profile' => 'پروفایل‌های فعال'] as $type => $label) : ?>
-                                <optgroup label="<?php echo esc_attr($label); ?>">
+                        <div data-aramis-target-picker hidden>
+                          <div style="display:flex;flex-wrap:wrap;gap:.45rem 1rem;align-items:end;margin-block:.1rem .5rem">
+                            <label for="aramis-short-target-search">جست‌وجوی مقصد<br><input type="search" dir="auto" id="aramis-short-target-search" maxlength="100" class="regular-text" placeholder="عنوان، نامک یا شناسه" aria-controls="aramis-short-target" autocomplete="off"></label>
+                            <label for="aramis-short-target-type">نوع محتوا<br><select id="aramis-short-target-type" aria-controls="aramis-short-target">
+                              <option value="">همهٔ نوع‌ها</option>
+                              <option value="page">برگه</option><option value="post">نوشته</option><option value="aramis_profile">پروفایل فعال</option>
+                            </select></label>
+                            <button type="button" class="button" data-aramis-target-clear>پاک‌کردن فیلتر</button>
+                          </div>
+                          <p class="description" id="aramis-short-target-status" role="status" aria-live="polite"></p>
+                        </div>
+                        <select name="target" id="aramis-short-target" required aria-describedby="aramis-short-target-status" style="max-width:100%"><option value="">یک مقصد عمومی انتخاب کنید</option>
+                            <?php $current = (int) ($editing['target'] ?? 0);
+                            if ($current && !aramis_short_target($current)) : ?>
+                                <option value="<?php echo $current; ?>" selected data-aramis-target-unavailable>مقصد فعلی در دسترس نیست</option>
+                            <?php endif;
+                            foreach (['page'=>'برگه‌ها','post'=>'نوشته‌ها','aramis_profile'=>'پروفایل‌های فعال'] as $type=>$label) : ?>
+                                <optgroup label="<?php echo esc_attr($label); ?>" data-aramis-target-type="<?php echo esc_attr($type); ?>">
                                 <?php
-                                $ids = get_posts(['post_type' => $type, 'post_status' => 'publish', 'has_password' => false,
-                                    'numberposts' => -1, 'orderby' => 'title', 'order' => 'ASC', 'fields' => 'ids']);
-                                $current = (int) ($editing['target'] ?? 0);
-                                if ($type === 'page' && $current && !aramis_short_target($current)) {
-                                    printf('<option value="%d" selected>%s</option>', $current, esc_html('مقصد فعلی در دسترس نیست'));
-                                }
-                                foreach ($ids as $id) {
+                                $destinations=get_posts(['post_type'=>$type,'post_status'=>'publish','has_password'=>false,
+                                    'numberposts'=>-1,'orderby'=>'title','order'=>'ASC','update_post_term_cache'=>false]);
+                                foreach ($destinations as $destination) {
+                                    $id=(int)$destination->ID;
                                     if (!aramis_short_target($id)) continue;
-                                    printf('<option value="%d"%s>%s</option>', $id, selected($current, $id, false),
-                                        esc_html((get_the_title($id) ?: 'بدون عنوان') . ' (#' . $id . ')'));
+                                    printf('<option value="%d" data-aramis-target-slug="%s"%s>%s</option>', $id,
+                                        esc_attr(rawurldecode($destination->post_name)),selected($current,$id,false),
+                                        esc_html((get_the_title($id)?:'بدون عنوان').' (#'.$id.')'));
                                 }
                                 ?>
                                 </optgroup>
@@ -358,7 +371,7 @@ function aramis_short_admin(): void {
         <nav class="nav-tab-wrapper" aria-label="نوع لینک"><?php foreach ($labels as $value => $label) : ?>
             <a class="nav-tab<?php echo $value === $tab ? ' nav-tab-active' : ''; ?>" href="<?php echo esc_url(aramis_short_admin_url(['tab' => $value])); ?>"><?php echo esc_html($label); ?></a>
         <?php endforeach; ?></nav>
-        <form method="get" action="<?php echo esc_url(admin_url('tools.php')); ?>">
+        <form method="get" action="<?php echo esc_url(admin_url('admin.php')); ?>">
             <input type="hidden" name="page" value="aramis-short-links"><input type="hidden" name="tab" value="<?php echo esc_attr($tab); ?>">
             <p><label for="aramis-short-q">جست‌وجوی کد</label> <input type="search" dir="ltr" id="aramis-short-q" name="q" value="<?php echo esc_attr($q); ?>" maxlength="40">
             <?php submit_button('جست‌وجو', 'secondary', 'search', false); ?> <span><?php echo esc_html(number_format_i18n($count)); ?> لینک</span></p>

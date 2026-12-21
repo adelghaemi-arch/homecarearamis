@@ -15,6 +15,7 @@ add_action('init', function () {
             'edit_item'     => 'ویرایش صفحه منطقه',
         ],
         'public'       => true,
+        'show_in_menu' => ARAMIS_ADMIN_PARENT,
         'has_archive'  => true,
         'rewrite'      => ['slug' => 'areas', 'with_front' => false],
         'menu_icon'    => 'dashicons-location-alt',

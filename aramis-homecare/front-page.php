@@ -190,15 +190,7 @@ $catalog_url = aramis_get_option('b2b_catalog_url');
 
   <!-- Clinics and care professionals -->
   <?php if (aramis_get_option('show_profiles')) :
-    $profiles_all = aramis_profile_query();
-    usort($profiles_all, static function ($a, $b) {
-      $as = (int) get_post_meta($a->ID, '_aramis_sponsor', true); $bs = (int) get_post_meta($b->ID, '_aramis_sponsor', true);
-      if ($as !== $bs) return $bs <=> $as;
-      $ap = (int) get_post_meta($a->ID, '_aramis_sponsor_priority', true); $bp = (int) get_post_meta($b->ID, '_aramis_sponsor_priority', true);
-      if ($ap !== $bp) return $bp <=> $ap;
-      if ((int)$a->menu_order !== (int)$b->menu_order) return (int)$a->menu_order <=> (int)$b->menu_order;
-      return strcasecmp($a->post_title, $b->post_title);
-    });
+    $profiles_all=aramis_profile_public_order(aramis_profile_query());
     $profiles = aramis_section_limit($profiles_all, 'profiles');
     if ($profiles) get_template_part('template-parts/home-care-preview',null,['profiles'=>$profiles]);
   endif; ?>

@@ -15,7 +15,7 @@ add_action('init', static function (): void {
             'remove_featured_image'=>'حذف تصویر عضو تیم',
         ],
         'public'=>false, 'publicly_queryable'=>false, 'exclude_from_search'=>true,
-        'show_ui'=>true, 'show_in_menu'=>true, 'show_in_rest'=>false,
+        'show_ui'=>true, 'show_in_menu'=>ARAMIS_ADMIN_PARENT, 'show_in_rest'=>false,
         'capability_type'=>'page', 'map_meta_cap'=>true,
         'has_archive'=>false, 'rewrite'=>false, 'query_var'=>false,
         'menu_icon'=>'dashicons-groups', 'menu_position'=>26,
