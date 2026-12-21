@@ -2,6 +2,7 @@
 if (!defined('ABSPATH')) { exit; }
 
 /** Clinics and care professionals directory, profile SEO, and patient-introduction links. */
+require_once __DIR__ . '/profile-presentation.php';
 add_action('init', function (): void {
     register_post_type('aramis_profile', [
         'labels' => [
@@ -27,7 +28,7 @@ add_action('init',function():void {
 },99);
 add_action('wp_enqueue_scripts',function():void {
     if (is_singular('aramis_profile') || is_post_type_archive('aramis_profile') || get_query_var('aramis_intro_profile')) {
-        wp_enqueue_style('aramis-clinic-directory',get_template_directory_uri().'/assets/css/clinic-directory.css',['aramis-style'],ARAMIS_THEME_VERSION);
+        wp_enqueue_style('aramis-clinic-directory',get_template_directory_uri().'/assets/css/clinic-directory.css',['aramis-style'],(string) filemtime(get_template_directory().'/assets/css/clinic-directory.css'));
     }
 });
 
@@ -36,7 +37,9 @@ function aramis_profile_fields(): array {
         'profile_type'=>['نوع پروفایل','select'], 'job_title'=>['عنوان تخصصی / نوع مرکز','text'],
         'location'=>['شهر و محدوده فعالیت','text'], 'geo_region'=>['استان/منطقه جغرافیایی برای GEO (اختیاری)','text'], 'address'=>['نشانی کامل','textarea'],
         'phone'=>['تلفن تماس','text'], 'direct_phone'=>['تلفن مستقیم (اختیاری)','text'], 'website'=>['وب‌سایت رسمی','url'],
-        'instagram'=>['اینستاگرام','url'], 'telegram'=>['تلگرام','url'], 'linkedin'=>['لینکدین','url'],
+        'instagram'=>['اینستاگرام','social_url'], 'telegram'=>['تلگرام','social_url'], 'linkedin'=>['لینکدین','social_url'],
+        'youtube'=>['یوتیوب','social_url'], 'aparat'=>['آپارات','social_url'],
+        'whatsapp_channel'=>['کانال واتس‌اپ','social_url'], 'bale'=>['بله','social_url'], 'eitaa'=>['ایتا','social_url'],
         'hero_image'=>['آدرس تصویر زمینه هیرو','image'], 'hero_label'=>['متن کوتاه روی هیرو','text'],
         'specialties'=>['تخصص‌ها / خدمات (هر خط یک مورد)','textarea'], 'credentials'=>['مدارک و اعتبار (هر خط یک مورد)','textarea'], 'team'=>['اعضای کلیدی تیم (هر خط: نام | سمت)','textarea'],
         'experience'=>['سابقه حرفه‌ای','text'], 'languages'=>['زبان‌ها','text'], 'rating'=>['امتیاز (از ۵)','rating'], 'rating_count'=>['تعداد دیدگاه‌ها','number'], 'hours'=>['ساعت فعالیت (هر خط یک مورد)','textarea'],
@@ -56,7 +59,7 @@ function aramis_profile_metabox(WP_Post $post): void {
     foreach (aramis_profile_fields() as $key=>$def) {
         [$label,$type]=$def; $value=get_post_meta($post->ID,'_aramis_'.$key,true); $id='aramis-profile-'.$key;
         echo '<div class="aramis-profile-admin-field"><label for="'.esc_attr($id).'">'.esc_html($label).'</label>';
-        if ($type==='profile_type') {
+        if ($key==='profile_type') {
             echo '<select id="'.esc_attr($id).'" name="aramis_profile['.esc_attr($key).']">';
             foreach (['doctor'=>'پزشک','therapist'=>'درمانگر','clinic'=>'کلینیک / مرکز درمانی'] as $v=>$t) echo '<option value="'.esc_attr($v).'" '.selected($value?:'doctor',$v,false).'>'.esc_html($t).'</option>';
             echo '</select>';
@@ -73,11 +76,15 @@ function aramis_profile_metabox(WP_Post $post): void {
         } elseif ($type==='rating') {
             echo '<input type="number" min="0" max="5" step="0.1" id="'.esc_attr($id).'" name="aramis_profile['.esc_attr($key).']" value="'.esc_attr($value).'">';
         } else {
-            echo '<input type="'.esc_attr($type==='number'?'number':($type==='url'?'url':'text')).'" '.($type==='number'?'min="0" step="1"':''). ' id="'.esc_attr($id).'" name="aramis_profile['.esc_attr($key).']" value="'.esc_attr($value).'">';
+            echo '<input type="'.esc_attr($type==='number'?'number':(($type==='url'||$type==='social_url')?'url':'text')).'" '.($type==='number'?'min="0" step="1"':''). ' id="'.esc_attr($id).'" name="aramis_profile['.esc_attr($key).']" value="'.esc_attr($value).'">';
         }
         echo '</div>';
     }
     echo '</div><p class="description">ترتیب کلی را از «ترتیب» در جعبه ویژگی‌های برگه تنظیم کنید؛ حامی‌ها ابتدا و سپس بر اساس اولویت اسپانسر مرتب می‌شوند. نامک پروفایل و برگه بهتر است انگلیسی باشد.</p>';
+    aramis_profile_timeline_controls((int) $post->ID,'work_timeline','خط زمانی سوابق کاری');
+    aramis_profile_timeline_controls((int) $post->ID,'credentials_timeline','خط زمانی مدارک و اعتبار حرفه‌ای');
+    echo '<input type="hidden" name="aramis_profile_timeline_present" value="1">';
+    echo '<p class="description">برای شبکه‌های اجتماعی از نشانی HTTPS همان پلتفرم استفاده کنید. برای واتس‌اپ فقط نشانی کانال پذیرفته می‌شود.</p>';
     $pages = aramis_profile_related_page_choices();
     echo '<hr><h3>وضعیت همکاری</h3><p><label><input type="checkbox" name="aramis_profile_cooperation_ended" value="1" ' . checked(aramis_profile_cooperation_ended($post->ID), true, false) . '> پایان همکاری</label></p><p class="description">اگر پروفایل منتشرشده باشد، همان نشانی با پیام پایان همکاری باقی می‌ماند؛ از فهرست همکاران فعال و معرفی بیمار خارج می‌شود. وضعیت انتشار تغییر نمی‌کند.</p>';
     echo '<input type="hidden" name="aramis_profile_directory_present" value="1">';
@@ -94,6 +101,11 @@ add_action('save_post_aramis_profile', function (int $post_id): void {
         [$label,$type]=$def; $raw=$input[$key]??'';
         if ($type==='checkbox') { update_post_meta($post_id,'_aramis_'.$key, empty($raw)?0:1); continue; }
         if ($type==='textarea') $value=sanitize_textarea_field((string)$raw);
+        elseif ($type==='social_url') {
+            if (!is_scalar($raw)) continue;
+            $value=aramis_profile_social_url($key,(string) $raw);
+            if ($value==='' && trim((string) $raw)!=='') { aramis_profile_mark_input_warning(); continue; }
+        }
         elseif ($type==='url' || $type==='image') $value=esc_url_raw((string)$raw);
         elseif ($type==='number') $value=max(0,(int)$raw);
         elseif ($type==='rating') { $value=is_numeric($raw)?number_format(max(0,min(5,(float)$raw)),1,'.',''):''; }
@@ -102,6 +114,21 @@ add_action('save_post_aramis_profile', function (int $post_id): void {
         elseif ($key==='profile_font') { $value=in_array($raw,['inherit','Vazirmatn','system-ui'],true)?$raw:'inherit'; }
         else $value=sanitize_text_field((string)$raw);
         if ($value==='') delete_post_meta($post_id,'_aramis_'.$key); else update_post_meta($post_id,'_aramis_'.$key,$value);
+    }
+    if (isset($_POST['aramis_profile_timeline_present']) && isset($_POST['aramis_profile_timeline']) && is_array($_POST['aramis_profile_timeline'])) {
+        $all = wp_unslash($_POST['aramis_profile_timeline']);
+        foreach (['work_timeline','credentials_timeline'] as $timeline_key) {
+            $input = isset($all[$timeline_key]) && is_array($all[$timeline_key]) ? $all[$timeline_key] : [];
+            $requested = array_filter(array_slice($input,0,12), static function ($row): bool {
+                if (!is_array($row)) return false;
+                foreach (['title','organization','start','end'] as $key) if (!empty($row[$key]) && (!is_scalar($row[$key]) || trim((string) $row[$key])!=='')) return true;
+                return false;
+            });
+            $normalized = aramis_profile_timeline_rows($input,$timeline_key);
+            if (count($requested)!==count($normalized)) { aramis_profile_mark_input_warning(); continue; }
+            if ($normalized) update_post_meta($post_id,'_aramis_'.$timeline_key,$normalized);
+            else delete_post_meta($post_id,'_aramis_'.$timeline_key);
+        }
     }
     if (isset($_POST['aramis_profile_directory_present'])) {
         $was_ended = aramis_profile_cooperation_ended($post_id);
@@ -127,7 +154,7 @@ add_action('save_post_aramis_profile',function(int $post_id,WP_Post $post,bool $
 add_action('admin_enqueue_scripts',function(string $hook):void {
     if (!in_array($hook,['post.php','post-new.php'],true)) return;
     $screen=get_current_screen(); if (!$screen || $screen->post_type!=='aramis_profile') return;
-    wp_enqueue_media(); wp_enqueue_script('aramis-profile-admin',get_template_directory_uri().'/assets/js/profile-admin.js',['jquery'],ARAMIS_THEME_VERSION,true);
+    wp_enqueue_media(); wp_enqueue_script('aramis-profile-admin',get_template_directory_uri().'/assets/js/profile-admin.js',['jquery'],(string) filemtime(get_template_directory().'/assets/js/profile-admin.js'),true);
     wp_register_style('aramis-profile-admin-style',false,[],ARAMIS_THEME_VERSION); wp_enqueue_style('aramis-profile-admin-style');
     wp_add_inline_style('aramis-profile-admin-style', '.aramis-profile-admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.aramis-profile-admin-field{padding:12px;border:1px solid #dcdcde;border-radius:8px;background:#fff}.aramis-profile-admin-field>label{display:block;font-weight:600;margin-bottom:7px}.aramis-profile-admin-field input:not([type=checkbox]),.aramis-profile-admin-field select,.aramis-profile-admin-field textarea{width:100%}.aramis-profile-image-control{display:flex;gap:8px}.aramis-profile-image-control input{flex:1}.aramis-profile-check{font-weight:400!important}.aramis-profile-link-builder{display:flex;gap:8px;max-width:900px}.aramis-profile-link-builder select,.aramis-profile-link-builder input{flex:1;min-width:0}@media(max-width:782px){.aramis-profile-admin-grid{grid-template-columns:1fr}.aramis-profile-link-builder{flex-wrap:wrap}.aramis-profile-link-builder>*{flex-basis:100%}}');
 });
