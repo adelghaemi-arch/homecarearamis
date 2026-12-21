@@ -1,0 +1,46 @@
+/* Homepage-only clinician/clinic preview. Fixed-height page footprint without hiding directory items. */
+.aramis-home-care{padding-block:clamp(1.35rem,3vw,2.4rem);background:var(--bg);direction:rtl}
+.aramis-home-care-panel{padding:clamp(.85rem,2.3vw,1.55rem);border:1px solid #dfece7;border-radius:clamp(1rem,2vw,1.45rem);background:linear-gradient(125deg,#f9faf3 0%,#f0f8f6 100%);box-shadow:0 6px 21px rgba(20,66,54,.05);min-width:0}
+.aramis-home-care-head{display:flex;align-items:end;justify-content:space-between;gap:.45rem 1.15rem;margin-block-end:.65rem}
+.aramis-home-care-kicker{display:flex;align-items:center;gap:.38rem;margin:0;color:#315b50;font-weight:750;font-size:.81rem;line-height:1.55}
+.aramis-home-care-kicker span{inline-size:.55rem;block-size:.55rem;border-radius:50%;background:#437e69;box-shadow:0 0 0 2px #e0efe8}
+.aramis-home-care-head h2{color:#193c37;font-size:clamp(1.34rem,2.1vw,1.82rem);font-weight:850;line-height:1.45;margin:.15rem 0}
+.aramis-home-care-intro{color:#47615a;font-size:.91rem;line-height:1.65;margin:0}
+.aramis-home-care-action,.aramis-home-care-partner-link{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;min-block-size:44px;padding:.42rem .82rem;border:1px solid transparent;border-radius:.72rem;font-size:.91rem;font-weight:800;line-height:1.5;text-align:center;flex:none}
+.aramis-home-care-action{background:#1b5b4c;color:#fff}
+.aramis-home-care-action:hover{background:#153f35;color:#fff}
+.aramis-home-care-action svg,.aramis-home-care-partner-link svg,.aramis-home-care-member-arrow svg{inline-size:1.05rem;block-size:1.05rem;flex:none}
+.aramis-home-care-rail{--rail-gap:.56rem;display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - var(--rail-gap) - var(--rail-gap))/3);gap:var(--rail-gap);overflow-x:auto;overscroll-behavior-inline:contain;scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:#97b9ad transparent;list-style:none;padding:.13rem 0 .4rem;margin:0}
+.aramis-home-care-rail.is-pair{grid-auto-columns:calc((100% - var(--rail-gap))/2)}
+.aramis-home-care-rail.is-single{grid-auto-columns:min(100%,26rem)}
+.aramis-home-care-rail li{min-width:0;scroll-snap-align:start}
+.aramis-home-care-member{display:grid;grid-template-columns:4.15rem minmax(0,1fr) 1.45rem;align-items:center;gap:.63rem;min-height:100%;padding:.46rem .58rem;background:#fff;border:1px solid #e1ece7;border-radius:.8rem;color:#1b4039;isolation:isolate}
+.aramis-home-care-member:hover{border-color:#9bbeb2;background:#fcfffd;color:#173c34}
+.aramis-home-care-portrait{display:grid;place-items:center;inline-size:100%;aspect-ratio:1;border-radius:.62rem;overflow:hidden;background:#e5f2eb;color:#3e7667}
+.aramis-home-care-portrait.is-clinic{background:#f2eee2;color:#786b4f}
+.aramis-home-care-portrait img{inline-size:100%;block-size:100%;object-fit:cover;object-position:center 36%}
+.aramis-home-care-portrait svg{inline-size:1.55rem;block-size:1.55rem}
+.aramis-home-care-member-body,.aramis-home-care-name,.aramis-home-care-meta{display:block;min-width:0;overflow-wrap:anywhere}
+.aramis-home-care-kind{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem;color:#345d52;font-size:.78rem;font-weight:750;line-height:1.45}
+.aramis-home-care-sponsor{background:#f7f1df;color:#675526;border-radius:.3rem;padding:.04rem .28rem;font-size:.72rem}
+.aramis-home-care-name{font-size:.98rem;font-weight:850;line-height:1.45;margin:.07rem 0}
+.aramis-home-care-meta{font-size:.81rem;color:#506960;line-height:1.55}
+.aramis-home-care-member-arrow{display:grid;place-items:center;inline-size:1.45rem;block-size:1.45rem;background:#edf5f0;color:#2d6557;border-radius:50%}
+.aramis-home-care-partner{display:flex;justify-content:space-between;align-items:center;gap:.25rem .75rem;margin-block-start:.27rem;padding-block-start:.5rem;border-block-start:1px solid #dae8e0}
+.aramis-home-care-partner-copy{display:flex;flex-wrap:wrap;gap:.1rem .5rem;line-height:1.6}
+.aramis-home-care-partner-copy strong{color:#294943;font-size:.88rem}
+.aramis-home-care-partner-copy span{color:#48635a;font-size:.84rem}
+.aramis-home-care-partner-link{background:#fff;border-color:#cddfd6;color:#285d50}
+.aramis-home-care-partner-link:hover{background:#e8f4ec;color:#19483b;border-color:#aacbbd}
+.aramis-home-care a:focus-visible{outline:2px solid #163f32;outline-offset:3px}
+.aramis-home-care .aramis-home-care-action:focus-visible{outline-color:#173f34}
+.aramis-home-care .aramis-home-care-member:focus-visible{outline-offset:-3px}
+@media(max-width:59rem){.aramis-home-care-rail{grid-auto-columns:calc((100% - var(--rail-gap))/2)}}
+@media(max-width:39rem){
+  .aramis-home-care-head{align-items:flex-start;flex-direction:column;margin-block-end:.5rem}
+  .aramis-home-care-rail,.aramis-home-care-rail.is-pair{grid-auto-columns:calc(100% - 1.5rem)}
+  .aramis-home-care-rail.is-single{grid-auto-columns:100%}
+  .aramis-home-care-member{grid-template-columns:3.55rem minmax(0,1fr) 1.45rem;gap:.5rem}
+  .aramis-home-care-partner{align-items:flex-start;flex-direction:column}
+}
+@media(prefers-reduced-motion:reduce){.aramis-home-care-rail{scroll-behavior:auto;scroll-snap-type:none}}

@@ -2,6 +2,12 @@
 if (!defined('ABSPATH')) {
     exit;
 }
+if (aramis_get_option('show_profiles')) {
+    add_action('wp_enqueue_scripts', static function (): void {
+        $asset='/assets/css/home-care-preview.css';
+        wp_enqueue_style('aramis-home-care-preview',get_template_directory_uri().$asset,['aramis-style'],(string)filemtime(get_template_directory().$asset));
+    });
+}
 get_header();
 
 $slogan      = aramis_get_option('slogan');
@@ -194,36 +200,8 @@ $catalog_url = aramis_get_option('b2b_catalog_url');
       return strcasecmp($a->post_title, $b->post_title);
     });
     $profiles = aramis_section_limit($profiles_all, 'profiles');
-    if ($profiles) : ?>
-    <section class="section alt" id="care-team">
-      <div class="container">
-        <span class="eyebrow"><?php echo aramis_text_e('profiles_eyebrow'); ?></span>
-        <h2 class="section-title"><?php echo aramis_text_e('profiles_title'); ?></h2>
-        <p class="section-sub"><?php echo aramis_text_e('profiles_sub'); ?></p>
-        <div class="aramis-profiles-grid">
-          <?php foreach ($profiles as $profile) :
-            $kind = aramis_profile_meta($profile->ID, 'profile_type', 'doctor');
-            $kind_label = $kind === 'clinic' ? 'مرکز درمانی' : ($kind === 'therapist' ? 'درمانگر' : 'پزشک');
-            $image = get_the_post_thumbnail_url($profile, 'medium_large'); ?>
-            <article class="aramis-profile-card">
-              <a class="aramis-profile-avatar" href="<?php echo esc_url(get_permalink($profile)); ?>" aria-label="<?php echo esc_attr(get_the_title($profile)); ?>">
-                <?php if ($image) : ?><img src="<?php echo esc_url($image); ?>" alt="<?php echo esc_attr(get_the_title($profile)); ?>" loading="lazy" /><?php else : ?><span>✚</span><?php endif; ?>
-              </a>
-              <div class="aramis-profile-card-body">
-                <span class="aramis-profile-kind"><?php echo esc_html($kind_label); ?><?php if (get_post_meta($profile->ID, '_aramis_sponsor', true)) : ?> · همکار ویژه<?php endif; ?></span>
-                <h3><a href="<?php echo esc_url(get_permalink($profile)); ?>"><?php echo esc_html(get_the_title($profile)); ?></a></h3>
-                <?php if (aramis_profile_meta($profile->ID, 'job_title')) : ?><p><?php echo esc_html(aramis_profile_meta($profile->ID, 'job_title')); ?></p><?php endif; ?>
-                <?php if (aramis_profile_meta($profile->ID, 'location')) : ?><small>⌖ <?php echo esc_html(aramis_profile_meta($profile->ID, 'location')); ?></small><?php endif; ?>
-                <?php if ((float) aramis_profile_meta($profile->ID, 'rating') > 0) : ?><small class="aramis-profile-rating">★ <?php echo esc_html(aramis_profile_meta($profile->ID, 'rating')); ?><?php if ((int) aramis_profile_meta($profile->ID, 'rating_count') > 0) : ?> · <?php echo esc_html(aramis_fa_num(aramis_profile_meta($profile->ID, 'rating_count'))); ?> دیدگاه<?php endif; ?></small><?php endif; ?>
-                <a class="aramis-profile-link" href="<?php echo esc_url(get_permalink($profile)); ?>">مشاهده پروفایل <span aria-hidden="true">←</span></a>
-              </div>
-            </article>
-          <?php endforeach; ?>
-        </div>
-        <?php if (count($profiles_all) > count($profiles)) : ?><div class="text-center" style="margin-top:26px"><a class="btn btn-outline" href="<?php echo esc_url(get_post_type_archive_link('aramis_profile')); ?>"><?php echo aramis_text_e('profiles_view_all'); ?></a></div><?php endif; ?>
-      </div>
-    </section>
-  <?php endif; endif; ?>
+    if ($profiles) get_template_part('template-parts/home-care-preview',null,['profiles'=>$profiles]);
+  endif; ?>
 
   <!-- Aparat Videos (Toggleable ON/OFF) -->
   <?php if (aramis_get_option('show_videos')) :

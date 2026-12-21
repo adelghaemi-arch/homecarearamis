@@ -66,6 +66,9 @@ get_header();
           <?php if (!$has_content_h1) : ?>
             <h1 class="aramis-page-title"><?php echo esc_html($display_title); ?></h1>
           <?php endif; ?>
+          <?php if (!is_preview() && $page_id === aramis_team_about_id() && aramis_team_public_members()) : ?>
+            <a class="aramis-team-jump" href="#aramis-internal-team-title">آشنایی با تیم آرامیس <span aria-hidden="true">↓</span></a>
+          <?php endif; ?>
         </div>
       </section>
       <section class="section aramis-page-body">
@@ -78,6 +81,7 @@ get_header();
             <?php endif; ?>
             <div class="entry-content aramis-page-content"><?php echo $content; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- WordPress the_content filters apply kses and shortcode rendering. ?></div>
           </article>
+          <?php aramis_team_render_about($page_id); ?>
           <?php aramis_activity_render_landing($page_id); ?>
           <?php if ($show_service_cta) : ?>
             <aside class="aramis-page-cta" aria-label="ثبت درخواست خدمات">

@@ -1,0 +1,96 @@
+/* About page only: distinct internal team; not shared with the public clinician directory. */
+.aramis-internal-team {
+  margin-block-start: clamp(2rem, 5vw, 4.5rem);
+  padding: clamp(1.15rem, 4vw, 3rem);
+  border: 1px solid #dceae9;
+  border-radius: clamp(1rem, 2vw, 1.65rem);
+  background: linear-gradient(132deg, #f3faf9 0%, #fbfdfd 65%, #f6f9fc 100%);
+}
+.aramis-internal-team__head {
+  max-width: 46rem;
+  margin-block-end: clamp(1.15rem, 3vw, 1.85rem);
+}
+.aramis-internal-team__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  margin: 0 0 .45rem;
+  color: #075957;
+  font-size: .79rem;
+  font-weight: 800;
+}
+.aramis-internal-team__eyebrow::before {
+  width: 1.1rem;
+  height: .16rem;
+  border-radius: 1rem;
+  background: #327d76;
+  content: "";
+}
+.aramis-internal-team__head h2 {
+  margin: 0;
+  color: var(--text, #102a43);
+  font-size: clamp(1.35rem, 4vw, 2.25rem);
+  line-height: 1.45;
+}
+.aramis-internal-team__lead {
+  margin: .25rem 0 0;
+  color: #495e71;
+  line-height: 1.9;
+}
+.aramis-internal-team__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: clamp(.65rem, 2vw, 1.1rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.aramis-internal-team__card {
+  display: grid;
+  grid-template-columns: clamp(2.85rem, 7vw, 4rem) minmax(0, 1fr);
+  align-content: start;
+  align-items: start;
+  gap: .85rem;
+  min-width: 0;
+  padding: clamp(.85rem, 2vw, 1.2rem);
+  border: 1px solid #e0ebee;
+  border-radius: 1rem;
+  background: #fff;
+  box-shadow: 0 4px 18px rgba(16, 42, 67, .045);
+}
+.aramis-internal-team__avatar {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 1px solid #dcebe8;
+  border-radius: .82rem;
+  background: #e6f4f1;
+  color: #115c59;
+  font-size: 1.35rem;
+  font-weight: 800;
+}
+.aramis-internal-team__avatar img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.aramis-internal-team__copy { min-width: 0; overflow-wrap: anywhere; }
+.aramis-internal-team__copy h3 {
+  margin: 0;
+  color: var(--text, #102a43);
+  font-size: .99rem;
+  line-height: 1.7;
+}
+.aramis-internal-team__role {
+  margin: .12rem 0 0;
+  color: #115c59;
+  font-size: .81rem;
+  font-weight: 750;
+  line-height: 1.65;
+}
+.aramis-internal-team__bio {
+  margin: .4rem 0 0;
+  color: #495e71;
+  font-size: .86rem;
+  line-height: 1.85;
+}
+.aramis-team-jump{display:inline-flex;align-items:center;gap:.45rem;min-height:44px;margin-block-start:.45rem;padding:.42rem .8rem;border:1px solid #9dbebb;border-radius:.65rem;background:#fff;color:#155d56;font-weight:750;text-decoration:none}
+.aramis-team-jump:is(:hover,:focus-visible){background:#e8f4f1;text-decoration:underline}
+#aramis-internal-team-title{scroll-margin-block-start:6rem}
