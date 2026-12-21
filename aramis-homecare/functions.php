@@ -11,6 +11,7 @@ require_once get_template_directory() . '/inc/appearance.php';
 require_once get_template_directory() . '/inc/leads.php';
 require_once get_template_directory() . '/inc/areas-seo.php';
 require_once get_template_directory() . '/inc/clinic-directory.php';
+require_once get_template_directory() . '/inc/medical-activity.php';
 require_once get_template_directory() . '/inc/seo-analytics.php';
 require_once get_template_directory() . '/inc/ai-seo.php';
 require_once get_template_directory() . '/inc/medical-governance.php';

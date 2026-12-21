@@ -78,6 +78,7 @@ get_header();
             <?php endif; ?>
             <div class="entry-content aramis-page-content"><?php echo $content; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- WordPress the_content filters apply kses and shortcode rendering. ?></div>
           </article>
+          <?php aramis_activity_render_landing($page_id); ?>
           <?php if ($show_service_cta) : ?>
             <aside class="aramis-page-cta" aria-label="ثبت درخواست خدمات">
               <div>

@@ -79,21 +79,8 @@ function aramis_profile_metabox(WP_Post $post): void {
     }
     echo '</div><p class="description">ترتیب کلی را از «ترتیب» در جعبه ویژگی‌های برگه تنظیم کنید؛ حامی‌ها ابتدا و سپس بر اساس اولویت اسپانسر مرتب می‌شوند. نامک پروفایل و برگه بهتر است انگلیسی باشد.</p>';
     $pages = aramis_profile_related_page_choices();
-    $selected_pages = aramis_profile_related_pages($post->ID);
-    $selected_ids = array_keys($selected_pages);
-    // Keep an already-selected public Page available even if it falls outside the picker limit.
-    $pages += $selected_pages;
     echo '<hr><h3>وضعیت همکاری</h3><p><label><input type="checkbox" name="aramis_profile_cooperation_ended" value="1" ' . checked(aramis_profile_cooperation_ended($post->ID), true, false) . '> پایان همکاری</label></p><p class="description">اگر پروفایل منتشرشده باشد، همان نشانی با پیام پایان همکاری باقی می‌ماند؛ از فهرست همکاران فعال و معرفی بیمار خارج می‌شود. وضعیت انتشار تغییر نمی‌کند.</p>';
-    echo '<hr><h3>برگه‌های مرتبط پروفایل</h3><p class="description">فقط برگه‌های ثابت و عمومی را به ترتیب نمایش انتخاب کنید. این‌ها پیوندهای اطلاعاتی‌اند، نه توصیهٔ درمانی. گزینه‌های خالی نمایش داده نمی‌شوند.</p>';
-    for ($i = 0; $i < 12; $i++) {
-        $id = 'aramis-related-page-' . ($i + 1);
-        echo '<p><label for="' . esc_attr($id) . '">برگهٔ ' . esc_html((string) ($i + 1)) . '</label> <select id="' . esc_attr($id) . '" name="aramis_profile_related_pages[]"><option value="">انتخاب نشده</option>';
-        foreach ($pages as $page) {
-            echo '<option value="' . (int) $page->ID . '" ' . selected($selected_ids[$i] ?? 0, $page->ID, false) . '>' . esc_html($page->post_title) . '</option>';
-        }
-        echo '</select></p>';
-    }
-    echo '<input type="hidden" name="aramis_profile_related_pages_present" value="1">';
+    echo '<input type="hidden" name="aramis_profile_directory_present" value="1">';
     if (aramis_profile_cooperation_ended($post->ID)) return;
     echo '<hr><h3>ساخت لینک اختصاصی معرفی بیمار</h3><p>این آدرس، خلاصه این پروفایل را بالای محتوای برگه انتخابی نمایش می‌دهد.</p><div class="aramis-profile-link-builder"><select id="aramis-intro-page"><option value="">یک برگه یا مقاله انتخاب کنید…</option>';
     foreach($pages as $page) echo '<option value="'.esc_url(aramis_profile_intro_url($post->ID,$page->ID)).'">'.esc_html($page->post_title).' ('.esc_html($page->post_name).')</option>';
@@ -116,16 +103,11 @@ add_action('save_post_aramis_profile', function (int $post_id): void {
         else $value=sanitize_text_field((string)$raw);
         if ($value==='') delete_post_meta($post_id,'_aramis_'.$key); else update_post_meta($post_id,'_aramis_'.$key,$value);
     }
-    if (isset($_POST['aramis_profile_related_pages_present'])) {
+    if (isset($_POST['aramis_profile_directory_present'])) {
         $was_ended = aramis_profile_cooperation_ended($post_id);
         $ended = isset($_POST['aramis_profile_cooperation_ended']) && $_POST['aramis_profile_cooperation_ended'] === '1';
         if ($ended) update_post_meta($post_id, '_aramis_cooperation_ended', '1');
         else delete_post_meta($post_id, '_aramis_cooperation_ended');
-        $ids = isset($_POST['aramis_profile_related_pages']) && is_array($_POST['aramis_profile_related_pages'])
-            ? wp_unslash($_POST['aramis_profile_related_pages']) : [];
-        $verified = array_keys(aramis_profile_resolve_related_pages($ids));
-        if ($verified) update_post_meta($post_id, '_aramis_related_page_ids', $verified);
-        else delete_post_meta($post_id, '_aramis_related_page_ids');
         do_action('litespeed_purge_post', $post_id);
         do_action('litespeed_purge_url', home_url('/'));
         $archive_url = get_post_type_archive_link('aramis_profile');
@@ -227,7 +209,7 @@ function aramis_profile_related_page_choices(): array {
 }
 
 function aramis_profile_render_related_pages(int $id): void {
-    $pages = aramis_profile_related_pages($id);
+    $pages = aramis_activity_profile_pages($id);
     if (!$pages) return;
     $render_items = static function (array $items): void {
         echo '<ul class="aramis-directory-related-list">';
