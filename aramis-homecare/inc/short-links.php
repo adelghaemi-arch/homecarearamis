@@ -1,13 +1,14 @@
 <?php
-/** Stable, share-only aliases for public WordPress posts and pages. */
+/** Stable, share-only aliases for public content and active profiles. */
 if (!defined('ABSPATH')) {
     exit;
 }
 
 function aramis_short_target(int $id): ?WP_Post {
     $post = $id > 0 ? get_post($id) : null;
-    return $post instanceof WP_Post && in_array($post->post_type, ['post', 'page'], true)
-        && $post->post_status === 'publish' && $post->post_password === '' ? $post : null;
+    return $post instanceof WP_Post && in_array($post->post_type, ['post', 'page', 'aramis_profile'], true)
+        && $post->post_status === 'publish' && $post->post_password === ''
+        && ($post->post_type !== 'aramis_profile' || !aramis_profile_cooperation_ended($id)) ? $post : null;
 }
 
 function aramis_short_key(string $kind, string $code): string {
@@ -113,8 +114,7 @@ add_action('admin_post_aramis_short_qr', static function (): void {
     $code = aramis_short_input($_GET, 'code');
     $record = in_array($kind, ['s', 'f'], true) && aramis_short_code($code)
         ? get_option(aramis_short_key($kind, $code)) : false;
-    if (!is_array($record) || (!current_user_can('manage_options')
-        && ($kind !== 's' || !current_user_can('edit_post', (int) $record['target'])))) {
+    if (!is_array($record) || !current_user_can('manage_options')) {
         wp_die('لینک پیدا نشد یا اجازهٔ دسترسی ندارید.', '', ['response' => 404]);
     }
     nocache_headers();
@@ -151,16 +151,16 @@ function aramis_short_script(): void {
 }
 
 add_action('wp_enqueue_scripts', static function (): void {
-    if (is_admin_bar_showing() && is_singular(['post', 'page']) && !is_preview()
-        && current_user_can('edit_post', get_queried_object_id()) && aramis_short_target(get_queried_object_id())) {
+    if (is_admin_bar_showing() && is_singular(['post', 'page', 'aramis_profile']) && !is_preview() && !get_query_var('aramis_intro_profile')
+        && current_user_can('manage_options') && aramis_short_target(get_queried_object_id())) {
         aramis_short_script();
     }
 });
 
 add_action('admin_bar_menu', static function ($bar): void {
-    if (is_admin() || !is_singular(['post', 'page']) || is_preview()) return;
+    if (is_admin() || !is_singular(['post', 'page', 'aramis_profile']) || is_preview() || get_query_var('aramis_intro_profile')) return;
     $id = get_queried_object_id();
-    if (!current_user_can('edit_post', $id) || !aramis_short_target($id)) return;
+    if (!current_user_can('manage_options') || !aramis_short_target($id)) return;
     $code = aramis_short_auto_code($id);
     $record = get_option(aramis_short_key('s', $code));
     $create_url = add_query_arg(['action' => 'aramis_short_auto', 'id' => $id,
@@ -171,12 +171,12 @@ add_action('admin_bar_menu', static function ($bar): void {
         'href' => $create_url,
     ]);
     $bar->add_node([
-        'id' => 'aramis-short-link-qr', 'parent' => 'aramis-short-link',
-        'title' => 'نمایش QR در تب جدید',
+        'id' => 'aramis-short-link-qr',
+        'title' => 'نمایش QR',
         'href' => $record ? aramis_short_qr_url('s', $code) : add_query_arg('qr', '1', $create_url),
         'meta' => ['target' => '_blank', 'rel' => 'noopener'],
     ]);
-}, 95);
+}, 85);
 
 function aramis_short_get_auto(int $id): string {
     $code = aramis_short_auto_code($id);
@@ -192,7 +192,7 @@ function aramis_short_get_auto(int $id): string {
 
 add_action('admin_post_aramis_short_auto', static function (): void {
     $id = absint($_REQUEST['id'] ?? 0);
-    if (!current_user_can('edit_post', $id) || !aramis_short_target($id)) wp_die('دسترسی ندارید.', '', ['response' => 403]);
+    if (!current_user_can('manage_options') || !aramis_short_target($id)) wp_die('دسترسی ندارید.', '', ['response' => 403]);
     check_admin_referer('aramis_short_auto_' . $id);
     $posting = ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST';
     $url = $posting ? aramis_short_get_auto($id) : '';
@@ -321,8 +321,8 @@ function aramis_short_admin(): void {
                     <?php if ($editing && $form_kind === 's') : ?>
                         <?php echo esc_html(get_the_title((int) $editing['target']) ?: 'محتوای حذف‌شده'); ?> <span class="description">(مقصد خودکار ثابت است.)</span>
                     <?php else : ?>
-                        <select name="target" id="aramis-short-target" required><option value="">انتخاب برگه یا مقاله</option>
-                            <?php foreach (['page' => 'برگه‌ها', 'post' => 'مقالات'] as $type => $label) : ?>
+                        <select name="target" id="aramis-short-target" required><option value="">انتخاب برگه، مقاله یا پروفایل</option>
+                            <?php foreach (['page' => 'برگه‌ها', 'post' => 'مقالات', 'aramis_profile' => 'پروفایل‌های فعال'] as $type => $label) : ?>
                                 <optgroup label="<?php echo esc_attr($label); ?>">
                                 <?php
                                 $ids = get_posts(['post_type' => $type, 'post_status' => 'publish', 'has_password' => false,
@@ -332,6 +332,7 @@ function aramis_short_admin(): void {
                                     printf('<option value="%d" selected>%s</option>', $current, esc_html('مقصد فعلی در دسترس نیست'));
                                 }
                                 foreach ($ids as $id) {
+                                    if (!aramis_short_target($id)) continue;
                                     printf('<option value="%d"%s>%s</option>', $id, selected($current, $id, false),
                                         esc_html((get_the_title($id) ?: 'بدون عنوان') . ' (#' . $id . ')'));
                                 }
@@ -395,9 +396,9 @@ function aramis_short_admin(): void {
 }
 
 add_action('add_meta_boxes', static function ($type): void {
-    if (!in_array($type, ['post', 'page'], true)) return;
+    if (!current_user_can('manage_options') || !in_array($type, ['post', 'page', 'aramis_profile'], true)) return;
     add_meta_box('aramis-short-links', 'لینک کوتاه و QR آرامیس', static function (WP_Post $post): void {
-        if (!aramis_short_target($post->ID) || !current_user_can('edit_post', $post->ID)) {
+        if (!aramis_short_target($post->ID) || !current_user_can('manage_options')) {
             echo '<p>ساخت لینک کوتاه و QR پس از انتشار عمومی محتوا در دسترس است.</p>';
             return;
         }
@@ -417,5 +418,5 @@ add_action('add_meta_boxes', static function ($type): void {
 add_action('admin_enqueue_scripts', static function (string $hook): void {
     if (!in_array($hook, ['post.php', 'post-new.php'], true)) return;
     $screen = get_current_screen();
-    if ($screen && in_array($screen->post_type, ['post', 'page'], true)) aramis_short_script();
+    if (current_user_can('manage_options') && $screen && in_array($screen->post_type, ['post', 'page', 'aramis_profile'], true)) aramis_short_script();
 });
