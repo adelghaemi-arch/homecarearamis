@@ -502,8 +502,13 @@ add_action('template_redirect', function () {
             if ((int) $p->ID === (int) get_option('page_on_front')) {
                 continue;
             }
+            $url = get_permalink($p->ID);
+            // Keep the legacy ICU 301 working, but advertise only its destination for indexing.
+            if (untrailingslashit($url) === untrailingslashit(home_url('/home-icu/'))) {
+                continue;
+            }
             $img = aramis_get_post_image_url($p->ID);
-            echo '<url><loc>' . esc_url(get_permalink($p->ID)) . '</loc><lastmod>' . esc_html(get_post_modified_time('c', true, $p)) . '</lastmod><changefreq>weekly</changefreq><priority>0.85</priority>';
+            echo '<url><loc>' . esc_url($url) . '</loc><lastmod>' . esc_html(get_post_modified_time('c', true, $p)) . '</lastmod><changefreq>weekly</changefreq><priority>0.85</priority>';
             if ($img) {
                 echo '<image:image><image:loc>' . esc_url($img) . '</image:loc><image:title>' . esc_html(wp_strip_all_tags(get_the_title($p->ID))) . '</image:title></image:image>';
             }
