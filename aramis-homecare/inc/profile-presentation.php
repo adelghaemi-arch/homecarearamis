@@ -81,6 +81,29 @@ function aramis_profile_year_from_legacy_date($value): string {
     if ($month<3 || ($month===3 && $day<$nowruz_day)) $jalali--;
     return (string) $jalali;
 }
+/** One optional year, or an inclusive range whose two endpoints were supplied. */
+function aramis_profile_timeline_period(array $row,string $key,bool $legacy): ?array {
+    $has_single=array_key_exists('year',$row);
+    $has_range=array_key_exists('from_year',$row)||array_key_exists('to_year',$row);
+    if ($has_single && $has_range) return null;
+    if (isset($row['period_mode']) && !in_array($row['period_mode'],['single','range'],true)) return null;
+    if (isset($row['period_mode']) && ($row['period_mode']==='range')!==$has_range) return null;
+    if ($has_range) {
+        $from=aramis_profile_year_normalize($row['from_year']??'');
+        $to=aramis_profile_year_normalize($row['to_year']??'');
+        return $from!=='' && $to!=='' && strcmp($from,$to)<=0 ? ['from_year'=>$from,'to_year'=>$to] : null;
+    }
+    if ($has_single) {
+        if (!is_scalar($row['year'])) return null;
+        $single=aramis_profile_year_normalize($row['year']);
+        return $single!=='' || trim((string)$row['year'])==='' ? ['year'=>$single] : null;
+    }
+    if (!$legacy) return ['year'=>''];
+    $start=aramis_profile_year_from_legacy_date($row['start']??'');
+    $end=$key==='work_timeline'?aramis_profile_year_from_legacy_date($row['end']??''):'';
+    if ($start!=='' && $end!=='' && strcmp($start,$end)<=0) return ['from_year'=>$start,'to_year'=>$end];
+    return ['year'=>$start!==''?$start:$end];
+}
 function aramis_profile_timeline_rows($input, string $key, bool $sorted = false, bool $legacy = false): array {
     if (!is_array($input)) return [];
     $rows=[];
@@ -89,21 +112,17 @@ function aramis_profile_timeline_rows($input, string $key, bool $sorted = false,
         $title=sanitize_text_field((string) $row['title']);
         if ($title==='') continue;
         $org=isset($row['organization'])&&is_scalar($row['organization'])?sanitize_text_field((string) $row['organization']):'';
-        $year='';
-        if (array_key_exists('year',$row)) {
-            $value=$row['year'];
-            if (!is_scalar($value)) continue;
-            $year=aramis_profile_year_normalize($value);
-            if ($year==='' && trim((string) $value)!=='' && !$legacy) continue;
-        } elseif ($legacy) {
-            $year=aramis_profile_year_from_legacy_date($row['start']??'');
-            if ($year==='' && $key==='work_timeline') $year=aramis_profile_year_from_legacy_date($row['end']??'');
-        }
-        $rows[]=['title'=>$title,'organization'=>$org,'year'=>$year];
+        $period=aramis_profile_timeline_period($row,$key,$legacy);
+        if ($period===null && !$legacy) continue;
+        $rows[]=['title'=>$title,'organization'=>$org]+($period??['year'=>'']);
     }
-    if ($sorted) usort($rows,static function ($a,$b): int { return strcmp($b['year'],$a['year']); });
+    if ($sorted) usort($rows,static function ($a,$b): int {
+        return strcmp($b['to_year']??$b['year'],$a['to_year']??$a['year'])
+            ?:strcmp($b['from_year']??$b['year'],$a['from_year']??$a['year']);
+    });
     return $rows;
 }
+
 function aramis_profile_timeline(int $id,string $key,bool $sorted=false): array {
     return aramis_profile_timeline_rows(get_post_meta($id,'_aramis_'.$key,true),$key,$sorted,true);
 }
@@ -115,7 +134,13 @@ function aramis_profile_render_timeline(array $rows): void {
         echo '<div class="aramis-profile-timeline-text"><h3>'.esc_html($item['title']).'</h3>';
         if ($item['organization']!=='') echo '<p>'.esc_html($item['organization']).'</p>';
         echo '</div>';
-        if ($item['year']!=='') echo '<span class="aramis-profile-timeline-year">'.esc_html(aramis_fa_num($item['year'])).'</span>';
+        $first=$item['from_year']??$item['year']??'';
+        $last=$item['to_year']??$first;
+        if ($first!=='') {
+            $period=aramis_fa_num($first);
+            if ($last!==$first) $period.=' تا '.aramis_fa_num($last);
+            echo '<span class="aramis-profile-timeline-year">'.esc_html($period).'</span>';
+        }
         echo '</li>';
     }
     echo '</ol>';
@@ -128,19 +153,26 @@ function aramis_profile_timeline_controls(int $id,string $key,string $label): vo
     $count=count($rows);
     $row_html=static function (array $row, string $index) use ($key,$work,$item_label): void {
         echo '<details class="aramis-timeline-edit-row" data-timeline-row="'.esc_attr($index).'"><summary><span data-timeline-title>'.esc_html($row['title']??$item_label.' جدید').'</span></summary><div class="aramis-profile-admin-grid">';
-        $fields=['title'=>$work?'عنوان شغلی یا نقش':'عنوان مدرک یا گواهی','organization'=>$work?'محل کار یا سازمان':'صادرکننده یا دانشگاه','year'=>'سال شمسی (اختیاری)'];
+        $fields=['title'=>$work?'عنوان شغلی یا نقش':'عنوان مدرک یا گواهی','organization'=>$work?'محل کار یا سازمان':'صادرکننده یا دانشگاه'];
+        $base='aramis_profile_timeline['.$key.']['.$index.']';
         foreach ($fields as $field=>$caption) {
-            $name='aramis_profile_timeline['.$key.']['.$index.']['.$field.']';
-            $year=$field==='year';
-            $value=$year?aramis_fa_num($row[$field]??''):($row[$field]??'');
-            echo '<label><span>'.esc_html($caption).'</span><input type="text" '.($year?'dir="ltr" inputmode="numeric" maxlength="4" placeholder="۱۴۰۳"':'').' data-timeline-field="'.esc_attr($field).'" name="'.esc_attr($name).'" value="'.esc_attr($value).'"></label>';
+            echo '<label><span>'.esc_html($caption).'</span><input type="text" data-timeline-field="'.esc_attr($field).'" name="'.esc_attr($base.'['.$field.']').'" value="'.esc_attr($row[$field]??'').'"></label>';
+        }
+        $range=isset($row['from_year'],$row['to_year']);
+        echo '<label class="aramis-timeline-mode"><span>شیوهٔ ثبت سال</span><select data-timeline-field="period_mode" name="'.esc_attr($base.'[period_mode]').'">'
+            .'<option value="single"'.selected($range,false,false).'>یک سال</option><option value="range"'.selected($range,true,false).'>از سال تا سال</option></select></label>';
+        foreach (['year'=>'سال شمسی (اختیاری)','from_year'=>'از سال شمسی','to_year'=>'تا سال شمسی'] as $field=>$label) {
+            $mode=$field==='year'?'single':'range';
+            $inactive=$range!==($mode==='range');
+            echo '<label data-timeline-only="'.esc_attr($mode).'"'.($inactive?' hidden':'').'><span>'.esc_html($label).'</span>'
+                .'<input type="text" dir="ltr" inputmode="numeric" maxlength="4" placeholder="۱۴۰۳" data-timeline-field="'.esc_attr($field).'" name="'.esc_attr($base.'['.$field.']').'" value="'.esc_attr(aramis_fa_num($row[$field]??'')).'"'.($inactive?' disabled':'').'></label>';
         }
 
         echo '</div><div class="aramis-timeline-row-actions"><button type="button" class="button-link-delete" data-timeline-remove hidden>'.esc_html($work?'حذف این سابقه':'حذف این مدرک').'</button></div></details>';
     };
     echo '<fieldset class="aramis-profile-timeline-admin" data-timeline-group data-timeline-cap="12"><legend><strong>'.esc_html($label).'</strong></legend>';
     echo '<input type="hidden" name="aramis_profile_timeline_section['.esc_attr($key).']" value="1">';
-    echo '<p class="description">'.esc_html('عنوان را وارد کنید. سال شمسی اختیاری و چهاررقمی است (مثلاً ۱۴۰۳؛ بازهٔ ۱۲۰۰ تا ۱۵۹۹).').'</p>';
+    echo '<p class="description">'.esc_html('عنوان را وارد کنید. یک سال شمسی ثبت کنید یا هر دو سرِ بازه را وارد کنید؛ در حالت تک‌سال، می‌توانید سال را خالی بگذارید.').'</p>';
     echo '<p class="aramis-timeline-empty" data-timeline-empty'.($count?' hidden':'').'>'.esc_html($work?'هنوز سابقه‌ای ثبت نشده است.':'هنوز مدرکی ثبت نشده است.').'</p>';
     echo '<div data-timeline-rows>';
     foreach ($rows as $i=>$row) $row_html($row,(string) $i);

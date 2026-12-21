@@ -200,12 +200,12 @@ function aramis_content_json_validate(string $raw,int $id) {
             if (!is_array($v)||count($v)>12) return aramis_content_json_fail('خط زمانی حداکثر ۱۲ ردیف دارد.');
             $rows=[];
             foreach ($v as $row) {
-                if (!is_object($row)||array_diff(array_keys(get_object_vars($row)),['title','organization','year'])) return aramis_content_json_fail('ردیف خط زمانی فقط شامل عنوان، سازمان و سال شمسی است.');
+                if (!is_object($row)||array_diff(array_keys(get_object_vars($row)),['title','organization','year','from_year','to_year'])) return aramis_content_json_fail('ردیف خط زمانی شامل عنوان، سازمان و یک سال شمسی یا یک بازهٔ شمسی است.');
                 foreach (get_object_vars($row) as $part=>$text) if ($text!==null && (!is_string($text)||strlen($text)>600)) return aramis_content_json_fail('فیلد خط زمانی معتبر نیست: '.$part);
                 $rows[]=array_map(static function ($val) { return $val??''; },get_object_vars($row));
             }
             $v=aramis_profile_timeline_rows($rows,$key);
-            if (count($v)!==count($rows)) return aramis_content_json_fail('عنوان یا سال شمسی یکی از ردیف‌ها معتبر نیست.');
+            if (count($v)!==count($rows)) return aramis_content_json_fail('عنوان یا دورهٔ یکی از ردیف‌ها معتبر نیست. فقط یک سال، یا هر دو سال آغاز و پایان به ترتیب درست وارد کنید.');
         } else {
             if ($v===null) $v='';
             if (!is_string($v) || strlen($v)>($kind==='html'?786432:8192)) return aramis_content_json_fail('این فیلد باید رشتهٔ متنی با طول مجاز باشد: '.$key);
@@ -435,6 +435,7 @@ function aramis_content_json_screen(): void {
       <details><summary>نمونهٔ JSON و راهنمای فیلدها</summary>
       <p>فیلد حذف‌شده از فایل بدون تغییر می‌ماند؛ مقدار خالی یا null فیلد اختیاری را پاک می‌کند. دسته‌ها، برچسب‌ها و حوزه‌ها فقط با نامک موجود ثبت می‌شوند. related_keywords و geo_summary فیلدهای اختصاصی آرامیس هستند، نه تنظیمات افزونه.</p>
       <p>برای تصویر شاخص، از شناسه و نشانی دقیق تصویر همین سایت در خروجی استفاده کنید. متن جایگزین و خود فایل رسانه در کتابخانهٔ اصلی تغییر نمی‌کنند. JSON وضعیت انتشار، تنظیمات سایت، یا رکوردهای درخواست خدمات را منتقل نمی‌کند.</p>
+      <p>در ردیف‌های سابقه و مدرک پروفایل، از <code>year</code> برای یک سال شمسی یا از جفت <code>from_year</code> و <code>to_year</code> برای بازه استفاده کنید. در یک ردیف هر دو شیوه را با هم نیاورید.</p>
       <pre dir="ltr" style="white-space:pre-wrap"><?php echo esc_html(aramis_content_json_json($example,true)); ?></pre></details>
     </div>
     <?php

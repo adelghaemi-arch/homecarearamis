@@ -29,6 +29,38 @@ document.addEventListener('DOMContentLoaded', function () {
       var title = row.querySelector('[data-timeline-field="title"]');
       var initial = template.content.querySelector('[data-timeline-title]').textContent;
       title.addEventListener('input', function () { heading.textContent = title.value.trim() || initial; });
+      var mode = row.querySelector('[data-timeline-field="period_mode"]');
+      var year = row.querySelector('[data-timeline-field="year"]');
+      var from = row.querySelector('[data-timeline-field="from_year"]');
+      var to = row.querySelector('[data-timeline-field="to_year"]');
+      function ascii(value) {
+        return value.replace(/[۰-۹٠-٩]/g, function (n) {
+          return String(n.charCodeAt(0) - (n >= '۰' ? 1776 : 1632));
+        });
+      }
+      function checkYears() {
+        var a = ascii(from.value);
+        var b = ascii(to.value);
+        to.setCustomValidity(!to.disabled && /^\d{4}$/.test(a) && /^\d{4}$/.test(b) && a > b ? 'سال پایان نمی‌تواند پیش از سال شروع باشد.' : '');
+      }
+      function updateMode(focusInput) {
+        var range = mode.value === 'range';
+        row.querySelectorAll('[data-timeline-only]').forEach(function (label) {
+          var input = label.querySelector('input');
+          label.hidden = label.dataset.timelineOnly !== mode.value;
+          input.disabled = label.hidden;
+          input.required = range && !label.hidden;
+        });
+        checkYears();
+        if (focusInput) (range ? from : year).focus();
+      }
+      mode.addEventListener('change', function () { updateMode(true); });
+      [year, from, to].forEach(function (input) {
+        input.addEventListener('input', checkYears);
+        input.addEventListener('invalid', function () { row.open = true; });
+      });
+      updateMode(false);
+
       var remove = row.querySelector('[data-timeline-remove]');
       remove.hidden = false;
       remove.addEventListener('click', function () {
