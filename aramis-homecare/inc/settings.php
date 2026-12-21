@@ -62,6 +62,7 @@ function aramis_default_options(): array {
         // 4. Form & Map Settings
         'enable_map_picker' => 1, // 1 = نقشه فعال، 0 = فقط آدرس متنی
         'captcha_threshold' => 3, // تعداد تلاش در ۳۰ دقیقه قبل از نمایش کپچا
+        'recruitment_portal_enabled' => 0, // Separate, opt-in clinician recruitment link.
         'referral_enabled'  => 0, // 1 = دکمه‌های «ثبت درخواست» به سامانه بیرونی ارجاع می‌شوند
         'referral_url'      => '', // آدرس مقصد، مثلاً https://req.homecarearamis.ir
         'referral_new_tab'  => 0, // 1 = باز کردن مقصد در تب جدید
@@ -288,7 +289,7 @@ function aramis_sanitize_options($input): array {
         'show_services', 'show_packages', 'show_b2b', 'show_areas',
         'show_videos', 'show_testimonials', 'show_faq', 'show_blog', 'show_profiles',
         'enable_map_picker', 'kavenegar_enabled', 'aramis_api_enabled',
-        'referral_enabled', 'referral_new_tab',
+        'referral_enabled', 'referral_new_tab', 'recruitment_portal_enabled',
     ];
     foreach ($toggles as $k) {
         $clean[$k] = !empty($input[$k]) ? 1 : 0;
@@ -672,6 +673,15 @@ function aramis_render_settings_page(): void {
                     <br />وضعیت فعلی: <strong>غیرفعال</strong> (دکمه‌ها به فرم همان صفحه می‌روند).
                   <?php endif; ?>
                 </p>
+              </div>
+
+              <div class="aramis-field-row">
+                <h3>درخواست همکاری کادر درمان</h3>
+                <label class="aramis-toggle-card">
+                  <span>فعال‌کردن دکمهٔ «درخواست همکاری» در الگوی برگهٔ همکاری با تیم درمان آرامیس</span>
+                  <input type="checkbox" name="aramis_theme_options[recruitment_portal_enabled]" value="1" <?php checked(1, (int) ($opt['recruitment_portal_enabled'] ?? 0)); ?> />
+                </label>
+                <p class="description">مقصد ثابت: <code dir="ltr"><?php echo esc_html(aramis_recruitment_portal_url()); ?></code>. فقط پس از آماده‌شدن سامانه و آزمایش مسیر فعال کنید. این گزینه به فرم پذیرش بیمار ارتباطی ندارد.</p>
               </div>
 
               <div class="aramis-field-row">
