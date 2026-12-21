@@ -75,7 +75,7 @@ function aramis_content_json_export(WP_Post $p): array {
             elseif (aramis_content_json_attachment($id)) $fields[$key]=['id'=>$id,'url'=>(string)wp_get_attachment_url($id)];
             continue;
         }
-        if ($kind==='timeline') { $fields[$key]=aramis_profile_timeline((int)$p->ID,$key); continue; }
+        if ($kind==='timeline') { $fields[$key]=aramis_profile_timeline((int)$p->ID,$key,true); continue; }
         $v=get_post_meta($p->ID,aramis_content_json_meta_key($type,$key),true);
         if ($kind==='image_url' && is_string($v) && $v!=='') {
             $id=(int)attachment_url_to_postid($v);
@@ -200,12 +200,14 @@ function aramis_content_json_validate(string $raw,int $id) {
             if (!is_array($v)||count($v)>12) return aramis_content_json_fail('خط زمانی حداکثر ۱۲ ردیف دارد.');
             $rows=[];
             foreach ($v as $row) {
-                if (!is_object($row)||array_diff(array_keys(get_object_vars($row)),['title','organization','year','from_year','to_year'])) return aramis_content_json_fail('ردیف خط زمانی شامل عنوان، سازمان و یک سال شمسی یا یک بازهٔ شمسی است.');
-                foreach (get_object_vars($row) as $part=>$text) if ($text!==null && (!is_string($text)||strlen($text)>600)) return aramis_content_json_fail('فیلد خط زمانی معتبر نیست: '.$part);
+                if (!is_object($row)||array_diff(array_keys(get_object_vars($row)),['title','organization','year','from_year','to_year','ongoing'])) return aramis_content_json_fail('ردیف خط زمانی شامل عنوان، سازمان و یک سال شمسی یا یک بازهٔ شمسی است.');
+                foreach (get_object_vars($row) as $part=>$text) {
+                    if ($part==='ongoing' ? $text!==true : ($text!==null && (!is_string($text)||strlen($text)>600))) return aramis_content_json_fail('فیلد خط زمانی معتبر نیست: '.$part);
+                }
                 $rows[]=array_map(static function ($val) { return $val??''; },get_object_vars($row));
             }
             $v=aramis_profile_timeline_rows($rows,$key);
-            if (count($v)!==count($rows)) return aramis_content_json_fail('عنوان یا دورهٔ یکی از ردیف‌ها معتبر نیست. فقط یک سال، یا هر دو سال آغاز و پایان به ترتیب درست وارد کنید.');
+            if (count($v)!==count($rows)) return aramis_content_json_fail('دورهٔ ردیف معتبر نیست: یک سال، بازهٔ آغاز و پایان، یا سال آغاز همراه با تا کنون را وارد کنید.');
         } else {
             if ($v===null) $v='';
             if (!is_string($v) || strlen($v)>($kind==='html'?786432:8192)) return aramis_content_json_fail('این فیلد باید رشتهٔ متنی با طول مجاز باشد: '.$key);
@@ -293,6 +295,8 @@ function aramis_content_json_write(array $plan) {
             $terms=wp_set_object_terms($id,$ids,$tax,false);
             if (is_wp_error($terms)) return $terms;
             if ($key==='activities') update_post_meta($id,'_aramis_activity_classification_reviewed','1');
+        } elseif ($rules[$key]==='timeline') {
+            aramis_profile_timeline_store($id,$key,$value,true);
         } else {
             aramis_content_json_set_meta($id,aramis_content_json_meta_key($type,$key),$value);
             if ($type!=='aramis_profile' && is_string($value)) aramis_content_json_sync($id,$key,$value);
@@ -435,7 +439,7 @@ function aramis_content_json_screen(): void {
       <details><summary>نمونهٔ JSON و راهنمای فیلدها</summary>
       <p>فیلد حذف‌شده از فایل بدون تغییر می‌ماند؛ مقدار خالی یا null فیلد اختیاری را پاک می‌کند. دسته‌ها، برچسب‌ها و حوزه‌ها فقط با نامک موجود ثبت می‌شوند. related_keywords و geo_summary فیلدهای اختصاصی آرامیس هستند، نه تنظیمات افزونه.</p>
       <p>برای تصویر شاخص، از شناسه و نشانی دقیق تصویر همین سایت در خروجی استفاده کنید. متن جایگزین و خود فایل رسانه در کتابخانهٔ اصلی تغییر نمی‌کنند. JSON وضعیت انتشار، تنظیمات سایت، یا رکوردهای درخواست خدمات را منتقل نمی‌کند.</p>
-      <p>در ردیف‌های سابقه و مدرک پروفایل، از <code>year</code> برای یک سال شمسی یا از جفت <code>from_year</code> و <code>to_year</code> برای بازه استفاده کنید. در یک ردیف هر دو شیوه را با هم نیاورید.</p>
+      <p>در ردیف‌های سابقه و مدرک پروفایل، از <code>year</code> برای یک سال شمسی، از جفت <code>from_year</code> و <code>to_year</code> برای بازه، یا از <code>from_year</code> همراه <code>ongoing: true</code> برای «تا کنون» استفاده کنید. ترتیب آرایهٔ تغییریافته در صفحهٔ پروفایل حفظ می‌شود.</p>
       <pre dir="ltr" style="white-space:pre-wrap"><?php echo esc_html(aramis_content_json_json($example,true)); ?></pre></details>
     </div>
     <?php

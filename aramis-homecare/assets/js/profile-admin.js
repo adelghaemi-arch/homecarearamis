@@ -17,11 +17,20 @@ document.addEventListener('DOMContentLoaded', function () {
     var add = group.querySelector('[data-timeline-add]');
     var empty = group.querySelector('[data-timeline-empty]');
     var status = group.querySelector('[data-timeline-status]');
+    var manual = group.querySelector('[data-timeline-manual]');
     var cap = Number(group.dataset.timelineCap);
     function refresh(message) {
       var count = rows.children.length;
       empty.hidden = count > 0;
       add.disabled = count >= cap;
+      Array.from(rows.children).forEach(function (row, index) {
+        row.dataset.timelineRow = String(index);
+        row.querySelectorAll('[name]').forEach(function (input) {
+          input.name = input.name.replace(/(\[(?:work_timeline|credentials_timeline)\])\[(?:\d+|__row__)\]/, '$1[' + index + ']');
+        });
+        row.querySelector('[data-timeline-move="up"]').disabled = index === 0;
+        row.querySelector('[data-timeline-move="down"]').disabled = index === count - 1;
+      });
       status.textContent = (message ? message + ' ' : '') + numerals.format(count) + ' از ' + numerals.format(cap);
     }
     function bind(row) {
@@ -33,6 +42,7 @@ document.addEventListener('DOMContentLoaded', function () {
       var year = row.querySelector('[data-timeline-field="year"]');
       var from = row.querySelector('[data-timeline-field="from_year"]');
       var to = row.querySelector('[data-timeline-field="to_year"]');
+      var ongoing = row.querySelector('[data-timeline-ongoing]');
       function ascii(value) {
         return value.replace(/[۰-۹٠-٩]/g, function (n) {
           return String(n.charCodeAt(0) - (n >= '۰' ? 1776 : 1632));
@@ -47,14 +57,29 @@ document.addEventListener('DOMContentLoaded', function () {
         var range = mode.value === 'range';
         row.querySelectorAll('[data-timeline-only]').forEach(function (label) {
           var input = label.querySelector('input');
-          label.hidden = label.dataset.timelineOnly !== mode.value;
+          label.hidden = label.dataset.timelineOnly !== mode.value || (label.hasAttribute('data-timeline-end') && ongoing.checked);
           input.disabled = label.hidden;
-          input.required = range && !label.hidden;
+          input.required = range && !label.hidden && input !== ongoing;
         });
         checkYears();
         if (focusInput) (range ? from : year).focus();
       }
       mode.addEventListener('change', function () { updateMode(true); });
+      ongoing.addEventListener('change', function () { updateMode(false); });
+      row.querySelectorAll('[data-timeline-move]').forEach(function (button) {
+        button.hidden = false;
+        button.addEventListener('click', function () {
+          var up = button.dataset.timelineMove === 'up';
+          var sibling = up ? row.previousElementSibling : row.nextElementSibling;
+          if (!sibling || button.disabled) return;
+          if (up) rows.insertBefore(row, sibling);
+          else rows.insertBefore(sibling, row);
+          manual.value = '1';
+          refresh('ردیف به جایگاه ' + numerals.format(Number(row.dataset.timelineRow) + 1) + ' منتقل شد. برای ثبت، پروفایل را ذخیره کنید.');
+          var alternate = row.querySelector('[data-timeline-move="' + (up ? 'down' : 'up') + '"]');
+          (button.disabled ? alternate : button).focus();
+        });
+      });
       [year, from, to].forEach(function (input) {
         input.addEventListener('input', checkYears);
         input.addEventListener('invalid', function () { row.open = true; });
