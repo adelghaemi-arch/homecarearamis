@@ -133,6 +133,12 @@ function aramis_profile_query(array $args=[]): array {
     return get_posts(array_merge($defaults,$args));
 }
 
+/** Do not index referral copies of either primary home-service page. */
+function aramis_is_primary_service_referral(WP_Post $page): bool {
+    return $page->post_type === 'page' && !$page->post_parent
+        && in_array($page->post_name, ['home-visit-doctor', 'home-lab-tests-north-west-tehran'], true);
+}
+
 add_action('template_redirect',function():void {
     $profile_slug=get_query_var('aramis_intro_profile'); $page_slug=get_query_var('aramis_intro_page');
     if (!$profile_slug || !$page_slug) return;
@@ -146,7 +152,12 @@ add_action('template_redirect',function():void {
         $wp_query->queried_object=$page; $wp_query->queried_object_id=$page->ID; $wp_query->post=$page; $wp_query->posts=[$page]; $wp_query->post_count=1; $wp_query->found_posts=1;
     }
     setup_postdata($page); remove_action('wp_head','rel_canonical');
-    status_header(200); include get_template_directory().'/template-parts/profile-introduction.php'; exit;
+    status_header(200);
+    if (aramis_is_primary_service_referral($page)) {
+        header('X-Robots-Tag: noindex, follow', true);
+    }
+    include get_template_directory().'/template-parts/profile-introduction.php';
+    exit;
 },1);
 
 add_action('wp_head',function():void {

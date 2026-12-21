@@ -8,7 +8,9 @@ add_filter('document_title_parts',function($parts)use($profile,$page){$parts['ti
 add_action('wp_head',function()use($profile,$page,$pid){
   $desc=get_the_excerpt($page); $image=get_the_post_thumbnail_url($pid,'large');
   echo '<meta name="description" content="'.esc_attr(wp_strip_all_tags($desc)).'">'."\n";
-  echo '<link rel="canonical" href="'.esc_url(aramis_profile_intro_url($pid,$page->ID)).'">'."\n";
+  if (!aramis_is_primary_service_referral($page)) {
+      echo '<link rel="canonical" href="'.esc_url(aramis_profile_intro_url($pid,$page->ID)).'">'."\n";
+  }
   echo '<meta property="og:type" content="article"><meta property="og:title" content="'.esc_attr(get_the_title($page).' | '.get_the_title($profile)).'"><meta property="og:description" content="'.esc_attr(wp_strip_all_tags($desc)).'">'."\n";
   if($image) echo '<meta property="og:image" content="'.esc_url($image).'">'."\n";
   $kind=aramis_profile_meta($profile->ID,'profile_type','doctor'); $schemaType=$kind==='clinic'?'MedicalClinic':($kind==='therapist'?'Person':'Physician');
