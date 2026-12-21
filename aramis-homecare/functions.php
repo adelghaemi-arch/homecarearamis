@@ -16,6 +16,7 @@ require_once get_template_directory() . '/inc/clinician-recruitment.php';
 require_once get_template_directory() . '/inc/seo-analytics.php';
 require_once get_template_directory() . '/inc/ai-seo.php';
 require_once get_template_directory() . '/inc/content-json.php';
+require_once get_template_directory() . '/inc/short-links.php';
 require_once get_template_directory() . '/inc/medical-governance.php';
 require_once get_template_directory() . '/inc/sections.php';
 require_once get_template_directory() . '/inc/rest-api.php';
