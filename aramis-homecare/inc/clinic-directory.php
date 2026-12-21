@@ -115,13 +115,15 @@ add_action('save_post_aramis_profile', function (int $post_id): void {
         else $value=sanitize_text_field((string)$raw);
         if ($value==='') delete_post_meta($post_id,'_aramis_'.$key); else update_post_meta($post_id,'_aramis_'.$key,$value);
     }
-    if (isset($_POST['aramis_profile_timeline_present']) && isset($_POST['aramis_profile_timeline']) && is_array($_POST['aramis_profile_timeline'])) {
-        $all = wp_unslash($_POST['aramis_profile_timeline']);
+    if (($_POST['aramis_profile_timeline_present'] ?? null) === '1' && isset($_POST['aramis_profile_timeline_section']) && is_array($_POST['aramis_profile_timeline_section']) && (!isset($_POST['aramis_profile_timeline']) || is_array($_POST['aramis_profile_timeline']))) {
+        $all = wp_unslash($_POST['aramis_profile_timeline'] ?? []);
         foreach (['work_timeline','credentials_timeline'] as $timeline_key) {
-            $input = isset($all[$timeline_key]) && is_array($all[$timeline_key]) ? $all[$timeline_key] : [];
+            if (($_POST['aramis_profile_timeline_section'][$timeline_key] ?? null) !== '1') continue;
+            $input = $all[$timeline_key] ?? [];
+            if (!is_array($input)) { aramis_profile_mark_input_warning(); continue; }
             $requested = array_filter(array_slice($input,0,12), static function ($row): bool {
                 if (!is_array($row)) return false;
-                foreach (['title','organization','start','end'] as $key) if (!empty($row[$key]) && (!is_scalar($row[$key]) || trim((string) $row[$key])!=='')) return true;
+                foreach (['title','organization','year'] as $key) if (array_key_exists($key,$row) && (!is_scalar($row[$key]) || trim((string) $row[$key])!=='')) return true;
                 return false;
             });
             $normalized = aramis_profile_timeline_rows($input,$timeline_key);
@@ -151,12 +153,27 @@ add_action('save_post_aramis_profile',function(int $post_id,WP_Post $post,bool $
     $kind=aramis_profile_meta($post_id,'profile_type','doctor'); $prefix=$kind==='clinic'?'clinic':($kind==='therapist'?'therapist':'doctor');
     wp_update_post(['ID'=>$post_id,'post_name'=>$prefix.'-'.$post_id]);
 },20,3);
+add_action('enqueue_block_editor_assets', function (): void {
+    $screen = get_current_screen();
+    if (!$screen || $screen->post_type !== 'aramis_profile') return;
+
+    $hint = 'دربارهٔ پروفایل: در ویرایشگر اصلی متن معرفی را بنویسید. برای افزودن عکس میان متن، «+» را بزنید و بلوک «تصویر» یا «گالری» را انتخاب کنید. این عکس‌ها مستقل از تصویر شاخص و جلد هستند.';
+    wp_register_script('aramis-profile-about-editor', false, ['wp-dom-ready', 'wp-notices'], ARAMIS_THEME_VERSION, true);
+    wp_enqueue_script('aramis-profile-about-editor');
+    wp_add_inline_script('aramis-profile-about-editor', 'wp.domReady(function(){wp.data.dispatch("core/notices").createInfoNotice(' . wp_json_encode($hint) . ',{id:"aramis-profile-about-help"});});', 'after');
+}, 20);
+
+add_action('edit_form_after_title', function (WP_Post $post): void {
+    if ($post->post_type !== 'aramis_profile') return;
+    echo '<p class="description">' . esc_html('دربارهٔ پروفایل: متن معرفی را در ویرایشگر زیر بنویسید. برای قرار دادن عکس میان متن، نشانگر را در جای دلخواه بگذارید و «افزودن پرونده چندرسانه‌ای» را بزنید.') . '</p>';
+});
+
 add_action('admin_enqueue_scripts',function(string $hook):void {
     if (!in_array($hook,['post.php','post-new.php'],true)) return;
     $screen=get_current_screen(); if (!$screen || $screen->post_type!=='aramis_profile') return;
     wp_enqueue_media(); wp_enqueue_script('aramis-profile-admin',get_template_directory_uri().'/assets/js/profile-admin.js',['jquery'],(string) filemtime(get_template_directory().'/assets/js/profile-admin.js'),true);
     wp_register_style('aramis-profile-admin-style',false,[],ARAMIS_THEME_VERSION); wp_enqueue_style('aramis-profile-admin-style');
-    wp_add_inline_style('aramis-profile-admin-style', '.aramis-profile-admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.aramis-profile-admin-field{padding:12px;border:1px solid #dcdcde;border-radius:8px;background:#fff}.aramis-profile-admin-field>label{display:block;font-weight:600;margin-bottom:7px}.aramis-profile-admin-field input:not([type=checkbox]),.aramis-profile-admin-field select,.aramis-profile-admin-field textarea{width:100%}.aramis-profile-image-control{display:flex;gap:8px}.aramis-profile-image-control input{flex:1}.aramis-profile-check{font-weight:400!important}.aramis-profile-link-builder{display:flex;gap:8px;max-width:900px}.aramis-profile-link-builder select,.aramis-profile-link-builder input{flex:1;min-width:0}@media(max-width:782px){.aramis-profile-admin-grid{grid-template-columns:1fr}.aramis-profile-link-builder{flex-wrap:wrap}.aramis-profile-link-builder>*{flex-basis:100%}}');
+    wp_add_inline_style('aramis-profile-admin-style', '.aramis-profile-admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.aramis-profile-admin-field{padding:12px;border:1px solid #dcdcde;border-radius:8px;background:#fff}.aramis-profile-admin-field>label{display:block;font-weight:600;margin-bottom:7px}.aramis-profile-admin-field input:not([type=checkbox]),.aramis-profile-admin-field select,.aramis-profile-admin-field textarea{width:100%}.aramis-profile-image-control{display:flex;gap:8px}.aramis-profile-image-control input{flex:1}.aramis-profile-check{font-weight:400!important}.aramis-profile-link-builder{display:flex;gap:8px;max-width:900px}.aramis-profile-link-builder select,.aramis-profile-link-builder input{flex:1;min-width:0}@media(max-width:782px){.aramis-profile-admin-grid{grid-template-columns:1fr}.aramis-profile-link-builder{flex-wrap:wrap}.aramis-profile-link-builder>*{flex-basis:100%}}.aramis-profile-timeline-admin{margin:1rem 0;padding:.8rem;border:1px solid #dfe9e3;border-radius:10px;background:#fcfdfc}.aramis-profile-timeline-admin legend{padding-inline:.4rem;font-size:1.1em;color:#294941}.aramis-profile-timeline-admin>p{margin:.05rem 0 .7rem}.aramis-profile-timeline-admin details{margin:.4rem 0;border:1px solid #e3ebe5;border-radius:7px;background:#fff}.aramis-profile-timeline-admin summary{cursor:pointer;padding:.55rem .65rem;color:#35564d;font-weight:650}.aramis-profile-timeline-admin summary:focus-visible{outline:2px solid #357d67;outline-offset:1px}.aramis-profile-timeline-admin details[open] summary{background:#eff6f2;border-radius:7px 7px 0 0}.aramis-profile-timeline-admin .aramis-profile-admin-grid{gap:.55rem .8rem;padding:.7rem}.aramis-profile-timeline-admin label{display:grid;gap:.25rem;font-weight:550;min-inline-size:0}.aramis-profile-timeline-admin input{width:100%;max-inline-size:100%;min-block-size:32px}.aramis-timeline-group-actions,.aramis-timeline-row-actions{display:flex;align-items:center;gap:12px;padding:.55rem .65rem}.aramis-timeline-group-actions{padding-inline:0}.aramis-timeline-row-actions{padding-block-start:0}.aramis-timeline-empty{padding:.5rem .65rem;background:#f1f5f2;color:#43594f;border-radius:6px}.aramis-profile-timeline-admin :is(button,input):focus-visible{outline:2px solid #357d67;outline-offset:2px}.aramis-profile-timeline-admin [hidden]{display:none!important}');
 });
 
 add_filter('manage_aramis_profile_posts_columns',function(array $columns):array {
