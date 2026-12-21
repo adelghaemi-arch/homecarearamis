@@ -39,12 +39,15 @@ get_header();
     </main>
   <?php else :
     $page_override = function_exists('aramis_get_page_content_override') ? aramis_get_page_content_override($page_id) : null;
-    // WordPress editor content is the source of truth. Theme copy is only a fallback for truly empty pages.
+    // The verified service copy intentionally replaces the rendered body on two public pages only.
+    // Saved WordPress content stays intact and still appears in editor previews and on other pages.
     $display_title = get_the_title($page_id);
     $saved_content = (string) get_the_content();
-    $content = trim($saved_content) !== ''
-      ? apply_filters('the_content', $saved_content)
-      : (is_array($page_override) && isset($page_override['content']) ? (string) $page_override['content'] : '');
+    $curated_content = is_array($page_override) ? (string) ($page_override['content'] ?? '') : '';
+    $use_curated = $curated_content !== '' && aramis_use_curated_service_page_content($page_id);
+    $content = $use_curated || trim($saved_content) === ''
+      ? $curated_content
+      : apply_filters('the_content', $saved_content);
     $has_content_h1 = is_string($content) && preg_match('/<h1\b/i', $content);
     $request_page_url = function_exists('aramis_service_request_page_url') ? aramis_service_request_page_url() : home_url('/%d8%ab%d8%a8%d8%aa-%d8%af%d8%b1%d8%ae%d9%88%d8%a7%d8%b3%d8%aa-%d8%ae%d8%af%d9%85%d8%a7%d8%aa/');
     $utility_slugs = ['terms-of-service', 'privacy-policy', 'ثبت-درخواست-خدمات', 'ثبت-نظر-سنجی-خدمات-درمانی-آرامیس', 'تماس-با-ما', 'about-us', 'آموزش'];

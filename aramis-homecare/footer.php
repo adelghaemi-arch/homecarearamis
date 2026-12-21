@@ -41,13 +41,27 @@ $footer_menu = aramis_text_pairs('footer_links');
       <div>
         <h3><?php echo aramis_text_e('footer_services_title'); ?></h3>
         <ul>
-          <?php foreach ($footer_menu as $item) :
+          <?php
+          $home_service_links = is_front_page() ? [
+              home_url('/home-visit-doctor/') => 'ویزیت پزشک در منزل تهران',
+              home_url('/home-lab-tests-north-west-tehran/') => 'آزمایش در منزل شمال و غرب تهران',
+          ] : [];
+          foreach ($footer_menu as $item) :
               $link = $item['b'];
               if (strpos($link, 'http') !== 0) {
                   $link = $home_url . ltrim($link, '/');
               }
+              if (is_front_page() && untrailingslashit($link) === untrailingslashit(home_url('/home-lab-tests/'))) {
+                  $link = home_url('/home-lab-tests-north-west-tehran/');
+              }
+              foreach ($home_service_links as $service_link => $service_label) {
+                  if (untrailingslashit($link) === untrailingslashit($service_link)) unset($home_service_links[$service_link]);
+              }
               ?>
             <li><a href="<?php echo esc_url($link); ?>"><?php echo esc_html($item['a']); ?></a></li>
+          <?php endforeach; ?>
+          <?php foreach ($home_service_links as $link => $label) : ?>
+            <li><a href="<?php echo esc_url($link); ?>"><?php echo esc_html($label); ?></a></li>
           <?php endforeach; ?>
         </ul>
       </div>
